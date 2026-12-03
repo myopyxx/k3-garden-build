@@ -1,3 +1,5 @@
 src/redesign/sample.html
 src/tests/*.png
 node_modules/
+desktop/game/
+dist/
