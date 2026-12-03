@@ -53,4 +53,11 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.exe dist/SHA256SUMS.txt --draft --verify-tag --title "Дневники Алисы $GITHUB_REF_NAME" --notes-file desktop/RELEASE-NOTES.md
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --json isDraft > release.json 2>/dev/null; then
+            if python -c "import json, sys; sys.exit(0 if json.load(open('release.json'))['isDraft'] else 1)"; then
+              gh release upload "$GITHUB_REF_NAME" dist/*.exe dist/SHA256SUMS.txt --clobber
+            fi
+          else
+            gh release create "$GITHUB_REF_NAME" dist/*.exe dist/SHA256SUMS.txt --draft --verify-tag --title "Дневники Алисы $GITHUB_REF_NAME" --notes-file desktop/RELEASE-NOTES.md
+          fi
