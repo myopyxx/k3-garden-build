@@ -21,12 +21,17 @@ const {_electron} = require('playwright-core');
     page.on('pageerror', e => errors.push(e.message));
     await page.waitForSelector('#btnStart');
     await page.evaluate(() => {
-      const state = JSON.parse(localStorage.getItem('alisa-diaries-v3') || '{}');
-      state.drops = 321; state.lastSeen = Date.now(); state.teamPicked = 1;
-      localStorage.setItem('alisa-diaries-v3', JSON.stringify(state));
+      S.drops = 321; S.lastSeen = Date.now(); S.teamPicked = 1;
+      save();
     });
     await page.reload();
     await page.click('#btnStart');
+    await page.keyboard.press('F11');
+    await page.waitForTimeout(600);
+    assert(await desktop.evaluate(({BrowserWindow}) => BrowserWindow.getAllWindows()[0].isFullScreen()));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(600);
+    assert.equal(await desktop.evaluate(({BrowserWindow}) => BrowserWindow.getAllWindows()[0].isFullScreen()), false);
     for (const [width, height] of [[1920,1080], [2560,1440]]) {
       await desktop.evaluate(({BrowserWindow}, size) => {
         const win = BrowserWindow.getAllWindows()[0];
