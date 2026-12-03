@@ -54,12 +54,7 @@ const {_electron} = require('playwright-core');
       await page.click('#sheetDone');
       await page.waitForTimeout(600);
     }
-    await page.evaluate(() => startLevel(LEVELS[9]));
-    await page.click('.overlay .go');
-    await page.waitForTimeout(500);
-    assert(await page.locator('#garea canvas').isVisible(), 'laser level opens');
     await page.evaluate(() => {
-      exitLevel();
       for (let id = 1; id <= 6; id++) S.stars[id] = 1;
       save(); renderAll(); showView('v-map');
     });
@@ -68,6 +63,10 @@ const {_electron} = require('playwright-core');
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('alisa-diaries-v3')).drops), 321);
     await page.locator('#arenaBack').click();
     await page.waitForSelector('#v-map.on');
+    await page.evaluate(() => startLevel(LEVELS[9]));
+    await page.click('.overlay .go');
+    await page.waitForTimeout(500);
+    assert(await page.locator('#garea canvas').isVisible(), 'laser level opens');
     assert.deepEqual(errors, []);
     await desktop.close();
     desktop = await launch();
