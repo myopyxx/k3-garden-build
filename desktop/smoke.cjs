@@ -26,17 +26,18 @@ const {_electron} = require('playwright-core');
     });
     await page.reload();
     await page.click('#btnStart');
-    await desktop.evaluate(({BrowserWindow}) => {
-      global.testInputs = [];
-      BrowserWindow.getAllWindows()[0].webContents.on('before-input-event', (_e, input) => global.testInputs.push(input));
-    });
-    await page.keyboard.press('F11');
-    await page.waitForTimeout(600);
-    console.log('Fullscreen input', await desktop.evaluate(() => global.testInputs));
-    assert(await desktop.evaluate(({BrowserWindow}) => BrowserWindow.getAllWindows()[0].isFullScreen()));
-    await page.keyboard.press('Escape');
-    await page.waitForTimeout(600);
-    assert.equal(await desktop.evaluate(({BrowserWindow}) => BrowserWindow.getAllWindows()[0].isFullScreen()), false);
+    // Native window shortcuts use Electron input, outside the renderer's CDP keyboard.
+    for (const keyCode of ['F11', 'Escape']) {
+      await desktop.evaluate(({BrowserWindow}, keyCode) => {
+        const win = BrowserWindow.getAllWindows()[0];
+        win.focus();
+        win.webContents.sendInputEvent({type: 'keyDown', keyCode});
+        win.webContents.sendInputEvent({type: 'keyUp', keyCode});
+      }, keyCode);
+      await page.waitForTimeout(1000);
+      assert.equal(await desktop.evaluate(({BrowserWindow}) =>
+        BrowserWindow.getAllWindows()[0].isFullScreen()), keyCode === 'F11');
+    }
     for (const [width, height] of [[1920,1080], [2560,1440]]) {
       await desktop.evaluate(({BrowserWindow}, size) => {
         const win = BrowserWindow.getAllWindows()[0];

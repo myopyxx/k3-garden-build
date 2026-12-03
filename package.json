@@ -11,7 +11,8 @@
     "prepare:desktop": "node desktop/prepare.cjs",
     "desktop": "npm run prepare:desktop && electron .",
     "dist:win": "npm run prepare:desktop && electron-builder --win portable --x64 --publish never",
-    "test:desktop": "node desktop/smoke.cjs"
+    "test:desktop": "node desktop/smoke.cjs",
+    "dist:win:dir": "npm run prepare:desktop && electron-builder --win dir --x64 --publish never"
   },
   "build": {
     "appId": "io.github.myopyxx.alisa-diaries",
