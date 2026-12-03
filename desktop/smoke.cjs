@@ -58,11 +58,16 @@ const {_electron} = require('playwright-core');
     await page.click('.overlay .go');
     await page.waitForTimeout(500);
     assert(await page.locator('#garea canvas').isVisible(), 'laser level opens');
-    await page.goto('alisa://game/arena/?from=levels');
+    await page.evaluate(() => {
+      exitLevel();
+      for (let id = 1; id <= 6; id++) S.stars[id] = 1;
+      save(); renderAll(); showView('v-map');
+    });
+    await page.click('#arenaGate');
     await page.waitForSelector('#menu.on');
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('alisa-diaries-v3')).drops), 321);
     await page.locator('#arenaBack').click();
-    await page.waitForSelector('#btnPlay');
+    await page.waitForSelector('#v-map.on');
     assert.deepEqual(errors, []);
     await desktop.close();
     desktop = await launch();
