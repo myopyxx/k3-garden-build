@@ -1,0 +1,76 @@
+name: Prepare Windows release
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Successful Windows EXE workflow run ID'
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: write
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE_RUN: ${{ inputs.run_id }}
+    steps:
+      - name: Validate source build
+        id: source
+        shell: bash
+        run: |
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
+          gh run view "$SOURCE_RUN" --json conclusion,workflowName,headSha > source.json
+          python3 - <<'PY'
+          import json, os
+          source = json.load(open('source.json'))
+          assert source['conclusion'] == 'success', 'Build must have passed'
+          assert source['workflowName'] == 'Windows EXE', 'Select a Windows EXE build'
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              out.write('sha=' + source['headSha'] + '\n')
+          PY
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.source.outputs.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: AlisaDiaries-Windows-x64
+          path: release
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Verify EXE checksum and version
+        id: version
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, os, pathlib, re
+          root = pathlib.Path('release')
+          files = list(root.glob('*.exe'))
+          assert len(files) == 1, 'Expected exactly one portable EXE'
+          exe = files[0]
+          match = re.fullmatch(r'AlisaDiaries-(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)-Windows-x64\.exe', exe.name)
+          assert match, 'Unexpected EXE filename'
+          sums = (root / 'SHA256SUMS.txt').read_text(encoding='ascii').splitlines()
+          assert len(sums) == 1
+          digest, filename = sums[0].split(maxsplit=1)
+          assert filename.strip() == exe.name
+          assert hashlib.sha256(exe.read_bytes()).hexdigest() == digest
+          assert exe.read_bytes()[:2] == b'MZ', 'Expected Windows executable'
+          print('Verified', exe.name, digest)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              out.write('tag=v' + match[1] + '\n')
+          PY
+      - name: Prepare draft with downloadable EXE
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+        run: |
+          if gh release view "$RELEASE_TAG" --json isDraft > release.json 2>/dev/null; then
+            python3 -c "import json; assert json.load(open('release.json'))['isDraft'], 'This release is already published'"
+          else
+            gh release create "$RELEASE_TAG" --draft --target "$SOURCE_SHA" --title "Дневники Алисы $RELEASE_TAG — Windows" --notes-file desktop/RELEASE-NOTES.md
+          fi
+          gh release upload "$RELEASE_TAG" release/*.exe release/SHA256SUMS.txt --clobber
