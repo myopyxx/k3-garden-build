@@ -45,7 +45,7 @@ function createWindow() {
   mainWindow.webContents.session.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
   mainWindow.webContents.on('before-input-event', (event, input) => {
     if (input.type !== 'keyDown') return;
-    if (input.key === 'F11') { event.preventDefault(); mainWindow.setFullScreen(!mainWindow.isFullScreen()); }
+    if (input.key === 'F11' || input.code === 'F11') { event.preventDefault(); mainWindow.setFullScreen(!mainWindow.isFullScreen()); }
     if (input.key === 'Escape' && mainWindow.isFullScreen()) {
       event.preventDefault(); mainWindow.setFullScreen(false);
     }
@@ -76,7 +76,7 @@ else {
         {type: 'separator'}, {label: 'Выход', role: 'quit'}
       ]},
       {label: 'Вид', submenu: [
-        {label: 'Полный экран', accelerator: 'F11', click: () => mainWindow.setFullScreen(!mainWindow.isFullScreen())},
+        {label: 'Полный экран (F11)', click: () => mainWindow.setFullScreen(!mainWindow.isFullScreen())},
         {label: 'Перезагрузить', role: 'reload'}
       ]}
     ]));

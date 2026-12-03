@@ -26,8 +26,13 @@ const {_electron} = require('playwright-core');
     });
     await page.reload();
     await page.click('#btnStart');
+    await desktop.evaluate(({BrowserWindow}) => {
+      global.testInputs = [];
+      BrowserWindow.getAllWindows()[0].webContents.on('before-input-event', (_e, input) => global.testInputs.push(input));
+    });
     await page.keyboard.press('F11');
     await page.waitForTimeout(600);
+    console.log('Fullscreen input', await desktop.evaluate(() => global.testInputs));
     assert(await desktop.evaluate(({BrowserWindow}) => BrowserWindow.getAllWindows()[0].isFullScreen()));
     await page.keyboard.press('Escape');
     await page.waitForTimeout(600);
