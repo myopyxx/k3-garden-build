@@ -2,7 +2,7 @@
 
 **Небольшая история об Алисе и Лапуле, ночных приключениях и вещах, которые хочется сохранить на память.** Гладьте кошек, проходите мини-игры, собирайте наряды и открывайте страницы их истории.
 
-[Играть в браузере](https://myopyxx.github.io/k3-garden-build/) · [Скачать для Windows](https://github.com/myopyxx/k3-garden-build/releases/latest)
+[Играть в браузере](https://myopyxx.github.io/k3-garden-build/) · [Скачать для Windows](https://github.com/myopyxx/k3-garden-build/releases/tag/v1.0.0)
 
 ## Знакомьтесь, Алиса и Лапуля
 
@@ -64,7 +64,7 @@
 
 ### На Windows
 
-[Откройте последний релиз](https://github.com/myopyxx/k3-garden-build/releases/latest) и скачайте в разделе **Assets** файл `AlisaDiaries-…-Windows-x64.exe`. Запустите его на Windows 10 или 11 x64. Отдельная установка и браузер не требуются.
+[Откройте предварительный релиз v1.0.0](https://github.com/myopyxx/k3-garden-build/releases/tag/v1.0.0) и скачайте в разделе **Assets** файл `AlisaDiaries-1.0.0-Windows-x64.exe`. Запустите его на Windows 10 или 11 x64. Отдельная установка и браузер не требуются.
 
 Версия поддерживает Full HD и QHD. Нажмите **F11**, чтобы включить полный экран, и **Esc**, чтобы вернуться в окно. Для встроенной песни Яндекс Музыки нужен интернет. EXE выпущен без цифровой подписи, поэтому Windows может показать предупреждение SmartScreen.
 
