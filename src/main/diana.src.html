@@ -393,6 +393,7 @@ canvas.c{display:block;width:100%;height:100%}
 .panel .ptag{font:600 9.5px/1 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
 .rstars{display:flex;justify-content:center;gap:6px;margin:8px 0 4px;height:62px}
 .rstars span{font-size:50px;transform:scale(0);filter:grayscale(1) opacity(.3)}
+.rstars.instant span{transform:none}
 .rstars span.show{animation:starIn .8s var(--spring-pop) forwards}
 .rstars span.on{filter:drop-shadow(0 0 14px rgba(245,200,76,.55))}
 @keyframes starIn{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
@@ -1106,6 +1107,7 @@ svg.sti{width:1em;height:1em;display:block}
 /* результат уровня */
 .rbtns{display:flex;flex-direction:column;gap:10px}
 .rbtns>.btn{width:100%}
+.rbtns>.btn[hidden]{display:none}
 .rsub{display:flex;gap:10px}
 .rsub .btn{flex:1;min-width:0;min-height:48px;padding:0 10px;font-size:12px;gap:6px}
 .rsub .btn svg.ico{width:17px;height:17px;stroke-width:2}
@@ -2339,6 +2341,7 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
         <div id="rReward" class="reward" hidden><svg class="icf cur"><use href="#i-drop"/></svg><span class="num" id="rDrops">+0</span></div>
         <div class="rbtns">
           <button class="btn" id="rNext">Дальше</button>
+          <button class="btn ghost" id="rBonus" hidden>Бонус: ещё 10 секунд</button>
           <div class="rsub"><button class="btn ghost" id="rAgain"><svg class="ico"><use href="#i-replay"/></svg><span>Ещё раз</span></button><button class="btn ghost" id="rHome"><svg class="ico"><use href="#i-cat"/></svg><span>На главную</span></button></div>
         </div>
       </div>
@@ -6650,15 +6653,19 @@ function recordLevel(stars){
   save(); hud(); applyLook(); checkAch();
   return {reward, extra};
 }
-function finish(stars, text, recorded, bonus = 0){
-  stopLevel();
+let resultEpoch = 0;
+function finish(stars, text, recorded, bonus = 0, {onBonus, namedNext = false} = {}){
+  // Раунд уже остановил кадры; оставляем управление для опционального бонуса.
+  if (!onBonus) stopLevel();
+  const panel = $("#result"), tok = gameTok, epoch = ++resultEpoch;
+  const visibleResult = () => tok === gameTok && epoch === resultEpoch && panel.classList.contains("on");
   const n = current.n, {reward, extra} = recorded || recordLevel(stars);
   if (bonus) text += " За дополнительные секунды: +" + bonus + " капель.";
   $("#rTitle").textContent = stars === 0 ? "Почти" : stars === 3 ? "Идеально" : "Пройдено";
   $("#rText").textContent = (text || "") + extra;
-  const rr = $("#rReward"); rr.hidden = !(reward + bonus); $("#rDrops").textContent = "+0";
-  const rs = $("#rStars"); rs.innerHTML = "";
-  for (let i=0;i<3;i++){ const s = document.createElement("span"); s.innerHTML = '<svg class="sti"><use href="#i-star"/></svg>'; rs.appendChild(s); }
+  const rr = $("#rReward"); rr.hidden = !(reward + bonus); $("#rDrops").textContent = "+" + (namedNext ? reward + bonus : 0);
+  const rs = $("#rStars"); rs.innerHTML = ""; rs.classList.toggle("instant", namedNext);
+  for (let i=0;i<3;i++){ const s = document.createElement("span"); s.innerHTML = '<svg class="sti"><use href="#i-star"/></svg>'; s.classList.toggle("on", namedNext && i < stars); rs.appendChild(s); }
   const hasNext = n < LEVELS.length && unlocked(n+1), rN = $("#rNext"), rA = $("#rAgain"), rSub = rA.parentElement;
   const solo = QUEST_LV.includes(n);
   rSub.style.display = solo ? "none" : "";
@@ -6667,24 +6674,35 @@ function finish(stars, text, recorded, bonus = 0){
     rN.textContent = "Ещё раз"; rN.onclick = () => startLevel(current);
     rA.querySelector("span").textContent = "К уровням"; rA.querySelector("use").setAttribute("href", "#i-map"); rA.onclick = () => exitLevel();
   } else {
-    rN.textContent = hasNext ? "Дальше" : "К уровням"; rN.onclick = () => { if (hasNext) startLevel(LEVELS[n]); else exitLevel(); };
+    rN.textContent = hasNext ? (namedNext ? "Эпизод " + LEVELS[n].n + ": " + LEVELS[n].t : "Дальше") : "К уровням";
+    rN.onclick = () => { if (hasNext) startLevel(LEVELS[n]); else exitLevel(); };
     rA.querySelector("span").textContent = "Ещё раз"; rA.querySelector("use").setAttribute("href", "#i-replay"); rA.onclick = () => startLevel(current);
   }
-  $("#result").classList.add("on");
+  const bonusButton = $("#rBonus");
+  bonusButton.hidden = !onBonus;
+  bonusButton.onclick = onBonus ? () => {
+    if (!visibleResult()) return;
+    bonusButton.onclick = null; bonusButton.hidden = true; panel.classList.remove("on");
+    onBonus();
+  } : null;
+  panel.classList.add("on");
+  if (namedNext) rN.focus({preventScroll:true});
   if (stars > 0) snd.fanfare(); else snd.wrong();
-  [...rs.children].forEach((s,i) => setTimeout(() => {
+  if (!namedNext) [...rs.children].forEach((s,i) => setTimeout(() => {
+    if (!visibleResult()) return;
     s.classList.add("show"); if (i < stars){ s.classList.add("on"); snd.star(i); haptic(i === 2 ? 25 : 10); const [x,y] = centerOf(s); FX.burst(x,y,{emojis:["✨"],n:6,size:[12,18],grav:200}); } else snd.starMiss();
   }, 700 + i*420));
   setTimeout(() => {
+    if (!visibleResult()) return;
     if (stars === 3){ const [x,y] = centerOf($("#rStars")); FX.confetti(x, y, 70); }
-    if (reward + bonus){ const el = $("#rDrops"), t0 = performance.now();
-      const step = t => { const k = Math.min(1,(t-t0)/600); el.textContent = "+" + Math.round((reward + bonus)*(1-Math.pow(1-k,3))); if (k < 1){ requestAnimationFrame(step); if (Math.random() < .25) snd.coin(); } };
+    if (!namedNext && reward + bonus){ const el = $("#rDrops"), t0 = performance.now();
+      const step = t => { if (!visibleResult()) return; const k = Math.min(1,(t-t0)/600); el.textContent = "+" + Math.round((reward + bonus)*(1-Math.pow(1-k,3))); if (k < 1){ requestAnimationFrame(step); if (Math.random() < .25) snd.coin(); } };
       requestAnimationFrame(step); }
     checkAch();
   }, 700 + 3*420);
 }
 // Сохраняем результат до выбора. Капли за дополнительные секунды выдаются по мере сбора.
-function extraRound(area, done, rules){
+function extraRound(area, done, rules, {resultFirst = false} = {}){
   let result = null, drops = 0;
   return {
     active:false, failed:false,
@@ -6694,6 +6712,13 @@ function extraRound(area, done, rules){
     offer(stars, text, resume){
       if (result || !stars){ done(stars, text); return; }
       result = {stars, text, recorded:recordLevel(stars)};
+      if (resultFirst){
+        done(stars, text, result.recorded, 0, {namedNext:true, onBonus: () => {
+          this.active = true; resume();
+          flashBanner(area, "За лакомства дают капли. Вербена завершит бонус.", 2600);
+        }});
+        return;
+      }
       const panel = document.createElement("div");
       panel.className = "overlay on";
       panel.innerHTML = '<div class="panel"><h4>Остаться ещё?</h4><p></p><div class="row-btns"><button class="btn">Ещё 10 секунд</button><button class="btn ghost">К результату</button></div></div>';
@@ -6709,7 +6734,7 @@ function extraRound(area, done, rules){
     },
     end(){
       if (!result) return;
-      done(result.stars, result.text, result.recorded, drops);
+      done(result.stars, result.text, result.recorded, drops, {namedNext:resultFirst});
     }
   };
 }
@@ -6755,7 +6780,7 @@ let HUNT2 = 65, HUNT3 = 125; /* пороги звёзд: стартовые зн
 function lvlHunt(area, done){
   const C = setupCanvas(area), {cv, g} = C;
   const TREATS = [{e:"🐟",v:1,p:.55},{e:"🦐",v:2,p:.25},{e:"🍣",v:3,p:.12}];
-  const bonus = extraRound(area, done, "Вербены вдвое больше. За лакомство — 1 капля.");
+  const bonus = extraRound(area, done, "Вербены вдвое больше. За лакомство — 1 капля.", {resultFirst:true});
   const DUR = 34, COMBO_T = 2.2, LAP_IN = 14, LAP_OUT = 23, FINALE = 4;
   let px = C.W/2, tx = C.W/2, items = [], score = 0, lives = 3, time = DUR, spawn = 0, last = 0, raf, keys = {}, freeze = 0, tilt = 0, squash = 0;
   let hurt = 0, ringFlash = 0, combo = 0, comboT = 0, bestCombo = 0, mint = 0, slow = 0, stolen = 0, goldOk = false, finale = false, clock = 0;
@@ -6911,7 +6936,7 @@ function lvlHunt(area, done){
     if (lives <= 0 || time <= 0){
       const st = lives <= 0 ? 0 : score >= HUNT3 ? 3 : score >= HUNT2 ? 2 : 1;
       const tail = (bestCombo >= 5 ? " Лучшая серия: " + bestCombo + "." : "") + (stolen ? " Лапуля утащила " + stolen + "." : "");
-      bonus.offer(st, lives <= 0 ? "Вербена победила. Набрано " + score + "." : "Набрано " + score + "." + tail + (st < 3 ? " Три звезды с " + HUNT3 + "." : ""), () => {
+      bonus.offer(st, lives <= 0 ? "Вербена победила. Набрано " + score + ". Чтобы получить первую звезду, доживи до конца раунда." : "Набрано " + score + "." + tail + (st < 3 ? " Три звезды с " + HUNT3 + "." : ""), () => {
         items = []; time = 10; spawn = 0; finale = blood = false; mint = slow = hurt = 0;
         area.classList.remove("bloodmoon");
         upd(); raf = requestAnimationFrame(now => { last = now; frame(now); });
