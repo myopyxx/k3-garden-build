@@ -3,7 +3,8 @@
 #         python3 src/main/build.py путь.html  -> в указанный файл, сайт не трогает
 import base64, pathlib, subprocess, sys, tempfile
 here = pathlib.Path(__file__).resolve().parent
-src = (here / "diana.src.html").read_text(encoding="utf-8")
+from garden_source import read_source
+src = read_source()
 photos = (here / "photos.js").read_text(encoding="utf-8")
 assert src.count("/*PHOTO_DATA*/") == 1, "в исходнике должна быть ровно одна метка /*PHOTO_DATA*/"
 out = src.replace("/*PHOTO_DATA*/", photos).replace("/*FRAME_METER*/", (here.parent / "shared/frame-meter.js").read_text(encoding="utf-8"))

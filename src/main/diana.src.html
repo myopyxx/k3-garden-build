@@ -2160,37 +2160,10 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
       <div class="rays" id="rays"><i></i><i></i></div>
       <div class="clouds" id="clouds"></div>
       <div class="shoot" id="shoot"></div>
-      <svg class="ridge far" viewBox="0 0 440 200" preserveAspectRatio="none">
-        <path fill="#6a4470" opacity=".42" d="M0 120 Q40 70 90 96 T190 74 T300 92 T380 62 T440 86 V200 H0Z"/>
-        <path fill="#4e3058" opacity=".55" d="M0 150 Q70 112 130 132 T250 118 T360 134 T440 116 V200 H0Z"/>
-      </svg>
-      <svg class="ridge mid" viewBox="0 0 440 200" preserveAspectRatio="none">
-        <path fill="#2f1d3c" opacity=".92" d="M0 150 L12 124 L22 150 L34 112 L48 150 L60 128 L72 152 L88 100 L104 152 L118 130 L132 154 L148 106 L166 154 L180 132 L194 156 L210 110 L228 156 L242 134 L258 156 L274 104 L292 156 L306 130 L322 156 L338 112 L356 156 L370 128 L384 156 L398 108 L414 156 L428 126 L440 140 V200 H0Z"/>
-      </svg>
+      <!--garden:far.svg-->
+      <!--garden:mid.svg-->
       <div class="ground"></div>
-      <svg class="ridge near" viewBox="0 0 440 130" preserveAspectRatio="xMidYMax meet">
-        <path fill="#1a1024" d="M0 96 Q110 78 220 90 T440 84 V130 H0Z"/>
-        <g fill="#1a1024">
-          <path class="house" d="M300 101 V44 L322 30 V22 h8 v4 L352 12 L404 40 V101 Z"/>
-          <path d="M282 104 Q302 94 352 94 T424 99 V130 H282Z"/>
-          <rect x="384" y="16" width="8" height="18"/>
-          <filter id="smk" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="1.3"/></filter>
-          <g class="snowcap" fill="none" stroke="#eef2fb" stroke-linecap="round" stroke-linejoin="round"><path d="M0 95.5 Q110 77.5 220 89.5 T440 83.5" stroke-width="2.4"/><path d="M300 44 L322 30 M330 26 L352 12 L404 40" stroke-width="2.2"/><path d="M282 103.5 Q302 93.5 352 93.5 T424 98.5" stroke-width="2"/><path d="M384 16 h8" stroke-width="2"/></g>
-          <g id="smoke" class="smoke" fill="#cbbfd6" filter="url(#smk)"><circle cx="388" cy="13" r="2.6"/><circle cx="388" cy="13" r="2.6"/><circle cx="388" cy="13" r="2.6"/></g>
-          <g id="guests"></g>
-          <path d="M40 92 v-16 a8 8 0 0 1 16 0 v16Z M66 94 v-12 a6 6 0 0 1 12 0 v12Z M118 90 v-20 h4 v-6 h4 v6 h4 v20Z M232 92 v-14 a7 7 0 0 1 14 0 v14Z"/>
-          <path d="M150 92 V60 h3 V92 Z M146 66 h11 v3 h-11Z"/>
-        </g>
-        <g fill="#ffcf8a" id="wins">
-          <rect class="win" x="312" y="52" width="7" height="10" rx="1"/>
-          <rect class="win" x="330" y="50" width="7" height="10" rx="1"/>
-          <rect class="win" x="366" y="50" width="7" height="10" rx="1"/>
-          <rect class="win" x="384" y="54" width="7" height="10" rx="1"/>
-          <rect class="win" x="348" y="73" width="8" height="21" rx="1"/>
-        </g>
-        <g id="winEyes" class="wineyes"><circle cx="350.4" cy="77" r="1.5" fill="#e0a03a"/><circle cx="353.8" cy="77" r="1.5" fill="#e0a03a"/></g>
-        <g stroke="#1a1024" stroke-width="1.6"><path d="M170 92 V74 M180 92 V74 M190 92 V74 M200 92 V74 M210 92 V74 M166 78 H214"/></g>
-      </svg>
+      <!--garden:near.svg-->
       <div class="fog"></div>
       <div class="motes" id="motes"></div>
       <div class="qsplit"></div><div class="qseam"></div>
@@ -4898,7 +4871,7 @@ function onScroll(v){
 }
 document.querySelectorAll(".view").forEach(v => v.addEventListener("scroll", () => onScroll(v), {passive:true}));
 /* куда смотрит камера: вкладка, а поверх неё открытый лист гардероба или лавки */
-function camTo(view, sheet){ if (view) camTo.view = view; if (sheet !== undefined) camTo.sheet = sheet; $("#world").dataset.cam = camTo.sheet || camTo.view || "v-home"; }
+/*garden:garden.js*/
 function showView(id){
   if (id !== "v-map" && showView.last && location.hash === ARENA_HASH){
     history.replaceState(history.state, "", location.pathname + location.search);

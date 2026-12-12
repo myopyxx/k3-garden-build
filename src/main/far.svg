@@ -1,0 +1,4 @@
+<svg class="ridge far" viewBox="0 0 440 200" preserveAspectRatio="none">
+        <path fill="#6a4470" opacity=".42" d="M0 120 Q40 70 90 96 T190 74 T300 92 T380 62 T440 86 V200 H0Z"/>
+        <path fill="#4e3058" opacity=".55" d="M0 150 Q70 112 130 132 T250 118 T360 134 T440 116 V200 H0Z"/>
+      </svg>

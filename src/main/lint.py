@@ -1,7 +1,8 @@
 # Ищет в исходнике игры дубли: одинаковые @keyframes, функции, константы и id.
 # Дубль молча перекрывает первое определение, поэтому проверка идёт перед каждой сборкой.
 import re, collections, pathlib
-s = (pathlib.Path(__file__).resolve().parent / "diana.src.html").read_text(encoding="utf-8")
+from garden_source import read_source
+s = read_source()
 css = s[s.index('<style>'):s.index('</style>')]
 js = s[s.rindex('<script>'):s.rindex('</script>')]
 html = s[s.index('</style>'):s.rindex('<script>')]
