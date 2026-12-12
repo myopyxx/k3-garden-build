@@ -2295,7 +2295,7 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
     <div id="sheetBody"></div>
   </div>
 
-  <div class="viewer" id="viewer"></div>
+  <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Просмотр снимка"></div>
   <div class="comic" id="comic" role="dialog" aria-modal="true" aria-label="Сцена"></div>
 
   <div class="island" id="toast" role="status"><div class="ic e" id="toastI">🏆</div><div class="tx"><small id="toastK">достижение</small><b id="toastT"></b><span id="toastS"></span></div></div>
@@ -2304,10 +2304,17 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
   <div class="game" id="game" role="dialog" aria-modal="true" aria-labelledby="gTitle">
     <div class="gbar">
       <button class="round" id="gClose" aria-label="Выйти из уровня"><svg class="ico"><use href="#i-x"/></svg></button>
+      <button class="round" id="gPause" aria-label="Пауза" aria-keyshortcuts="Escape">Ⅱ</button>
       <div class="gt" id="gTitle"></div>
       <div class="gstat" id="gStat"></div>
     </div>
-    <div class="garea" id="garea"></div>
+    <div class="garea" id="garea" tabindex="-1"></div>
+    <div id="levelPause" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <div class="panel"><h4 id="pauseTitle">Пауза</h4>
+        <div class="row-btns"><button class="btn" id="levelResume">Продолжить</button>
+        <button class="btn ghost" id="levelExit">Выйти</button></div>
+      </div>
+    </div>
     <div class="overlay" id="result">
       <div class="panel">
         <h4 id="rTitle"></h4>
@@ -3889,12 +3896,17 @@ function sulk(el, who){
 }
 
 /* ---------- листы ---------- */
-let sheetClose = null, openSh = null;
+let sheetClose = null, openSh = null, sheetOrigin = null;
 function liftDuo(on){ const d = $("#duo"); if (!d) return; d.style.setProperty("--lift", on ? -Math.round(d.offsetHeight*.2) + "px" : "0px"); }
 function showSheetEl(sh, medium){
+  if (!openSh) sheetOrigin = document.activeElement;
+  $("#stage").inert = true;
+  sh.inert = false;
+  sh.setAttribute("aria-modal","true");
   openSh = sh; liftDuo(sh.classList.contains("songsheet") || $("#sheetTitle").textContent === "Гардероб");
   sh.classList.toggle("medium", !!medium); app.classList.toggle("medium", !!medium); $("#scrim").classList.toggle("light", !!medium);
   sh.style.transform = ""; $("#scrim").classList.add("on"); sh.classList.add("on"); sh.scrollTop = 0; app.classList.add("sheet-on");
+  sh.querySelector(".shead button:last-child").focus({preventScroll:true});
   snd.sheet(true);
 }
 /* прокрученный текст шторки мягко растворяется у верхней кромки, а не режется по линии */
@@ -3905,13 +3917,16 @@ function openSheet(title, build, onClose, opts={}){
   const body = $("#sheetBody"); body.innerHTML = ""; build(body);
   showSheetEl(sh, opts.medium);
   sheetClose = onClose || null;
-  setTimeout(() => { try { $("#sheetDone").focus({preventScroll:true}); } catch(e){} }, 60);
+
 }
 function closeSheet(){
   const sh = openSh; if (!sh || !sh.classList.contains("on")) return;
   sh.style.transform = ""; $("#scrim").style.opacity = "";
   $("#scrim").classList.remove("on"); sh.classList.remove("on"); app.classList.remove("sheet-on", "medium"); liftDuo(false); snd.sheet(false);
   openSh = null; camTo(null, "");
+  sh.inert = true; $("#stage").inert = false;
+  const previous = sheetOrigin; sheetOrigin = null;
+  previous?.focus({preventScroll:true});
   sh.querySelector(".request-brief")?.remove();
   if (sheetClose){ const f = sheetClose; sheetClose = null; f(); }
 }
@@ -3986,7 +4001,7 @@ function openSettings(){
         swEl(S.day, "Кольцо дневного света", v => { S.day = v; applyLook(); save(); }, !S.owned.ring)),
       li("#i-note:#ff9aa8", "Музыка", "шкатулка на фоне", swEl(S.music, "Музыка", v => { S.music = v; save(); if (v) Music.start(0); else Music.stop(); })),
       li("#i-note:#ffc48a", "Тембр шкатулки", "авто: днём челеста, ночью фетр", presetBtn()),
-      li("#i-speaker:#9fc3ff", "Звуки", null, swEl(S.sound, "Звуки", v => { S.sound = v; save(); if (!v) Music.stop(); else if (S.music) Music.start(0); })),
+      li("#i-speaker:#9fc3ff", "Звуки", null, swEl(S.sound, "Звуки", changeSound)),
       li("#i-vibe:#c9a7ff", "Вибрация", "на iPhone лёгкий щелчок", swEl(S.vibe, "Вибрация", v => { S.vibe = v; save(); })),
       li("#i-drop:#bfe0ff", "Упрощённые эффекты", "меньше стекла и блеска, меньше расход заряда. включай, если игра идёт рывками",
         swEl(glassOff(), "Упрощённые эффекты, экономия заряда", v => { S.glass = !v; save(); applyGlass(); })),
@@ -4629,6 +4644,7 @@ function renderAlbum(){
 
 /* просмотр снимка: если снимков два, они лежат стопкой и перекладываются по касанию */
 function openViewer(ph){
+  const origin = document.activeElement;
   const v = $("#viewer"); v.innerHTML = "";
   const list = [ph].concat((ph.more || []).map(src => ({src, caption: "", nocap: true})));
   const deck = document.createElement("div"); deck.className = "deck";
@@ -4667,8 +4683,9 @@ function openViewer(ph){
   close.setAttribute("aria-label","Закрыть фото");
   close.innerHTML = '<svg class="ico"><use href="#i-x"/></svg>';
   v.append(close);
-  v.classList.add("on"); snd.sheet(true);
-  v.onclick = () => { v.classList.remove("on"); snd.sheet(false); };
+  if (list.length>1){ deck.tabIndex=0; deck.setAttribute("role","button"); deck.setAttribute("aria-label","Следующий снимок"); }
+  v.classList.add("on"); snd.sheet(true); focusInside(v);
+  v.onclick = () => { v.classList.remove("on"); snd.sheet(false); origin?.focus({preventScroll:true}); };
 }
 
 /* ---------- награды: медали ---------- */
@@ -4832,6 +4849,7 @@ const musicBox = (() => {
       const step = Math.floor(ang/45); if (step !== drag.k){ drag.k = step; haptic(3); } turnMemory(d); });
     const up = e => { if (!drag || (e && e.pointerId !== drag.id)) return; drag = null; crank.classList.remove("held"); };
     ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => crank.addEventListener(t, up));
+    handleWheel(crank,d=>{wake(); vel=d*1.1; ang+=d*60; turnMemory(d*60);});
     crank.addEventListener("keydown", e => { const d = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1}[e.key]; if (!d) return; e.preventDefault(); wake(); vel = d > 0 ? 1.1 : -.8; ang += d*60; turnMemory(d*60); });
   }
   function wake(){ if (!Music.playing && S.music && S.sound && !app.classList.contains("listening")) Music.start(); }
@@ -5017,7 +5035,7 @@ function quarrelPopup(){
   d.innerHTML = '<div class="panel"><span class="big e"></span><div class="ptag">Ивент · ссора</div><h4></h4><div class="qbody"></div><div class="row-btns qb"></div></div>';
   d.querySelector(".big").textContent = c.e; d.querySelector("h4").textContent = c.t;
   const body = d.querySelector(".qbody"), box = d.querySelector(".qb");
-  const close = () => { questOpen = false; snd.back(); if (reduced() || !d.animate) return d.remove(); d.style.pointerEvents = "none"; d.animate([{opacity:1}, {opacity:0}], {duration:260, fill:"forwards"}).onfinish = () => d.remove(); };
+  const close = d.dismiss = () => { d.inert = true; questOpen = false; snd.back(); if (reduced() || !d.animate) return d.remove(); d.style.pointerEvents = "none"; d.animate([{opacity:1}, {opacity:0}], {duration:260, fill:"forwards"}).onfinish = () => d.remove(); };
   const para = (t, cls) => { if (!t) return; const p = document.createElement("p"); if (cls) p.className = cls; p.textContent = t; body.appendChild(p); };
   const button = (label, fn, ghost) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (ghost ? " ghost" : ""); b.textContent = label; b.onclick = () => { snd.tap(); haptic(6); fn(); }; box.appendChild(b); return b; };
   const first = () => { body.innerHTML = ""; c.p.forEach(t => para(t)); para(c.x, "qx"); box.innerHTML = "";
@@ -5027,6 +5045,7 @@ function quarrelPopup(){
   const fix = () => { d.querySelector("h4").textContent = "Как все исправить"; d.querySelector(".big").textContent = "🧶";
     body.innerHTML = ""; questFix().forEach(t => para(t)); box.innerHTML = ""; button("Назад", first, true); };
   first();
+  d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true");
   app.appendChild(d);
   setTimeout(() => box.querySelector(".btn")?.focus(), 60);
 }
@@ -5461,6 +5480,7 @@ function moonDial(onDay){
   disc.addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id) return; const a = ang(e); let da = a - drag.a; if (da > 180) da -= 360; if (da < -180) da += 360; drag.a = a; off = clamp(off + da/DEG); paint(false); });
   const drop = e => { if (!drag || (e && e.pointerId !== drag.id)) return; drag = null; disc.classList.remove("held"); off = Math.round(off); paint(true); };
   ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => disc.addEventListener(t, drop));
+  handleWheel(disc,d=>{off=clamp(Math.round(off)+d); paint(true);});
   disc.addEventListener("keydown", e => { const st = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 7, PageDown: -7}[e.key]; if (e.key === "Home"){ off = 0; } else if (st) off = clamp(Math.round(off) + st); else return; e.preventDefault(); paint(true); });
   nowB.onclick = () => { off = 0; snd.tap(); paint(true); };
   day = NaN; paint(true);
@@ -6596,7 +6616,7 @@ function startLevel(L, fromEl){
   fromEl.style.visibility = "hidden";
   anim.onfinish = () => { open(); setTimeout(() => { z.style.display = "none"; fromEl.style.visibility = ""; }, 380); };
 }
-function stopLevel(){ if (cleanup){ try { cleanup(); } catch(e){} cleanup = null; } }
+function stopLevel(){ levelTime.reset(); if (cleanup){ try { cleanup(); } catch(e){} cleanup = null; } }
 function exitLevel(){
   stopLevel(); const game = $("#game"), tok = ++gameTok; app.classList.remove("game-on");
   const toHome = quarrelExit();
@@ -6630,10 +6650,10 @@ function intro(area, L, text, onGo){
   { const pk = perkPills(L.n); if (pk) d.querySelector("p").after(pk); }
   area.appendChild(d);
   const go = d.querySelector(".go");
-  go.onclick = e => { e.stopPropagation(); onGo(); if (reduced() || !d.animate){ d.remove(); return; }
+  go.onclick = e => { e.stopPropagation(); d.inert=true; area.focus({preventScroll:true}); onGo(); if (reduced() || !d.animate){ d.remove(); return; }
     d.style.pointerEvents = "none"; d.querySelector(".panel").animate([{transform:"none", opacity:1}, {transform:"scale(.9) translateY(10px)", opacity:0}], {duration:260, easing:"cubic-bezier(.4,0,.6,1)", fill:"forwards"});
     d.animate([{opacity:1}, {opacity:0}], {duration:300, fill:"forwards"}).onfinish = () => d.remove(); };
-  setTimeout(() => go.focus(), 60);
+  go.focus({preventScroll:true});
 }
 
 function recordLevel(stars){
@@ -6688,10 +6708,10 @@ function finish(stars, text, recorded, bonus = 0, {onBonus, namedNext = false} =
   bonusButton.onclick = onBonus ? () => {
     if (!visibleResult()) return;
     bonusButton.onclick = null; bonusButton.hidden = true; panel.classList.remove("on");
-    onBonus();
+    $("#garea").focus({preventScroll:true}); onBonus();
   } : null;
   panel.classList.add("on");
-  if (namedNext) rN.focus({preventScroll:true});
+  focusInside(panel);
   if (stars > 0) snd.fanfare(); else snd.wrong();
   if (!namedNext) [...rs.children].forEach((s,i) => setTimeout(() => {
     if (!visibleResult()) return;
@@ -6874,7 +6894,7 @@ function lvlHunt(area, done){
   }
   function frame(now){
     const dt = Math.min(.05, (now - last)/1000); last = now;
-    if (freeze > 0){ freeze -= dt; raf = requestAnimationFrame(frame); return; }
+    if (freeze > 0){ freeze -= dt; raf = levelTime.frame(frame); return; }
     clock += dt;
     if (keys.ArrowLeft) tx = Math.max(30, tx - 420*dt);
     if (keys.ArrowRight) tx = Math.min(C.W-30, tx + 420*dt);
@@ -6944,17 +6964,17 @@ function lvlHunt(area, done){
       bonus.offer(st, lives <= 0 ? "Вербена победила. Набрано " + score + ". Чтобы получить первую звезду, доживи до конца раунда." : "Набрано " + score + "." + tail + (st < 3 ? " Три звезды с " + HUNT3 + "." : ""), () => {
         items = []; time = 10; spawn = 0; finale = blood = false; mint = slow = hurt = 0;
         area.classList.remove("bloodmoon");
-        upd(); raf = requestAnimationFrame(now => { last = now; frame(now); });
+        upd(); raf = levelTime.frame(now => { last = now; frame(now); });
       });
       return;
     }
-    raf = requestAnimationFrame(frame);
+    raf = levelTime.frame(frame);
   }
   draw();
   intro(area, LEVELS[0], "Веди Алису пальцем и лови лакомства: 🐟 +1, 🦐 +2, 🍣 +3. Вербена 🪻 отнимает сердце. Лови без пауз: с пятого подряд ×2, с десятого ×3. Мята 🌿 притягивает еду.", () => {
-    raf = requestAnimationFrame(t => { last = t; frame(t); });
+    raf = levelTime.frame(t => { last = t; frame(t); });
   });
-  return () => { cancelAnimationFrame(raf); removeEventListener("resize", C.fit); removeEventListener("keydown", kd); removeEventListener("keyup", ku); };
+  return () => { levelTime.cancel(raf); removeEventListener("resize", C.fit); removeEventListener("keydown", kd); removeEventListener("keyup", ku); };
 }
 
 /* ---------- 2: кольцо (напёрстки) ---------- */
@@ -6980,7 +7000,7 @@ function lvlShell(area, done){
   const ringEl = wrap.querySelector(".sh-ring"), pawEl = wrap.querySelector(".sh-paw");
   let gobs = [], round = -1, found = 0, state = "idle", alive = true, tok = 0, W = 0, H = 0, gw = 80;
   const upd = () => stat("💍", found + "/" + SHELL_ROUNDS.length, "🍷", Math.max(1, round + 1) + "/" + SHELL_ROUNDS.length); upd();
-  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const wait = ms => new Promise(r => levelTime.delay(r, ms));
   const alivep = t => alive && t === tok;
   const slotX = (i, n) => { const gap = Math.min(gw*1.32, (W - 24)/n); return W/2 + (i - (n - 1)/2)*gap; };
   const baseY = () => H*.6;
@@ -7056,7 +7076,7 @@ function lvlShell(area, done){
     }
     if (R.paw){ await wait(250); await pawSwap(t); if (!alivep(t)) return; }
     state = "pick"; wrap.classList.add("pick"); haptic(6);
-    if (round === SHELL_ROUNDS.length - 1 && perk("ring", 2)){ const rg = gobs.find(g => g.ring); if (rg){ rg.el.classList.add("ringhint"); setTimeout(() => rg.el.classList.remove("ringhint"), 950); } }
+    if (round === SHELL_ROUNDS.length - 1 && perk("ring", 2)){ const rg = gobs.find(g => g.ring); if (rg){ rg.el.classList.add("ringhint"); levelTime.delay(() => rg.el.classList.remove("ringhint"), 950); } }
     lvBanner(area, "Где кольцо?");
   }
   async function pick(g){
@@ -7074,7 +7094,7 @@ function lvlShell(area, done){
   function end(){
     alive = false; state = "end";
     const N = SHELL_ROUNDS.length, st = found >= N - 1 ? 3 : found >= 4 ? 2 : 1;
-    setTimeout(() => done(st, `Кольцо найдено ${found} из ${N}. Три звезды за ${N - 1} из ${N}.`), 500);
+    levelTime.delay(() => done(st, `Кольцо найдено ${found} из ${N}. Три звезды за ${N - 1} из ${N}.`), 500);
   }
   addEventListener("resize", layout);
   area.__shell = {get gobs(){ return gobs; }, get state(){ return state; }, get round(){ return round; }, get found(){ return found; }};
@@ -7145,27 +7165,27 @@ function lvlAstral(area, done){
     if (bonus.active){ bonus.gain(3); hide(ali, lap); litT = 0; return; }
     if (found >= NEED) return end(true);
     flashBanner(area, ["Нашлась. Прячется снова", "Ещё раз. Она уже убежала", "Почти всё"][Math.min(2, found - 1)], 1500);
-    if (found === 2){ surge = true; setTimeout(powerSurge, 700); } else hide(ali, lap);
+    if (found === 2){ surge = true; levelTime.delay(powerSurge, 700); } else hide(ali, lap);
     litT = 0; });
   lap.el.addEventListener("pointerdown", e => { e.stopPropagation(); light(e); if (!alive || !lit(lap) || lapCool > 0) return;
     if (bonus.active){ bonus.failed = true; end(false); return; }
-    lapCool = 1.2; time = Math.max(0, time - 3); upd(); snd.hmph(); haptic(14); shake(lap.el, 4); flashBanner(area, "Это Лапуля. У неё глаза янтарные. −3 с", 1700); setTimeout(() => alive && hide(lap, ali), 600); });
+    lapCool = 1.2; time = Math.max(0, time - 3); upd(); snd.hmph(); haptic(14); shake(lap.el, 4); flashBanner(area, "Это Лапуля. У неё глаза янтарные. −3 с", 1700); levelTime.delay(() => alive && hide(lap, ali), 600); });
   /* скачок напряжения: всё видно полсекунды, потом темнее, луч меньше, и Алиса в другой половине дома */
   function powerSurge(){
     if (!alive) return; surge = true; snd.thunder(); haptic([20, 40, 20]); view.classList.add("surge");
     flashBanner(area, "Свет мигнул. Фонарик садится", 2200);
-    setTimeout(() => { view.classList.remove("surge"); surge = false; dim = 9;
+    levelTime.delay(() => { view.classList.remove("surge"); surge = false; dim = 9;
       const far = ASTRAL_SPOTS.map((_, i) => i).filter(i => Math.abs(spotXY(i)[0] - (pan + W/2)) > RW*.35 && i !== lap.spot);
       const [ox, oy] = [ali.x, ali.y]; setSpot(ali, far.length ? far[Math.floor(Math.random()*far.length)] : freeSpot([ali.spot, lap.spot])); trail(ox, oy, ali.x, ali.y); }, 520);
   }
   function end(ok){
-    if (!alive) return; alive = false; cancelAnimationFrame(raf); purr && purr.stop(); purr = null;
+    if (!alive) return; alive = false; levelTime.cancel(raf); purr && purr.stop(); purr = null;
     if (bonus.active) return bonus.end();
     const st = !ok ? 0 : time >= 26 ? 3 : time >= 12 ? 2 : 1;
     bonus.offer(st, ok ? `Нашлась ${NEED} раза, осталось ${Math.ceil(time)} с. Три звезды с 26 с в запасе.` : "Алиса спряталась слишком хорошо. Попробуй ещё.", () => {
       alive = true; time = 10; dim = lapCool = litT = 0;
       hide(ali, lap); hide(lap, ali); purr = startPurr(.02); upd();
-      raf = requestAnimationFrame(now => { last = now; frame(now); });
+      raf = levelTime.frame(now => { last = now; frame(now); });
     });
   }
   function frame(now){
@@ -7187,18 +7207,18 @@ function lvlAstral(area, done){
     else { litT = Math.max(0, litT - dt*2); ali.el.classList.remove("seen"); }
     /* в темноте иногда блестят глаза: у Алисы жёлто-зелёные, у Лапули янтарные */
     if (Math.random() < dt*.42){ const c = Math.random() < .65 ? ali : lap, gx = c.x - pan; if (gx > 10 && gx < W - 10){ const gl = document.createElement("i"); gl.className = "aglint"; gl.style.setProperty("--ge", CONFIG[c === ali ? "alisa" : "lapula"].eyes);
-      gl.style.left = gx + "px"; gl.style.top = (c.y + 9) + "px"; gl.innerHTML = "<b></b><b></b>"; view.appendChild(gl); setTimeout(() => gl.remove(), 1300); } }
+      gl.style.left = gx + "px"; gl.style.top = (c.y + 9) + "px"; gl.innerHTML = "<b></b><b></b>"; view.appendChild(gl); levelTime.delay(() => gl.remove(), 1300); } }
     if (Math.floor(time*4) % 2 === 0) upd();
     if (time <= 0){ time = 0; upd(); return end(false); }
-    raf = requestAnimationFrame(frame);
+    raf = levelTime.frame(frame);
   }
   area.__astral = {ali, lap, get pan(){ return pan; }, get W(){ return W; }, get H(){ return H; }, get alive(){ return alive; }, get found(){ return found; }, aim(x, y){ fx = x; fy = y; }, view};
   addEventListener("resize", layout); layout();
   pan = 0; fx = W/2; fy = H*.55; hide(ali, lap, true); hide(lap, ali, true); prints.innerHTML = "";
   intro(area, LEVELS[2], "Свет погас. Где палец, там фонарик, у края экрана комната едет дальше. Ближе к Алисе луч теплеет и мурчание громче. Нашла — тапни. Долго светить нельзя: убежит. Глаза Лапули янтарные, её не трогай.", () => {
-    alive = true; purr = startPurr(.02); raf = requestAnimationFrame(t => { last = t; frame(t); });
+    alive = true; purr = startPurr(.02); raf = levelTime.frame(t => { last = t; frame(t); });
   });
-  return () => { alive = false; cancelAnimationFrame(raf); purr && purr.stop(); removeEventListener("resize", layout); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
+  return () => { alive = false; levelTime.cancel(raf); purr && purr.stop(); removeEventListener("resize", layout); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
 }
 
 /* ---------- 4: можно или нельзя (сортировка) ---------- */
@@ -7250,7 +7270,7 @@ function lvlRules(area, done){
   }
   const draw = it => { it.el.style.transform = `translate(${(it.x - 75).toFixed(1)}px,${it.y.toFixed(1)}px) rotate(${it.rot.toFixed(1)}deg)`; };
   const target = () => items.filter(i => !i.gone).sort((a, b) => b.y - a.y)[0];
-  function say(t){ why.textContent = t; restartClass(why, "on"); clearTimeout(whyT); whyT = setTimeout(() => why.classList.remove("on"), 1700); }
+  function say(t){ why.textContent = t; restartClass(why, "on"); levelTime.cancel(whyT); whyT = levelTime.delay(() => why.classList.remove("on"), 1700); }
   /* бросок: карточка летит в сундук по дуге */
   function toss(yes){
     if (!alive) return; const it = target(); if (!it) return;
@@ -7287,13 +7307,13 @@ function lvlRules(area, done){
   const kd = e => { if (e.key === "ArrowLeft") toss(swapped); if (e.key === "ArrowRight") toss(!swapped); };
   addEventListener("keydown", kd); addEventListener("resize", layout);
   function end(){
-    if (!alive) return; alive = false; cancelAnimationFrame(raf);
+    if (!alive) return; alive = false; levelTime.cancel(raf);
     if (bonus.active) return bonus.end();
     const st = errs === 0 && right >= 12 ? 3 : errs <= 3 ? 2 : 1;
     bonus.offer(st, `Разложено верно ${right}, ошибок ${errs}. Три звезды без единой ошибки.`, () => {
       items.forEach(it => it.el.remove()); items = [];
       alive = true; time = 10; spawnT = 0; upd();
-      raf = requestAnimationFrame(now => { last = now; frame(now); });
+      raf = levelTime.frame(now => { last = now; frame(now); });
     });
   }
   function frame(now){
@@ -7311,14 +7331,14 @@ function lvlRules(area, done){
     if (bonus.active && (bonus.failed || time <= 0)) return end();
     if (time <= 0 && items.length === 0){ time = 0; upd(); return end(); }
     if (time <= -6){ return end(); }
-    raf = requestAnimationFrame(frame);
+    raf = levelTime.frame(frame);
   }
   area.__sort = {get items(){ return items; }, get swapped(){ return swapped; }, get alive(){ return alive; }, toss, get right(){ return right; }, get errs(){ return errs; }};
   layout();
   intro(area, LEVELS[3], "Правила вампирской жизни падают сверху. Смахни нижнюю карточку влево в «Нельзя» или вправо в «Можно», можно тапнуть по сундуку. Дальше быстрее, и Лапуля обязательно что-нибудь устроит.", () => {
-    alive = true; spawnT = .3; raf = requestAnimationFrame(t => { last = t; frame(t); });
+    alive = true; spawnT = .3; raf = levelTime.frame(t => { last = t; frame(t); });
   });
-  return () => { alive = false; cancelAnimationFrame(raf); clearTimeout(whyT); removeEventListener("keydown", kd); removeEventListener("resize", layout); };
+  return () => { alive = false; levelTime.cancel(raf); levelTime.cancel(whyT); removeEventListener("keydown", kd); removeEventListener("resize", layout); };
 }
 
 /* ---------- 5: лес Форкса ---------- */
@@ -7422,7 +7442,7 @@ function lvlForks(area, done){
     vy = JUMP; onGround = false; airJump = 1; snd.jump(); haptic(8); sq = -1; }
   const pd = e => { if (e.target.closest && e.target.closest(".overlay")) return; jump(); };
   area.addEventListener("pointerdown", pd);
-  const kd = e => { if (running && (e.code === "Space" || e.key === "ArrowUp")){ e.preventDefault(); jump(); } };
+  const kd = e => { if (running && (e.code === "Space" || e.key === "Enter" || e.key === "ArrowUp")){ e.preventDefault(); jump(); } };
   addEventListener("keydown", kd);
   /* небо, луна и виньетка неподвижны: их рисует CSS под холстом и над ним, холст их не перерисовывает */
   const sky = document.createElement("div"); sky.className = "fsky"; sky.innerHTML = "<i></i>"; area.insertBefore(sky, cv); cv.style.position = "relative";
@@ -7480,7 +7500,7 @@ function lvlForks(area, done){
   }
   function frame(now){
     const dt = Math.min(.04, (now - last)/1000); last = now;
-    if (freeze > 0){ freeze -= dt; raf = requestAnimationFrame(frame); return; }
+    if (freeze > 0){ freeze -= dt; raf = levelTime.frame(frame); return; }
     time -= dt; const k = 1 - time/DUR, speed = 230 + 120*k; dist += speed*dt;
     const el = DUR - time;
     if (gust === 0 && el >= GUST0){ gust = 1; gl.classList.add("on"); snd.collect(true); haptic([10, 40, 10]); flashBanner(area, "Сумеречный просвет: золотые рыбки высоко, лови вторым прыжком", 2800); }
@@ -7516,18 +7536,18 @@ function lvlForks(area, done){
       const st = lives <= 0 ? 0 : got >= 10 ? 3 : got >= 6 ? 2 : 1;
       bonus.offer(st, lives <= 0 ? "Брёвна оказались сильнее. Попробуй ещё." : "Лапуля добежала и поймала рыбок: " + got + ". Три звезды с 10.", () => {
         logs = []; fish = []; time = 10; running = true; inv = 0; nextLog = .25; nextFish = 0;
-        upd(); raf = requestAnimationFrame(now => { last = now; frame(now); });
+        upd(); raf = levelTime.frame(now => { last = now; frame(now); });
       });
       return;
     }
-    raf = requestAnimationFrame(frame);
+    raf = levelTime.frame(frame);
   }
   draw();
   area.__run = () => ({logs, fish, y, CX, G, speed: 230 + 120*(1 - time/DUR), onGround, running, gust, got, lives, time});
   intro(area, LEVELS[4], "Лапуля бежит через лес Форкса. Тапни по экрану (или пробел), чтобы прыгнуть через бревно 🪵. В прыжке лови рыбок 🐟. Тапни ещё раз в воздухе: это второй прыжок. В середине забега тучи разойдутся и высоко пролетят три золотые рыбки, каждая за две. Продержись 30 секунд: после трёх ударов забег окончен.", () => {
-    running = true; snd.resetCombo(); raf = requestAnimationFrame(t => { last = t; frame(t); });
+    running = true; snd.resetCombo(); raf = levelTime.frame(t => { last = t; frame(t); });
   });
-  return () => { running = false; cancelAnimationFrame(raf); removeEventListener("resize", C.fit); removeEventListener("keydown", kd); };
+  return () => { running = false; levelTime.cancel(raf); removeEventListener("resize", C.fit); removeEventListener("keydown", kd); };
 }
 
 /* ---------- 6: поляна ---------- */
@@ -7563,29 +7583,29 @@ function lvlGarden(area, done){
     if (kind === "hold") it.insertAdjacentHTML("beforeend", '<svg class="hring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle class="v" cx="20" cy="20" r="17"/></svg><span class="hl">держи</span>');
     const life = {rose: (e >= 30 ? .95 : 1.45 - Math.min(.35, e*.012)), bat: 1.25, gold: .95, hold: 2.3}[kind]*1000;
     const obj = {el: it, kind, b};
-    obj.t = setTimeout(() => { if (b.item !== obj) return; b.item = null; if (kind !== "bat") snd.resetCombo(); it.classList.add(kind === "bat" ? "gone" : "wilt"); setTimeout(() => it.remove(), 380); }, life);
+    obj.t = levelTime.delay(() => { if (b.item !== obj) return; b.item = null; if (kind !== "bat") snd.resetCombo(); it.classList.add(kind === "bat" ? "gone" : "wilt"); levelTime.delay(() => it.remove(), 380); }, life);
     it.addEventListener("pointerdown", ev => {
       ev.preventDefault(); ev.stopPropagation(); if (!alive || b.item !== obj) return;
       const [x, y] = centerOf(it);
       if (kind === "hold"){ startHold(obj, x, y); return; }
-      b.item = null; clearTimeout(obj.t);
+      b.item = null; levelTime.cancel(obj.t);
       if (kind === "bat"){
         if (bonus.active){ it.remove(); end(); return; }
         if (capeUp){ capeUp = false; snd.back(); haptic(14); flashBanner(area, "Плащ прикрыл от мыши", 1300); FX.burst(x, y, {emojis: ["🧛"], n: 3}); }
         else { lives--; snd.wrong(); snd.resetCombo(); haptic(40); shake(area, 9); FX.burst(x, y, {emojis: ["💢"], n: 3}); upd(); if (lives <= 0) end(); } }
       else if (kind === "gold"){ gain(3, x, y, "⭐"); snd.collect(true); }
       else gain(1, x, y);
-      it.classList.add("gone"); setTimeout(() => it.remove(), 260);
+      it.classList.add("gone"); levelTime.delay(() => it.remove(), 260);
     });
     b.item = obj; b.el.appendChild(it); return obj;
   }
   /* колючую розу держат, пока не заполнится кольцо; отпустила раньше — роза остаётся, можно ещё раз */
   function startHold(obj, x, y){
-    if (holding) return; const ring = obj.el.querySelector(".v"), t0 = performance.now(), NEED = HOLD_MS; holding = obj; obj.el.classList.add("held"); haptic(4);
+    if (holding) return; const ring = obj.el.querySelector(".v"), t0 = levelTime.now(), NEED = HOLD_MS; holding = obj; obj.el.classList.add("held"); haptic(4);
     const step = now => { if (holding !== obj) return; const k = Math.min(1, (now - t0)/NEED); ring.style.strokeDashoffset = (106.8*(1 - k)).toFixed(1);
-      if (k >= 1){ holding = null; if (obj.b.item !== obj) return; obj.b.item = null; clearTimeout(obj.t); gain(2, x, y); obj.el.classList.add("gone"); setTimeout(() => obj.el.remove(), 260); return; }
-      requestAnimationFrame(step); };
-    requestAnimationFrame(step);
+      if (k >= 1){ holding = null; if (obj.b.item !== obj) return; obj.b.item = null; levelTime.cancel(obj.t); gain(2, x, y); obj.el.classList.add("gone"); levelTime.delay(() => obj.el.remove(), 260); return; }
+      levelTime.frame(step); };
+    levelTime.frame(step);
   }
   const release = () => { if (!holding) return; const o = holding; holding = null; o.el.classList.remove("held"); const v = o.el.querySelector(".v"); if (v) v.style.strokeDashoffset = 106.8; };
   addEventListener("pointerup", release); addEventListener("pointercancel", release);
@@ -7598,27 +7618,27 @@ function lvlGarden(area, done){
     const th = {el: t, done: false}; thieves.push(th);
     const pos = (x, y) => { t.style.transform = `translate(${(x - 30).toFixed(1)}px,${(y - 30).toFixed(1)}px)`; };
     pos(sx, sy); if (!saidThief){ saidThief = true; flashBanner(area, "Мышь-воришка! Тапни, и роза твоя", 2000); }
-    const t0 = performance.now(), T1 = 1000, T2 = 1300; let grabbed = false;
+    const t0 = levelTime.now(), T1 = 1000, T2 = 1300; let grabbed = false;
     const fly = now => { if (th.done || !alive) return; const k = (now - t0)/T1;
       if (k < 1){ const e = k*k*(3 - 2*k); pos(sx + (tx - sx)*e, sy + (ty - sy)*e + Math.sin(k*12)*8); }
-      else { if (!grabbed){ grabbed = true; if (b.item && (b.item.kind === "rose" || b.item.kind === "gold")){ const o = b.item; b.item = null; clearTimeout(o.t); o.el.remove(); t.classList.add("has"); snd.chatter(); } }
+      else { if (!grabbed){ grabbed = true; if (b.item && (b.item.kind === "rose" || b.item.kind === "gold")){ const o = b.item; b.item = null; levelTime.cancel(o.t); o.el.remove(); t.classList.add("has"); snd.chatter(); } }
         const k2 = (now - t0 - T1)/T2; if (k2 >= 1){ th.done = true; t.remove(); if (t.classList.contains("has")) snd.resetCombo(); return; }
         pos(tx + ((fromL ? ar.width + 60 : -60) - tx)*k2, ty - k2*160 + Math.sin(k2*14)*6); }
-      requestAnimationFrame(fly); };
-    requestAnimationFrame(fly);
+      levelTime.frame(fly); };
+    levelTime.frame(fly);
     t.addEventListener("pointerdown", ev => { ev.preventDefault(); ev.stopPropagation(); if (th.done || !alive) return; th.done = true;
       const [x, y] = centerOf(t); gain(t.classList.contains("has") ? 2 : 1, x, y); snd.jump();
       t.animate([{opacity: 1, transform: t.style.transform}, {opacity: 0, transform: t.style.transform + " translateY(-60px) scale(.5)"}], {duration: 360, fill: "forwards"}).onfinish = () => t.remove(); });
   }
   function end(){
-    if (!alive) return; alive = false; cancelAnimationFrame(raf); save(); release();
-    bushes.forEach(b => { if (b.item){ clearTimeout(b.item.t); b.item.el.remove(); b.item = null; } }); thieves.forEach(t => { t.done = true; t.el.remove(); });
+    if (!alive) return; alive = false; levelTime.cancel(raf); save(); release();
+    bushes.forEach(b => { if (b.item){ levelTime.cancel(b.item.t); b.item.el.remove(); b.item = null; } }); thieves.forEach(t => { t.done = true; t.el.remove(); });
     wrap.classList.remove("night"); night.classList.remove("on");
     if (bonus.active) return bonus.end();
     const st = lives <= 0 ? 0 : picked >= GARDEN3 ? 3 : picked >= GARDEN2 ? 2 : 1;
     bonus.offer(st, lives <= 0 ? "Летучие мыши победили. Роз собрано: " + picked + "." : `Роз собрано: ${picked}. Три звезды с ${GARDEN3}.`, () => {
       alive = true; time = 10; spawnT = 0; thiefT = 1; thieves = [];
-      upd(); raf = requestAnimationFrame(now => { last = now; frame(now); });
+      upd(); raf = levelTime.frame(now => { last = now; frame(now); });
     });
   }
   function frame(now){
@@ -7652,13 +7672,13 @@ function lvlGarden(area, done){
     if (nt){ thiefT -= dt; if (thiefT <= 0){ thief(); thiefT = bonus.active ? 1.1 : 2.6 + Math.random()*1.2; } }
     if (Math.floor(time*10) % 5 === 0) upd();
     if (time <= 0){ time = 0; upd(); end(); return; }
-    raf = requestAnimationFrame(frame);
+    raf = levelTime.frame(frame);
   }
   area.__garden = {bushes, get thieves(){ return thieves; }, get alive(){ return alive; }, get picked(){ return picked; }, get lives(){ return lives; }};
   intro(area, LEVELS[5], "Тапай по розам 🌹, пока не завяли. Спящих мышей 🦇 не трогай, они отнимают сердце. Колючие розы нужно подержать, золотая стоит трёх. Ночью прилетают воришки: тапни, и они отдадут розу. 40 секунд.", () => {
-    alive = true; snd.resetCombo(); thiefT = 1; raf = requestAnimationFrame(t => { last = t; frame(t); });
+    alive = true; snd.resetCombo(); thiefT = 1; raf = levelTime.frame(t => { last = t; frame(t); });
   });
-  return () => { alive = false; cancelAnimationFrame(raf); release(); bushes.forEach(b => b.item && clearTimeout(b.item.t)); thieves.forEach(t => { t.done = true; }); removeEventListener("pointerup", release); removeEventListener("pointercancel", release); };
+  return () => { alive = false; levelTime.cancel(raf); release(); bushes.forEach(b => b.item && levelTime.cancel(b.item.t)); thieves.forEach(t => { t.done = true; }); removeEventListener("pointerup", release); removeEventListener("pointercancel", release); };
 }
 
 /* ================= ОБЩЕЕ ДЛЯ НОВЫХ УРОВНЕЙ ================= */
@@ -7949,7 +7969,7 @@ function lvlSun(area, done){
     if (flash > 0) flash = Math.max(0, flash - dt);
   }
   let updT = 0;
-  function frame(now){ try { frameBody(now); } catch(err){ console.warn(err); if (!ended) raf = requestAnimationFrame(frame); } }
+  function frame(now){ try { frameBody(now); } catch(err){ console.warn(err); if (!ended) raf = levelTime.frame(frame); } }
   function frameBody(now){
     const dt = Math.min(.04, (now - last)/1000); last = now;
     if (alive){
@@ -7968,15 +7988,15 @@ function lvlSun(area, done){
       if (x >= END) return end(true);
     }
     draw(dt);
-    raf = requestAnimationFrame(frame);
+    raf = levelTime.frame(frame);
   }
   function end(ok){
     if (ended) return; ended = true; alive = false; hissL.stop(); upd(); exposed = false; draw();
-    if (!ok){ shake(area, 9); return setTimeout(() => done(0, "Солнце оказалось сильнее. Лапуля вернулась под дерево."), 500); }
+    if (!ok){ shake(area, 9); return levelTime.delay(() => done(0, "Солнце оказалось сильнее. Лапуля вернулась под дерево."), 500); }
     flash = 1; snd.collect(true);
     const st = expT <= 1.2 ? 3 : expT <= 3.5 ? 2 : 1;
     const secs = expT.toFixed(1).replace(".", ",");
-    setTimeout(() => done(st, "Лапуля дошла до дома Сальваторе. На солнце: " + secs + " с. Три звезды до 1,2 с."), 700);
+    levelTime.delay(() => done(st, "Лапуля дошла до дома Сальваторе. На солнце: " + secs + " с. Три звезды до 1,2 с."), 700);
   }
   const drawPreview = () => { if (!alive && !ended) draw(); };
   drawPreview();
@@ -7984,11 +8004,11 @@ function lvlSun(area, done){
   area.__sun = { shadedAt, cloudCover, SPEED, START, END, AMIN, AMAX, OMEGA, get a(){ return a; }, get t(){ return t; }, get alive(){ return alive; }, setTarget(v){ target = Math.max(AMIN, Math.min(AMAX, v)); }, get expT(){ return expT; } };
   intro(area, LEVELS[6], "У Лапули нет кольца дневного света, а ей нужно дойти до дома Сальваторе. Солнце ведёшь ты: где палец, туда оно и катится, только медленно. Тени длинные, когда солнце низко, и падают в сторону от него. Держи Лапулю в тени: склепы, деревья, надгробия.", () => {
     alive = true; hissL = hissLoop(); hint.animate([{opacity:1}, {opacity:0}], {duration:900, delay:3500, fill:"forwards"});
-    raf = requestAnimationFrame(tt => { last = tt; frame(tt); });
+    raf = levelTime.frame(tt => { last = tt; frame(tt); });
   });
   // В заставке сцена неподвижна. Следующий кадр запустит intro при входе в уровень.
 
-  return () => { alive = false; ended = true; cancelAnimationFrame(raf); hissL.stop(); removeEventListener("resize", drawPreview); removeEventListener("resize", C.fit); removeEventListener("keydown", kd); };
+  return () => { alive = false; ended = true; levelTime.cancel(raf); hissL.stop(); removeEventListener("resize", drawPreview); removeEventListener("resize", C.fit); removeEventListener("keydown", kd); };
 }
 
 /* ---------- 8: маскарад (слушай сердца) ---------- */
@@ -8142,7 +8162,7 @@ function lvlMask(area, done){
       g.beginPath(); g.arc(lx, ly, r + 1, -Math.PI/2, -Math.PI/2 + 6.283*kq); g.stroke(); g.shadowBlur = 0; }
     if (lens.pulse > 0){ const pr = r + (1 - lens.pulse)*26; g.strokeStyle = `rgba(255,120,140,${lens.pulse*.7})`; g.lineWidth = 2; g.beginPath(); g.arc(lx, ly, pr, 0, 7); g.stroke(); }
   }
-  function frame(now){ try { frameBody(now); } catch(err){ console.warn(err); if (!ended) raf = requestAnimationFrame(frame); } }
+  function frame(now){ try { frameBody(now); } catch(err){ console.warn(err); if (!ended) raf = levelTime.frame(frame); } }
   function frameBody(now){
     const dt = Math.min(.05, (now - last)/1000); last = now; t += dt;
     if (alive && !busy){ rTime -= dt; if (rTime <= 0){ rTime = 0; timeout(); } }
@@ -8182,15 +8202,15 @@ function lvlMask(area, done){
       drawLens();
     }
     updT -= dt; if (updT <= 0){ upd(); updT = .25; }
-    if (!ended) raf = requestAnimationFrame(frame);
+    if (!ended) raf = levelTime.frame(frame);
   }
   let updT = 0;
   const loc = e => { const r = cv.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
   let pdn = null;
-  cv.addEventListener("pointerdown", e => { if (!alive) return; const p = loc(e); pdn = {x:p.x, y:p.y, t:performance.now(), moved:0};
+  cv.addEventListener("pointerdown", e => { if (!alive) return; const p = loc(e); pdn = {x:p.x, y:p.y, t:levelTime.now(), moved:0};
     lens.on = true; lens.tx = p.x; lens.ty = p.y - 74; if (lens.k < .1){ lens.x = lens.tx; lens.y = lens.ty; } try { cv.setPointerCapture(e.pointerId); } catch(_){} duckMusic(true); });
   cv.addEventListener("pointermove", e => { if (!pdn) return; const p = loc(e); pdn.moved = Math.max(pdn.moved, Math.hypot(p.x - pdn.x, p.y - pdn.y)); lens.tx = p.x; lens.ty = p.y - 74; });
-  const up = e => { if (!pdn) return; const p = loc(e), dt = performance.now() - pdn.t; const tap = pdn.moved < 14 && dt < 340; pdn = null; lens.on = false; duckMusic(false); if (tap) choose(p.x, p.y); };
+  const up = e => { if (!pdn) return; const p = loc(e), dt = levelTime.now() - pdn.t; const tap = pdn.moved < 14 && dt < 340; pdn = null; lens.on = false; duckMusic(false); if (tap) choose(p.x, p.y); };
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", () => { pdn = null; lens.on = false; duckMusic(false); });
   function hit(px, py){
     for (let i = guests.length - 1; i >= 0; i--){ const gu = guests[i], s = gu.s; if (gu.state === "out") continue;
@@ -8217,7 +8237,7 @@ function lvlMask(area, done){
     busy = true; list.forEach(gu => gu.state = "ok"); sel = null; snd.collect(true); haptic(20); paintConfirm();
     const r0 = cv.getBoundingClientRect();
     list.forEach(gu => FX.burst(r0.left + gu.x, r0.top + gu.y, {emojis: ROUNDS[round].kind === "pair" ? ["🌹","✨"] : ROUNDS[round].kind === "vamp" ? ["🦇","✨"] : ["✨"], n:10, size:[14,24], grav:160}));
-    setTimeout(nextRound, 1500);
+    levelTime.delay(nextRound, 1500);
   }
   function wrong(gu){
     mistakes++; gu.state = "out"; snd.wrong(); haptic(40); shake(area, 6); upd();
@@ -8227,21 +8247,21 @@ function lvlMask(area, done){
   function timeout(){
     mistakes++; upd(); busy = true; guests.forEach(gu => { gu.sel = false; if (gu.special){ gu.state = "ok"; gu.known = true; } }); snd.wrong(); paintConfirm();
     lvBanner(area, "Время вышло. Вот они");
-    if (mistakes >= 3) return setTimeout(fail, 900);
-    setTimeout(nextRound, 1800);
+    if (mistakes >= 3) return levelTime.delay(fail, 900);
+    levelTime.delay(nextRound, 1800);
   }
-  function fail(){ if (ended) return; alive = false; ended = true; cancelAnimationFrame(raf); setTimeout(() => done(0, "Три ошибки. Вампир ушёл с бала незамеченным."), 500); }
-  function win(){ if (ended) return; alive = false; ended = true; cancelAnimationFrame(raf);
+  function fail(){ if (ended) return; alive = false; ended = true; levelTime.cancel(raf); levelTime.delay(() => done(0, "Три ошибки. Вампир ушёл с бала незамеченным."), 500); }
+  function win(){ if (ended) return; alive = false; ended = true; levelTime.cancel(raf);
     const st = mistakes === 0 ? 3 : mistakes === 1 ? 2 : 1;
     done(st, mistakes ? "Ошибок: " + mistakes + ". Три звезды без ошибок." : "Ни одной ошибки. Ты слышишь сердца.");
   }
   area.__mask = { get guests(){ return guests; }, get round(){ return round; }, get alive(){ return alive; }, get busy(){ return busy; }, get kind(){ return ROUNDS[round] && ROUNDS[round].kind; }, confirmBtn };
   build(ROUNDS[0]); round = -1;
-  raf = requestAnimationFrame(tt => { last = tt; frame(tt); });
+  raf = levelTime.frame(tt => { last = tt; frame(tt); });
   intro(area, LEVELS[7], "Бал-маскарад. Зажми палец и веди по гостям: над пальцем лупа, и слышно сердце того, кто под ней. Над каждым, кого послушала, загорается сердечко и бьётся так же, как его сердце. Потом тапни нужного гостя и нажми кнопку внизу. Три раунда, ошибиться можно дважды.", () => {
     alive = true; nextRound();
   });
-  return () => { alive = false; ended = true; cancelAnimationFrame(raf); duckMusic(false); removeEventListener("resize", C.fit); };
+  return () => { alive = false; ended = true; levelTime.cancel(raf); duckMusic(false); removeEventListener("resize", C.fit); };
 }
 
 /* ---------- 9: длинная выдержка (рисуй светом) ---------- */
@@ -8319,9 +8339,9 @@ function lvlShot(area, done){
   const inFrame = (x, y) => { const f = frameRect(); return x >= f.x && x <= f.x + f.w && y >= f.y && y <= f.y + f.h; };
   function setOpen(v){
     if (phase !== "run" || v === open) return; open = v; shutterSnd(v); haptic(v ? 12 : 6); if (v) openT = 0;
-    clearInterval(setOpen.iv); if (v) setOpen.iv = setInterval(() => { if (!open || phase !== "run" || ended || !cv.isConnected) return clearInterval(setOpen.iv);
+    levelTime.cancel(setOpen.iv); if (v) setOpen.iv = levelTime.delay(function tick(){ if (!open || phase !== "run" || ended || !cv.isConnected) return levelTime.cancel(setOpen.iv);
       /* огонёк на контуре: хрустальный тик, тон растёт по мере того, как рисунок заполняется. Мимо контура: сухой стрекот плёнки, пора отпускать */
-      if (lightOn()){ const k = Math.max(...lights.map(l => l.idx/Math.max(1, l.path.length))); snd.tick(.1 + .9*Math.min(1, k)); haptic(3); } else snd.ratchet(.15); }, 160);
+      if (lightOn()){ const k = Math.max(...lights.map(l => l.idx/Math.max(1, l.path.length))); snd.tick(.1 + .9*Math.min(1, k)); haptic(3); } else snd.ratchet(.15); setOpen.iv=levelTime.delay(tick,160); }, 160);
     lights.forEach((l, i) => prevPos[i] = [l.x, l.y]);
   }
   function score(){
@@ -8345,15 +8365,15 @@ function lvlShot(area, done){
       slots[i].animate([{transform:"translateY(-40px) scale(1.25) rotate(-6deg)", opacity:0}, {transform:"none", opacity:1}], {duration:800, easing: getComputedStyle(document.documentElement).getPropertyValue("--spring-pop").trim() || "ease-out"}); }
   }
   function finishShot(){
-    phase = "done"; clearInterval(setOpen.iv); if (open) open = false;
-    const m = score(); scores.push(m); flash = .7; snd.camClick(); haptic([14, 45, 10]); setTimeout(() => snd.collect(m > .7), 430);
+    phase = "done"; levelTime.cancel(setOpen.iv); if (open) open = false;
+    const m = score(); scores.push(m); flash = .7; snd.camClick(); haptic([14, 45, 10]); levelTime.delay(() => snd.collect(m > .7), 430);
     if (!reduced()){ const fl = document.createElement("div"); fl.className = "flash"; area.appendChild(fl); fl.animate([{opacity: 0}, {opacity: .5, offset: .12}, {opacity: 0}], {duration: 460, easing: "ease-out"}).onfinish = () => fl.remove(); }
     if (Math.round(m*100) > (S.bestShot || 0)){ S.bestShot = Math.round(m*100); save(); }
     develop(shot, m);
-    setTimeout(() => { if (ended) return; if (shot < 2) setupShot(shot + 1); else end(); }, 1700);
+    levelTime.delay(() => { if (ended) return; if (shot < 2) setupShot(shot + 1); else end(); }, 1700);
   }
   function end(){
-    ended = true; cancelAnimationFrame(raf);
+    ended = true; levelTime.cancel(raf);
     const avg = scores.reduce((a, b) => a + b, 0)/scores.length;
     const st = avg >= .74 ? 3 : avg >= .56 ? 2 : avg >= .36 ? 1 : 0;
     done(st, "Совпадение: " + scores.map(v => Math.round(v*100) + "%").join(", ") + ". Три звезды от 74% в среднем.");
@@ -8415,7 +8435,7 @@ function lvlShot(area, done){
     if (flash > 0){ g.fillStyle = `rgba(255,255,255,${flash*.85})`; g.fillRect(0, 0, C.W, C.H); }
   }
   let lastCd = 4;
-  function frame(now){ try { frameBody(now); } catch(err){ console.warn(err); if (!ended) raf = requestAnimationFrame(frame); } }
+  function frame(now){ try { frameBody(now); } catch(err){ console.warn(err); if (!ended) raf = levelTime.frame(frame); } }
   function frameBody(now){
     const dt = Math.min(.05, (now - last)/1000); last = now; pt += dt; flash = Math.max(0, flash - dt*3);
     if (phase === "ready"){ cd -= dt*1.35; const c = Math.ceil(cd); if (c !== lastCd && c > 0){ lastCd = c; if (ensureRunning()) fmBell({f: 1318.5, dur:.25, peak:.08, send:.2}); }
@@ -8441,22 +8461,22 @@ function lvlShot(area, done){
       if (lights.every(l => l.idx >= l.path.length)) finishShot();
     }
     drawScene(); drawGuide(); drawTrail(); drawLights(); drawFinder();
-    if (!ended) raf = requestAnimationFrame(frame);
+    if (!ended) raf = levelTime.frame(frame);
   }
   const press = e => { if (e.target.closest && e.target.closest(".overlay")) return; setOpen(true); };
   const release = () => setOpen(false);
   cv.addEventListener("pointerdown", press); addEventListener("pointerup", release); addEventListener("pointercancel", release);
-  const kd = e => { if (e.code === "Space"){ e.preventDefault(); setOpen(true); } }, ku = e => { if (e.code === "Space") setOpen(false); };
+  const kd = e => { if (e.code === "Space" || e.key === "Enter"){ e.preventDefault(); setOpen(true); } }, ku = e => { if (e.code === "Space" || e.key === "Enter") setOpen(false); };
   addEventListener("keydown", kd); addEventListener("keyup", ku);
   const upd = () => stat("📷", Math.max(1, shot + 1) + "/3");
   upd();
   area.__shot = { get on(){ return lightOn(); }, get phase(){ return phase; }, get shot(){ return shot; }, get scores(){ return scores; } };
   setStencil(0);
-  raf = requestAnimationFrame(tt => { last = tt; frame(tt); });
+  raf = levelTime.frame(tt => { last = tt; frame(tt); });
   intro(area, LEVELS[8], "Ночная съёмка на длинной выдержке. По кадру летит огонёк. Пока держишь палец, затвор открыт и огонёк рисует. Нужно, чтобы след лёг на пунктир. Когда огонёк уходит с контура, отпускай. Три кадра, в последнем огоньков два.", () => {
     setupShot(0); upd();
   });
-  return () => { ended = true; cancelAnimationFrame(raf); clearInterval(setOpen.iv); removeEventListener("resize", C.fit); removeEventListener("pointerup", release); removeEventListener("pointercancel", release); removeEventListener("keydown", kd); removeEventListener("keyup", ku); };
+  return () => { ended = true; levelTime.cancel(raf); levelTime.cancel(setOpen.iv); removeEventListener("resize", C.fit); removeEventListener("pointerup", release); removeEventListener("pointercancel", release); removeEventListener("keydown", kd); removeEventListener("keyup", ku); };
 }
 
 
@@ -8594,7 +8614,7 @@ function lvlLaser(area, done){
     g.textBaseline = "alphabetic"; g.textAlign = "left";
     if (phase === 3){ g.font = "600 11px Unbounded, sans-serif"; g.fillStyle = "#f5c84c"; g.textAlign = "center"; g.fillText("×2", cx, y0 + 26); g.textAlign = "left"; }
   }
-  function frame(now){ try { frameBody(now); } catch(err){ console.warn(err); if (!ended) raf = requestAnimationFrame(frame); } }
+  function frame(now){ try { frameBody(now); } catch(err){ console.warn(err); if (!ended) raf = levelTime.frame(frame); } }
   function frameBody(now){
     const dt = Math.min(.04, (now - last)/1000); last = now;
     if (alive){
@@ -8645,20 +8665,20 @@ function lvlLaser(area, done){
       if (t >= DUR) return end();
     }
     draw();
-    if (!ended) raf = requestAnimationFrame(frame);
+    if (!ended) raf = levelTime.frame(frame);
   }
   function end(){
-    if (ended) return; ended = true; alive = false; cancelAnimationFrame(raf); upd(); draw();
+    if (ended) return; ended = true; alive = false; levelTime.cancel(raf); upd(); draw();
     const st = A >= 8 && A - Lp >= 4 ? 3 : A > Lp ? 2 : 1;
     const txt = A > Lp ? `Алиса забрала почти всё: ${A} против ${Lp}. Лапуля обиделась.` : A === Lp ? `Ничья ${A} : ${Lp}. Обе уверены, что победили.` : `Лапуля отыгралась: ${Lp} против ${A}. Алиса обиделась.`;
-    setTimeout(() => done(st, txt + " Три звезды: у Алисы от 8 и отрыв от Лапули не меньше 4."), 500);
+    levelTime.delay(() => done(st, txt + " Три звезды: у Алисы от 8 и отрыв от Лапули не меньше 4."), 500);
   }
   area.__laser = { cats, dot, C, get t(){ return t; }, get phase(){ return phase; }, get alive(){ return alive; }, get score(){ return [A, Lp]; } };
-  raf = requestAnimationFrame(tt => { last = tt; frame(tt); });
+  raf = levelTime.frame(tt => { last = tt; frame(tt); });
   intro(area, LEVELS[9], "Одна лазерная точка, две кошки. Держи палец на полу: точка горит чуть выше него. Алиса ловит точку, когда та убегает и ей есть за чем бежать. Лапуля охотится на замершую точку и хватает лапой, если провести слишком близко. Играешь за Алису.", () => {
     alive = true; lvBanner(area, "Лапуля спит. Покажи Алисе точку"); hint.animate([{opacity:1}, {opacity:0}], {duration:900, delay:5000, fill:"forwards"});
   });
-  return () => { alive = false; ended = true; cancelAnimationFrame(raf); resize?.disconnect(); removeEventListener("resize", C.fit); };
+  return () => { alive = false; ended = true; levelTime.cancel(raf); resize?.disconnect(); removeEventListener("resize", C.fit); };
 }
 
 /* ---------- 11: гроза (ивент «Ссора», примирение) ---------- */
@@ -8704,7 +8724,7 @@ function lvlStorm(area, done){
     if (stage === "thread"){
       if (th) return; const s = src(), [cx, cy] = chest(s);
       if (Math.hypot(x - cx, y - cy) > 72){ s.warm = 1; return; }
-      th = {id: e.pointerId, fx: x, fy: y, tx: cx, ty: cy, v: 0, lt: performance.now(), prog: 0, step: 0, warn: 0}; try { cv.setPointerCapture(e.pointerId); } catch(_){}
+      th = {id: e.pointerId, fx: x, fy: y, tx: cx, ty: cy, v: 0, lt: levelTime.now(), prog: 0, step: 0, warn: 0}; try { cv.setPointerCapture(e.pointerId); } catch(_){}
       haptic(6); if (ensureRunning()) fmBell({f: 523.25, dur: .4, peak: .05, send: .3});
     } else if (stage === "photo"){
       const h = halves.find(q => q.id === null && x > q.x - 16 && x < q.x + q.w + 16 && y > q.y - 16 && y < q.y + q.h + 16); if (!h) return;
@@ -8714,7 +8734,7 @@ function lvlStorm(area, done){
   cv.addEventListener("pointermove", e => {
     if (!alive) return; const [x, y] = loc(e);
     if (th && e.pointerId === th.id){
-      const now = performance.now(), dt = Math.max(.008, (now - th.lt)/1000), vv = Math.hypot(x - th.fx, y - th.fy)/dt; th.lt = now;
+      const now = levelTime.now(), dt = Math.max(.008, (now - th.lt)/1000), vv = Math.hypot(x - th.fx, y - th.fy)/dt; th.lt = now;
       th.v = th.v*.6 + vv*.4; th.fx = x; th.fy = y;
       const lim = dark > 0 ? VDARK : VMAX;
       if (th.v > lim*.78 && !th.warn){ th.warn = 1; haptic(3); } else if (th.v < lim*.55) th.warn = 0;
@@ -8741,7 +8761,7 @@ function lvlStorm(area, done){
     from = 1 - from;
     if (succ === 1) phase(1);
     if (succ === 2) thunderAt = t + 1.6;
-    if (succ >= NEED){ stage = "photo"; phase(2); placeHalves(); setTimeout(() => { if (!ended) lvBanner(area, "Снимок порван пополам. Сведи половинки"); }, 600); }
+    if (succ >= NEED){ stage = "photo"; phase(2); placeHalves(); levelTime.delay(() => { if (!ended) lvBanner(area, "Снимок порван пополам. Сведи половинки"); }, 600); }
     else lvBanner(area, "Дошла. Теперь от " + GEN[src().key]);
   }
   /* поворот: гром гасит свет на 4,5 с, нить еле видна, рвётся легче */
@@ -8762,8 +8782,8 @@ function lvlStorm(area, done){
     stage = "cover"; flash = .7; plaid = 0; const r0 = cv.getBoundingClientRect();
     FX.burst(r0.left + C.W/2, r0.top + joinT.y + 44, {emojis: ["💞", "✨"], n: 14, size: [14, 24], grav: -40, life: [1, 1.6]});
     const p1 = startPurr(.2); setTimeout(() => p1 && p1.stop(), 2600);
-    setTimeout(() => { if (!ended) lvBanner(area, "Помирились. Плед общий"); }, 300);
-    setTimeout(finishStorm, 2300);
+    levelTime.delay(() => { if (!ended) lvBanner(area, "Помирились. Плед общий"); }, 300);
+    levelTime.delay(finishStorm, 2300);
   }
   function drawCat(c){
     const look = c.look > 0, dir = look ? -c.side : c.side, s = 1 + c.puff*.12, x = c.x, y = seatY;
@@ -8840,7 +8860,7 @@ function lvlStorm(area, done){
     if (dark > 0){ g.fillStyle = `rgba(4,3,10,${(.62*(1 - flick)*Math.min(1, dark)).toFixed(3)})`; g.fillRect(0, 0, W, H); }
     if (flash > 0){ g.fillStyle = `rgba(230,236,255,${flash*.5})`; g.fillRect(0, 0, W, H); }
   }
-  function frame(now){ try { frameBody(now); } catch(err){ console.warn(err); if (!ended) raf = requestAnimationFrame(frame); } }
+  function frame(now){ try { frameBody(now); } catch(err){ console.warn(err); if (!ended) raf = levelTime.frame(frame); } }
   function frameBody(now){
     const dt = Math.min(.04, (now - last)/1000); last = now;
     rain.forEach(r => { r.y += r.v*dt*1.6; if (r.y > 1){ r.y = -.1; r.x = Math.random(); } });
@@ -8863,21 +8883,21 @@ function lvlStorm(area, done){
       updT -= dt; if (updT <= 0){ upd(); updT = .3; }
     }
     draw();
-    if (!ended) raf = requestAnimationFrame(frame);
+    if (!ended) raf = levelTime.frame(frame);
   }
   function restore(){ rainStop(); musicMuffle(muffleBase, .8); bar.remove(); }
   function finishStorm(){
-    if (ended) return; ended = true; alive = false; cancelAnimationFrame(raf); restore();
+    if (ended) return; ended = true; alive = false; levelTime.cancel(raf); restore();
     const secs = Math.round(t), st = snaps <= 1 && t <= 80 ? 3 : snaps <= 3 ? 2 : 1;
     done(st, `Помирились за ${secs} с, нить порвалась ${snaps} ${plural(snaps, "раз", "раза", "раз")}. Три звезды: не больше одного обрыва и до 80 с.`);
   }
   area.__storm = { L, R, halves, get seatY(){ return seatY; }, get stage(){ return stage; }, get succ(){ return succ; }, get snaps(){ return snaps; }, get alive(){ return alive; }, get t(){ return t; },
     get src(){ return chest(src()); }, get dst(){ return chest(dst()); }, get thread(){ return th; }, get dark(){ return dark; } };
-  raf = requestAnimationFrame(tt => { last = tt; frame(tt); });
+  raf = levelTime.frame(tt => { last = tt; frame(tt); });
   intro(area, LEVELS[10], "Гроза. Алиса и Лапуля дуются по краям дивана. Зажми палец на той, что светится, и медленно веди тёплую нить к другой. Дёрнешь резко, и нить порвётся. В конце сведи половинки снимка.", () => {
     alive = true; rainStart(); musicMuffle(1, .6); lvBanner(area, "Веди нить от Алисы. Медленно");
   });
-  return () => { alive = false; ended = true; cancelAnimationFrame(raf); removeEventListener("resize", C.fit); restore(); };
+  return () => { alive = false; ended = true; levelTime.cancel(raf); removeEventListener("resize", C.fit); restore(); };
 }
 
 /* =================== ЗАПУСК =================== */
@@ -9036,12 +9056,7 @@ $("#btnStart").onclick = () => {
   setTimeout(() => rainSound(app.classList.contains("rainy")), 900);
   setTimeout(() => { timeLines(); eventFx(); queueGift(5200); }, 1300);
 };
-addEventListener("keydown", e => {
-  if (e.key !== "Escape") return;
-  if ($("#viewer").classList.contains("on")) $("#viewer").click();
-  else if (openSh) closeSheet();
-  else if ($("#game").classList.contains("on")) exitLevel();
-});
+/*garden:desktop.js*/
 renderAll();
 if (location.hash === ARENA_HASH){
   $("#splash").remove();

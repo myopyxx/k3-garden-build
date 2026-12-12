@@ -106,3 +106,11 @@ body.day .panoramic #duo .pet .nm {
 .panoramic .view:not(#v-home) .title,.panoramic .view:not(#v-home) .sub { color:white }
 .panoramic .sheet .wit .n { color:#fff }
 .panoramic .sheet .wit .price { color:#ffe7ae }
+.sheet:not(.on) { visibility:hidden; transition:transform .65s var(--spring-soft),visibility 0s .65s }
+#levelPause { z-index:12 }
+#gPause { display:none }
+.panoramic #gPause { display:grid; font-weight:600 }
+#garea:focus { outline:none }
+.panoramic :focus-visible { outline:3px solid #ffe9a7; outline-offset:2px; box-shadow:0 0 0 5px #271731 }
+.panoramic .sheet :focus-visible { scroll-margin-block:96px 20px }
+.panoramic .sheet .shead :focus-visible { outline-offset:-4px }
