@@ -1,0 +1,54 @@
+/* The same layout ships in the browser and the offline package. */
+.ridge .wings { display:none }
+.app.panoramic {
+  --orb:clamp(72px,min(8.2vw,14.6dvh),184px);
+  --orb-x:20%;
+  --orb-y:22%;
+  max-width:none;
+  height:100dvh;
+  margin:0;
+  border-radius:0;
+}
+.panoramic .wings { display:inline }
+.panoramic #world .ridge {
+  left:-12%;
+  width:124%;
+  bottom:10%;
+}
+.panoramic #world .far { height:min(30vw,55dvh) }
+.panoramic #world .mid { height:min(25vw,46dvh) }
+/* Anchor the roof to the right of the terrace. Keep enough bleed for scroll and drag. */
+.panoramic #world .near {
+  height:min(16.25vw,30dvh);
+  bottom:13%;
+  left:-4.5%;
+  aspect-ratio:auto;
+}
+.panoramic #world .ground { height:15% }
+.panoramic #world .fog { bottom:15%; height:24% }
+.panoramic .moon {
+  width:var(--orb);
+  height:var(--orb);
+  top:calc(var(--orb-y) - var(--orb) / 2);
+  right:calc(var(--orb-x) - var(--orb) / 2);
+}
+.panoramic .moon .disc::before { width:19%; height:16%; left:24%; top:42% }
+.panoramic .moon .disc::after { width:11%; height:11%; left:61%; top:24% }
+.panoramic .rays {
+  --radius:calc(var(--orb) * 4);
+  right:calc(var(--orb-x) - var(--radius));
+  top:calc(var(--orb-y) - var(--radius));
+  width:calc(2 * var(--radius));
+  height:calc(2 * var(--radius));
+}
+body.day .panoramic .lamp-aura { opacity:.2 }
+.panoramic .hud { padding:clamp(14px,2.4dvh,32px) clamp(20px,2vw,48px) 8px }
+.panoramic .splash .duo { max-width:min(460px,48dvh) }
+.panoramic .sheet {
+  width:min(640px,90%);
+  left:50%;
+  right:auto;
+  margin-left:0;
+  translate:-50% 0;
+}
+.panoramic .sheet .witems { grid-template-columns:repeat(4,minmax(0,1fr)) }

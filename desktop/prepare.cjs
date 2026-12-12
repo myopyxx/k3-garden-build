@@ -24,12 +24,11 @@ for (const [family, styles] of [
   fs.copyFileSync(path.join(dir, 'LICENSE'), path.join(out, 'licenses', family + '.txt'));
 }
 fs.writeFileSync(path.join(out, 'fonts.css'), css);
-fs.copyFileSync(path.join(__dirname, 'widescreen.css'), path.join(out, 'widescreen.css'));
 for (const name of ['index.html', 'arena/index.html']) {
   const prefix = name.startsWith('arena/') ? '../' : './';
   let html = fs.readFileSync(path.join(root, name), 'utf8');
   html = html.replace(/<link[^>]+https:\/\/fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*/g, '');
-  html = html.replace('</head>', '<link rel="stylesheet" href="' + prefix + 'fonts.css">\n<link rel="stylesheet" href="' + prefix + 'widescreen.css">\n</head>');
+  html = html.replace('</head>', '<link rel="stylesheet" href="' + prefix + 'fonts.css">\n</head>');
   fs.writeFileSync(path.join(out, name), html);
 }
 console.log('Desktop game prepared with offline fonts and widescreen styles.');
