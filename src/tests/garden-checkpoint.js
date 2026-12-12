@@ -78,7 +78,8 @@ async function exerciseGarden(p){
   await p.click("#sheetDone");
   await p.evaluate(() => { S.splitWear=1; applyEvent(); });
   await p.click("#btnWardrobe");
-  await p.waitForSelector("#v-wardrobe.on");
+  await p.waitForSelector("#sheet.on #wSeg");
+  await p.click("#sheetDone");
   assert.equal(await p.locator("#tabs [aria-current=page]").count(),1);
   await p.click('#tabs [data-v="v-home"]');
   for (const [width,height] of [[390,844],[800,600],[854,480],[960,540],[1024,576],[1440,900],[2560,1440]]) {

@@ -2089,6 +2089,7 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
   .arena-film.developing::after{display:none}
 }
 /*garden:garden.css*/
+/*garden:desktop.css*/
 </style>
 </head>
 <body>
@@ -3919,7 +3920,7 @@ $("#scrim").onclick = closeSheet;
 /* лист смахивается вниз за полоску или заголовок */
 function sheetDrag(sh, zones){
   const scrim = $("#scrim"); let d = null;
-  const start = e => { if (e.target.closest("button")) return; d = {y:e.clientY, t:performance.now(), dy:0, v:0, h:sh.offsetHeight, hap:false}; sh.classList.add("drag"); try { e.currentTarget.setPointerCapture(e.pointerId); } catch(_){} };
+  const start = e => { if (gardenLayout.matches || e.target.closest("button")) return; d = {y:e.clientY, t:performance.now(), dy:0, v:0, h:sh.offsetHeight, hap:false}; sh.classList.add("drag"); try { e.currentTarget.setPointerCapture(e.pointerId); } catch(_){} };
   const move = e => {
     if (!d) return; const dy = e.clientY - d.y, now = performance.now();
     d.v = .7*d.v + .3*((dy - d.dy)/Math.max(1, now - d.t)); d.t = now; d.dy = dy;
@@ -4169,10 +4170,17 @@ function wearGrid(box, mode){
   capText(); box.prepend(cap); cap.after(sets); paintSets();
 }
 function openWardrobe(){
-  if (S.splitWear){ showView("v-wardrobe"); return; }
+  if (S.splitWear && !gardenLayout.matches){ showView("v-wardrobe"); return; }
   if (gardenLayout.matches && !$("#v-home").classList.contains("on")) showView("v-home");
   const q = S.event === "quarrel"; camTo(null, "s-wardrobe");
+  const split = !!S.splitWear, view = $("#v-wardrobe");
+  const parts = split ? [$("#wSeg"),$("#wItems"),view.querySelector(".lk"),$("#wLooks")] : [];
   openSheet("Гардероб", body => {
+    if (split){
+      body.append(...parts);
+      renderWardrobe();
+      return;
+    }
     body.appendChild(para(q ? "Пока они в ссоре, наряды у каждой свои. Выбери, кого наряжаешь." : "Наряды надеваются на обеих, чтобы никому не было обидно."));
     let segEl = null;
     if (q){
@@ -4184,7 +4192,7 @@ function openWardrobe(){
     const grid = document.createElement("div"); grid.className = "witems"; body.appendChild(grid);
     wearGrid(grid, q ? "split" : "shared");
     if (segEl) bindSeg(segEl, () => grid.querySelectorAll(".wit").forEach(x => x._paint()));
-  }, () => { app.classList.remove("wd"); const c = $("#sheetCam"); c && c.remove(); }, {medium:true});
+  }, () => { if (split) view.append(...parts); app.classList.remove("wd"); const c = $("#sheetCam"); c && c.remove(); }, {medium:true});
   app.classList.add("wd");
   if (!$("#sheetCam")){ $("#sheetDone").insertAdjacentHTML("beforebegin", '<button class="btn ghost" id="sheetCam" aria-label="Снимок для альбома"><svg class="ico"><use href="#i-camera"/></svg></button>');
     $("#sheetCam").onclick = () => takeSnap(); }
@@ -4576,7 +4584,7 @@ function scratchDevelop(f, ph, backs, onDone){
 function renderAlbum(){
   renderArenaMemory(); renderDiaryCard(); renderSnaps();
   const box = $("#polas"); box.innerHTML = ""; const have = totalStars();
-  const W = Math.round((box.clientWidth || 358)*1.08), Y0 = 6, SAG = 30;
+  const W = Math.round((gardenLayout.matches ? (box.clientWidth-18)/2 : box.clientWidth || 358)*1.08), Y0 = 6, SAG = 30;
   const wireY = t => (1-t)*(1-t)*Y0 + 2*(1-t)*t*(Y0 + SAG*2) + t*t*Y0;
   const unlockedNow = CONFIG.photos.filter(p => have >= p.need).length, fresh = [];
   for (let r=0; r<CONFIG.photos.length; r+=2){
@@ -4654,6 +4662,11 @@ function openViewer(ph){
       setTimeout(() => busy = false, reduced() ? 50 : 620);
     };
   }
+  const close = document.createElement("button");
+  close.className = "round viewer-close";
+  close.setAttribute("aria-label","Закрыть фото");
+  close.innerHTML = '<svg class="ico"><use href="#i-x"/></svg>';
+  v.append(close);
   v.classList.add("on"); snd.sheet(true);
   v.onclick = () => { v.classList.remove("on"); snd.sheet(false); };
 }
@@ -4779,7 +4792,20 @@ function initMini(){
   mini.onclick = () => {
     if (!S.songSeen){ S.songSeen = 1; save(); mini.classList.remove("new"); }
     if (!S.salvJoke && S.event !== "quarrel"){ S.salvJoke = 1; save(); setTimeout(() => { if (!app.classList.contains("memory-concert")) setBubble("Сальваторе? это который Деймон?", "alisa"); }, 500); setTimeout(() => { if (!app.classList.contains("memory-concert")) setBubble("это песня. но Деймон тоже ничего", "lapula"); }, 3600); }
-    if (!songFrame){ songFrame = document.createElement("iframe"); songFrame.src = song.yandex; songFrame.allow = "clipboard-write; autoplay; encrypted-media"; songFrame.referrerPolicy = "origin"; songFrame.title = song.artist + " — " + song.title; sh.querySelector(".song-sheet").appendChild(songFrame); }
+    const loadTrack = () => {
+      if (songFrame) return;
+      sh.querySelector(".song-load")?.remove();
+      songFrame = document.createElement("iframe"); songFrame.src = song.yandex; songFrame.allow = "clipboard-write; autoplay; encrypted-media"; songFrame.referrerPolicy = "origin"; songFrame.title = song.artist + " — " + song.title; sh.querySelector(".song-sheet").appendChild(songFrame);
+    };
+    if (!gardenLayout.matches) loadTrack();
+    else if (!songFrame && !sh.querySelector(".song-load")){
+      const load = document.createElement("button");
+      load.className = "song-load";
+      load.innerHTML = "<b></b><span>▶ Загрузить плеер Яндекс Музыки</span>";
+      load.firstChild.textContent = song.title;
+      load.onclick = loadTrack;
+      sh.querySelector(".song-sheet").append(load);
+    }
     sheetClose = () => musicBox.close(); showSheetEl(sh, true); musicBox.open();
   };
 }
@@ -5661,6 +5687,11 @@ function openSnap(i){
   const w = document.createElement("div"); w.className = "snapview";
   w.innerHTML = '<img alt="Снимок котиков"><div class="row-btns"><button class="btn ghost" data-a="del"><svg class="ico"><use href="#i-trash"/></svg><span>Удалить</span></button><button class="btn" data-a="share"><svg class="ico"><use href="#i-share"/></svg><span>Сохранить</span></button></div>';
   w.querySelector("img").src = s.src; v.appendChild(w);
+  const close = document.createElement("button");
+  close.className = "round viewer-close";
+  close.setAttribute("aria-label","Закрыть фото");
+  close.innerHTML = '<svg class="ico"><use href="#i-x"/></svg>';
+  v.append(close);
   v.classList.add("on"); snd.sheet(true);
   w.onclick = ev => { ev.stopPropagation(); const b = ev.target.closest("button"); if (!b) return;
     if (b.dataset.a === "share"){ snd.tap(); shareSnap(s); return; }

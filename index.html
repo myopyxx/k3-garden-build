@@ -2136,15 +2136,6 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
 body.day .panoramic .lamp-aura { opacity:.2 }
 .panoramic .hud { padding:clamp(14px,2.4dvh,32px) clamp(20px,2vw,48px) 8px }
 .panoramic .splash .duo { max-width:min(460px,48dvh) }
-.panoramic .sheet {
-  width:min(640px,90%);
-  left:50%;
-  right:auto;
-  margin-left:0;
-  translate:-50% 0;
-}
-.panoramic .sheet .witems { grid-template-columns:repeat(4,minmax(0,1fr)) }
-
 /* Terrace. Reserve the lower third for the existing plinth, meter and one dock. */
 .panoramic #v-home { padding:0; overflow:hidden }
 .panoramic #v-home .home { justify-content:flex-end; padding:0 0 34dvh }
@@ -2360,6 +2351,114 @@ body.day .panoramic .lamp-aura { opacity:.2 }
   .panoramic #dailyRequest .request-pill { padding:5px 9px }
   .panoramic .hudcap { padding:0 10px; font-size:12px }
 }
+/* Right-hand inspector. The scrim handles outside clicks without tinting the garden. */
+.app.panoramic {
+  --inspector:clamp(380px,30vw,420px);
+  --reserve:calc(var(--inspector) + 32px);
+  --surface:linear-gradient(155deg,#49355cfa,#241931f7 65%,#211731f7);
+}
+.panoramic.sheet-on .stage { transform:none; border-radius:0 }
+.panoramic #scrim { background:transparent }
+.panoramic .sheet {
+  --muted:#e4d7f0; --faint:#d6c6e4;
+  inset:20px 20px 20px auto;
+  width:var(--inspector);
+  height:auto;
+  max-height:none;
+  padding:0 18px 22px;
+  border-radius:28px;
+  background:linear-gradient(145deg,#493457e8,#2d203dea 46%,#20172eef);
+  color:#fff9fc;
+  backdrop-filter:blur(24px) saturate(190%) brightness(1.04);
+  -webkit-backdrop-filter:blur(24px) saturate(190%) brightness(1.04);
+  box-shadow:inset 0 1px .5px #fffA,inset 0 0 0 1px #ffedff38,inset 0 -2px 2px #dbafe328,0 16px 46px #0e061947;
+  transform:translateX(calc(100% + 50px));
+  transition:transform .55s var(--spring-soft),visibility 0s .55s;
+  visibility:hidden;
+  overscroll-behavior:contain;
+  mask:none;
+}
+.panoramic .sheet.on { visibility:visible; transform:none; transition-delay:0s }
+.panoramic .sheet .grabzone { display:none }
+.panoramic .sheet .shead {
+  position:sticky; top:0; z-index:8;
+  margin:0 -17px 16px; padding:16px 17px 14px;
+  background:linear-gradient(175deg,#493458,#392847);
+  box-shadow:0 1px #fff2;
+  border-radius:28px 28px 0 0;
+  touch-action:pan-y;
+}
+.panoramic .sheet .shead h3 { font-size:38px; min-width:0; overflow-wrap:anywhere }
+.panoramic .sheet .shead button { flex:none; background:#271a36; box-shadow:inset 0 0 0 1px #ffffff38 }
+.panoramic .sheet .shead button:last-child { background:linear-gradient(#a33551,#771e39) }
+.panoramic .sheet :is(.lg,.group,.seg,.btn) { backdrop-filter:none; -webkit-backdrop-filter:none }
+.panoramic .sheet :is(.witems,.looks) { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.panoramic .sheet p.t { font-size:12px; line-height:1.55 }
+.panoramic .sheet .wit { border-radius:18px; background:#2618348f }
+.panoramic .sheet .wit.on { background:#71364f }
+.panoramic .sheet .glabel { font-size:11px }
+.panoramic .sheet .witems { gap:8px }
+.panoramic .sheet .song-sheet { overflow:hidden }
+.panoramic .sheet .song-load {
+  width:100%; min-height:128px; display:grid; place-content:center; gap:9px;
+  border-radius:19px; background:radial-gradient(circle at 30% 0,#824160,transparent 70%),#352342;
+  font:500 13px var(--ui); color:white;
+}
+.song-load b { font:400 32px var(--script) }
+.panoramic .song-sheet iframe { width:100% }
+.panoramic #v-home .home { transition:translate .62s var(--spring-cam) }
+.panoramic.sheet-on #v-home .home { translate:calc(var(--reserve) / -2) 0 }
+.panoramic.sheet-on #world[data-cam] { --cx:calc(var(--reserve) * -.4); --cz:0; --sz:0 }
+.panoramic.sheet-on #world :is(.moon,.rays) { translate:calc(var(--reserve) * -.85) 0 }
+.panoramic.sheet-on :is(#tabs,#homeControls,.hgroup,#bslot) { visibility:hidden }
+.panoramic :is(.hudcap,.hgroup) { background:var(--surface); color:#fff }
+.panoramic #tabs { background:var(--surface) }
+.panoramic #tabs #btnPlay { background:linear-gradient(#a4314e,#801a33) }
+.panoramic #tabs :is(.dk,.tab):hover { filter:none }
+.panoramic #tabs :is(.dk,.tab):hover::before { opacity:.35 }
+.panoramic #tabs #btnPlay:hover { filter:none; box-shadow:inset 0 0 0 1px #ffe4ab,0 3px 14px #f9918833 }
+.panoramic :is(.bubble,.ctitle:not(:empty),#v-home #purr) { color:#fff; background:var(--surface) }
+.panoramic .ctitle:not(:empty) { flex:0 1 auto; padding:0 18px; border-radius:24px; margin:auto }
+.panoramic .hud { justify-content:space-between }
+.panoramic .pet .nm { text-shadow:0 1px 3px #160c21,0 0 5px #160c21,0 0 9px #160c21 }
+.panoramic .view:not(#v-home) {
+  padding:clamp(84px,10dvh,130px) max(32px,calc((100vw - 880px)/2)) calc(14dvh + 36px);
+  background:linear-gradient(#160f2f99,#22173488 60%,#160f2f55);
+  --muted:#eadff8; --faint:#dac9e9;
+}
+.panoramic :is(#v-map,#v-awards,#v-wardrobe) { padding-inline:max(28px,calc((100vw - 680px)/2)) }
+.panoramic .view .sub { font-size:13px }
+.panoramic .view .title { font-size:clamp(54px,6dvh,84px) }
+.panoramic .garland { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px }
+.panoramic .garland .gl-wire { width:108% }
+.panoramic .pola .ph.dev .need { background:#fff3e5; color:#342136; padding:6px; border-radius:10px; margin:0 6px }
+.panoramic .viewer .deck { max-width:min(54dvh,520px) }
+.panoramic .deck .pola { max-width:none }
+.panoramic .vhint { color:white; background:#23152f; width:max-content; margin:auto; padding:6px 12px; border-radius:14px; bottom:25px }
+.viewer-close { position:absolute; top:max(18px,env(safe-area-inset-top)); right:20px; background:#291b39; color:white; z-index:6 }
+.panoramic.lowfx .sheet { background:#291c39; backdrop-filter:none; -webkit-backdrop-filter:none }
+@media(prefers-reduced-transparency:reduce){
+  .panoramic :is(.sheet,#tabs,.hgroup,.hudcap) { background:#281b38 }
+}
+@media(prefers-reduced-motion:reduce){
+  .panoramic :is(.sheet,#v-home .home,#world .moon,#world .rays) { transition:none }
+}
+@media(hover:hover) {
+  .panoramic :is(.sheet,.viewer) :is(button,[role=button]):enabled:hover,
+  .panoramic .sheet [role=button]:hover { translate:0 -1px; box-shadow:inset 0 0 0 1px #f4d296aa }
+  .panoramic :is(.sheet,.viewer) button:active { scale:.97 }
+}
+.panoramic #songSheet { bottom:auto; max-height:calc(100% - 40px); height:max-content }
+.panoramic .hudcap .hc,.panoramic .hgroup .hbtn,.panoramic #tabs :is(.tab,.dk) { color:#fff }
+.panoramic #tabs :is(.tab,.dk):not(#btnPlay):is(:hover,[aria-current=page]) { background:#514061 }
+.panoramic .hudcap::before,.panoramic .hgroup::before,.panoramic #tabs::before { opacity:.22 }
+body.day .panoramic #duo .pet .nm {
+  background:radial-gradient(ellipse at center,#24172ee6 30%,transparent 71%);
+  padding-inline:1.2em; white-space:nowrap; color:white;
+}
+.panoramic .view:not(#v-home) .title,.panoramic .view:not(#v-home) .sub { color:white }
+.panoramic .sheet .wit .n { color:#fff }
+.panoramic .sheet .wit .price { color:#ffe7ae }
 </style>
 </head>
 <body>
@@ -4427,7 +4526,7 @@ $("#scrim").onclick = closeSheet;
 /* лист смахивается вниз за полоску или заголовок */
 function sheetDrag(sh, zones){
   const scrim = $("#scrim"); let d = null;
-  const start = e => { if (e.target.closest("button")) return; d = {y:e.clientY, t:performance.now(), dy:0, v:0, h:sh.offsetHeight, hap:false}; sh.classList.add("drag"); try { e.currentTarget.setPointerCapture(e.pointerId); } catch(_){} };
+  const start = e => { if (gardenLayout.matches || e.target.closest("button")) return; d = {y:e.clientY, t:performance.now(), dy:0, v:0, h:sh.offsetHeight, hap:false}; sh.classList.add("drag"); try { e.currentTarget.setPointerCapture(e.pointerId); } catch(_){} };
   const move = e => {
     if (!d) return; const dy = e.clientY - d.y, now = performance.now();
     d.v = .7*d.v + .3*((dy - d.dy)/Math.max(1, now - d.t)); d.t = now; d.dy = dy;
@@ -4677,10 +4776,17 @@ function wearGrid(box, mode){
   capText(); box.prepend(cap); cap.after(sets); paintSets();
 }
 function openWardrobe(){
-  if (S.splitWear){ showView("v-wardrobe"); return; }
+  if (S.splitWear && !gardenLayout.matches){ showView("v-wardrobe"); return; }
   if (gardenLayout.matches && !$("#v-home").classList.contains("on")) showView("v-home");
   const q = S.event === "quarrel"; camTo(null, "s-wardrobe");
+  const split = !!S.splitWear, view = $("#v-wardrobe");
+  const parts = split ? [$("#wSeg"),$("#wItems"),view.querySelector(".lk"),$("#wLooks")] : [];
   openSheet("Гардероб", body => {
+    if (split){
+      body.append(...parts);
+      renderWardrobe();
+      return;
+    }
     body.appendChild(para(q ? "Пока они в ссоре, наряды у каждой свои. Выбери, кого наряжаешь." : "Наряды надеваются на обеих, чтобы никому не было обидно."));
     let segEl = null;
     if (q){
@@ -4692,7 +4798,7 @@ function openWardrobe(){
     const grid = document.createElement("div"); grid.className = "witems"; body.appendChild(grid);
     wearGrid(grid, q ? "split" : "shared");
     if (segEl) bindSeg(segEl, () => grid.querySelectorAll(".wit").forEach(x => x._paint()));
-  }, () => { app.classList.remove("wd"); const c = $("#sheetCam"); c && c.remove(); }, {medium:true});
+  }, () => { if (split) view.append(...parts); app.classList.remove("wd"); const c = $("#sheetCam"); c && c.remove(); }, {medium:true});
   app.classList.add("wd");
   if (!$("#sheetCam")){ $("#sheetDone").insertAdjacentHTML("beforebegin", '<button class="btn ghost" id="sheetCam" aria-label="Снимок для альбома"><svg class="ico"><use href="#i-camera"/></svg></button>');
     $("#sheetCam").onclick = () => takeSnap(); }
@@ -5084,7 +5190,7 @@ function scratchDevelop(f, ph, backs, onDone){
 function renderAlbum(){
   renderArenaMemory(); renderDiaryCard(); renderSnaps();
   const box = $("#polas"); box.innerHTML = ""; const have = totalStars();
-  const W = Math.round((box.clientWidth || 358)*1.08), Y0 = 6, SAG = 30;
+  const W = Math.round((gardenLayout.matches ? (box.clientWidth-18)/2 : box.clientWidth || 358)*1.08), Y0 = 6, SAG = 30;
   const wireY = t => (1-t)*(1-t)*Y0 + 2*(1-t)*t*(Y0 + SAG*2) + t*t*Y0;
   const unlockedNow = CONFIG.photos.filter(p => have >= p.need).length, fresh = [];
   for (let r=0; r<CONFIG.photos.length; r+=2){
@@ -5162,6 +5268,11 @@ function openViewer(ph){
       setTimeout(() => busy = false, reduced() ? 50 : 620);
     };
   }
+  const close = document.createElement("button");
+  close.className = "round viewer-close";
+  close.setAttribute("aria-label","Закрыть фото");
+  close.innerHTML = '<svg class="ico"><use href="#i-x"/></svg>';
+  v.append(close);
   v.classList.add("on"); snd.sheet(true);
   v.onclick = () => { v.classList.remove("on"); snd.sheet(false); };
 }
@@ -5287,7 +5398,20 @@ function initMini(){
   mini.onclick = () => {
     if (!S.songSeen){ S.songSeen = 1; save(); mini.classList.remove("new"); }
     if (!S.salvJoke && S.event !== "quarrel"){ S.salvJoke = 1; save(); setTimeout(() => { if (!app.classList.contains("memory-concert")) setBubble("Сальваторе? это который Деймон?", "alisa"); }, 500); setTimeout(() => { if (!app.classList.contains("memory-concert")) setBubble("это песня. но Деймон тоже ничего", "lapula"); }, 3600); }
-    if (!songFrame){ songFrame = document.createElement("iframe"); songFrame.src = song.yandex; songFrame.allow = "clipboard-write; autoplay; encrypted-media"; songFrame.referrerPolicy = "origin"; songFrame.title = song.artist + " — " + song.title; sh.querySelector(".song-sheet").appendChild(songFrame); }
+    const loadTrack = () => {
+      if (songFrame) return;
+      sh.querySelector(".song-load")?.remove();
+      songFrame = document.createElement("iframe"); songFrame.src = song.yandex; songFrame.allow = "clipboard-write; autoplay; encrypted-media"; songFrame.referrerPolicy = "origin"; songFrame.title = song.artist + " — " + song.title; sh.querySelector(".song-sheet").appendChild(songFrame);
+    };
+    if (!gardenLayout.matches) loadTrack();
+    else if (!songFrame && !sh.querySelector(".song-load")){
+      const load = document.createElement("button");
+      load.className = "song-load";
+      load.innerHTML = "<b></b><span>▶ Загрузить плеер Яндекс Музыки</span>";
+      load.firstChild.textContent = song.title;
+      load.onclick = loadTrack;
+      sh.querySelector(".song-sheet").append(load);
+    }
     sheetClose = () => musicBox.close(); showSheetEl(sh, true); musicBox.open();
   };
 }
@@ -6272,6 +6396,11 @@ function openSnap(i){
   const w = document.createElement("div"); w.className = "snapview";
   w.innerHTML = '<img alt="Снимок котиков"><div class="row-btns"><button class="btn ghost" data-a="del"><svg class="ico"><use href="#i-trash"/></svg><span>Удалить</span></button><button class="btn" data-a="share"><svg class="ico"><use href="#i-share"/></svg><span>Сохранить</span></button></div>';
   w.querySelector("img").src = s.src; v.appendChild(w);
+  const close = document.createElement("button");
+  close.className = "round viewer-close";
+  close.setAttribute("aria-label","Закрыть фото");
+  close.innerHTML = '<svg class="ico"><use href="#i-x"/></svg>';
+  v.append(close);
   v.classList.add("on"); snd.sheet(true);
   w.onclick = ev => { ev.stopPropagation(); const b = ev.target.closest("button"); if (!b) return;
     if (b.dataset.a === "share"){ snd.tap(); shareSnap(s); return; }

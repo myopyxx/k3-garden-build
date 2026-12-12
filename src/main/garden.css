@@ -46,15 +46,6 @@
 body.day .panoramic .lamp-aura { opacity:.2 }
 .panoramic .hud { padding:clamp(14px,2.4dvh,32px) clamp(20px,2vw,48px) 8px }
 .panoramic .splash .duo { max-width:min(460px,48dvh) }
-.panoramic .sheet {
-  width:min(640px,90%);
-  left:50%;
-  right:auto;
-  margin-left:0;
-  translate:-50% 0;
-}
-.panoramic .sheet .witems { grid-template-columns:repeat(4,minmax(0,1fr)) }
-
 /* Terrace. Reserve the lower third for the existing plinth, meter and one dock. */
 .panoramic #v-home { padding:0; overflow:hidden }
 .panoramic #v-home .home { justify-content:flex-end; padding:0 0 34dvh }
