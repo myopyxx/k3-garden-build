@@ -15,17 +15,19 @@
   width:124%;
   bottom:10%;
 }
-.panoramic #world .far { height:min(30vw,55dvh) }
-.panoramic #world .mid { height:min(25vw,46dvh) }
+.panoramic #world .far { height:min(26vw,49dvh); bottom:19% }
+.panoramic #world .mid { height:min(25vw,46dvh); bottom:16% }
 /* Anchor the roof to the right of the terrace. Keep enough bleed for scroll and drag. */
 .panoramic #world .near {
   height:min(16.25vw,30dvh);
   bottom:13%;
-  left:-4.5%;
+  left:-2.5%;
   aspect-ratio:auto;
 }
-.panoramic #world .ground { height:15% }
-.panoramic #world .fog { bottom:15%; height:24% }
+.panoramic #world .ground { height:17% }
+.panoramic #world .fog { bottom:11%; height:36%;
+  -webkit-mask:linear-gradient(transparent,#000 38%,#000 60%,transparent);
+  mask:linear-gradient(transparent,#000 38%,#000 60%,transparent) }
 .panoramic .moon {
   width:var(--orb);
   height:var(--orb);
@@ -52,3 +54,219 @@ body.day .panoramic .lamp-aura { opacity:.2 }
   translate:-50% 0;
 }
 .panoramic .sheet .witems { grid-template-columns:repeat(4,minmax(0,1fr)) }
+
+/* Terrace. Reserve the lower third for the existing plinth, meter and one dock. */
+.panoramic #v-home { padding:0; overflow:hidden }
+.panoramic #v-home .home { justify-content:flex-end; padding:0 0 34dvh }
+.panoramic #duo {
+  width:min(33.5vw,60dvh);
+  margin:0;
+  top:0;
+}
+.panoramic #duo .pet { max-width:none }
+.panoramic #duo .pet .nm {
+  font-size:clamp(26px,4.2dvh,60px);
+  margin-bottom:calc(1px - 1em);
+}
+.panoramic #duo::before {
+  height:clamp(50px,9dvh,135px);
+  bottom:clamp(-44px,-2.9dvh,-16px);
+}
+.panoramic #bslot { width:68%; bottom:1.5dvh }
+.panoramic #v-home .bubble {
+  font-size:clamp(22px,3.35dvh,48px);
+  max-width:min(54vw,60dvh);
+  padding:.28em .8em .22em;
+  border-radius:1em;
+}
+.panoramic #homeControls {
+  position:absolute;
+  z-index:3;
+  top:73%;
+  width:auto;
+  flex-direction:row;
+  gap:12px;
+}
+.panoramic #v-home #purr {
+  width:clamp(270px,22vw,380px);
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:center;
+  gap:10px;
+  margin:0;
+  padding:10px 16px;
+  background:linear-gradient(#493755ed,#2d223cf2);
+}
+.panoramic #purr .lbl { display:contents; font-size:clamp(11px,.8vw,15px); color:#f8eaff }
+.panoramic #purr .pc { grid-column:3; grid-row:1 }
+.panoramic #purr .bar { grid-column:2; grid-row:1; height:6px }
+.panoramic :is(#dailyRequest,.request-result) { margin:0; font-size:clamp(11px,.8vw,15px) }
+.panoramic #dailyRequest .request-pill { padding:9px 14px }
+.panoramic.wd #v-home .home { transform:none }
+.panoramic.wd #homeControls { visibility:hidden }
+
+/* Reuse the game's buttons. The mobile tab indicator and drag geometry stay on mobile. */
+.panoramic #tabs {
+  --slot:clamp(90px,7vw,132px);
+  --r:clamp(25px,3.8dvh,38px);
+  display:grid;
+  grid-template-columns:repeat(3,var(--slot)) calc(1.5 * var(--slot)) repeat(3,var(--slot));
+  width:max-content;
+  left:50%;
+  right:auto;
+  translate:-50% 0;
+  bottom:max(3dvh,env(safe-area-inset-bottom));
+  height:clamp(70px,9.3dvh,104px);
+  border-radius:calc(var(--r) + 6px);
+  background:linear-gradient(170deg,rgba(79,60,99,.9),rgba(31,21,49,.92) 80%);
+  box-shadow:var(--glass-hi), inset 0 0 0 1px #f4d8ff3b,0 12px 30px #0804156b;
+  touch-action:manipulation;
+}
+.panoramic :is(#tabs,.hudcap,.hgroup) {
+  -webkit-backdrop-filter:blur(24px) saturate(190%) brightness(1.04);
+  backdrop-filter:blur(24px) saturate(190%) brightness(1.04);
+}
+.panoramic :is(.hudcap,.hgroup) { background-color:rgba(30,17,51,.74) }
+.panoramic #tabs #dock { display:contents }
+.panoramic #tabs :is(#tabInd,#tabWardrobe,.edge,.rim) { display:none }
+.panoramic #tabs :is(.tab,.dk) {
+  align-self:stretch;
+  width:auto;
+  height:auto;
+  min-height:0;
+  padding:0 4px;
+  gap:4px;
+  font:500 clamp(11px,.82vw,15px)/1.2 var(--ui);
+  color:#f8efff;
+  border-radius:var(--r);
+  transition:transform .35s var(--spring-dock),background-color .2s,box-shadow .3s;
+}
+.panoramic #tabs :is(.ti,.de) { font-size:clamp(21px,2.7dvh,32px); line-height:1 }
+.panoramic #tabs .ti { width:1.05em; height:1.05em; opacity:.95 }
+.panoramic #tabs .lg {
+  background:none;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  box-shadow:none;
+}
+.panoramic #tabs .lg::before { display:none }
+.panoramic #tabs :is([aria-selected=true], [aria-current=page]) {
+  color:white;
+  background:linear-gradient(#ffffff30,#ffffff14);
+  box-shadow:inset 0 1px .5px #ffffff80,inset 0 0 0 1px #ffedff33,0 3px 8px #15092242;
+}
+.panoramic #tabs #btnPlay {
+  font-size:clamp(15px,1.1vw,21px);
+  font-weight:600;
+  gap:8px;
+  color:white;
+  background:linear-gradient(var(--tint-a),var(--tint-b)),#411329;
+  box-shadow:inset 0 1px .5px #fff9,inset 0 0 0 1px #ffdc99aa,0 3px 18px #ee496133;
+}
+@media (hover:hover) {
+  .panoramic #tabs :is(.tab,.dk):hover { background-color:#ffffff21; transform:translateY(-2px) }
+  .panoramic #tabs #btnPlay:hover { filter:brightness(1.12) }
+}
+.panoramic #tabs :is(.dk,.tab):active { transform:scale(.94); transition-duration:.09s }
+.panoramic #tabs :focus-visible { outline-offset:-2px }
+.panoramic .view:not(#v-home) { padding-bottom:calc(14dvh + 36px) }
+.panoramic.lowfx #tabs { background:#271d38; -webkit-backdrop-filter:none; backdrop-filter:none }
+@media (prefers-reduced-transparency:reduce) {
+  .panoramic :is(#tabs,.hudcap,.hgroup) { background:#271d38 }
+}
+@media (prefers-reduced-motion:reduce) {
+  .panoramic #tabs :is(.tab,.dk):is(:hover,:active) { transform:none }
+}
+
+/* The seats rest on a low stone balustrade. Its shadow fades into the garden. */
+.panoramic #duo::after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  z-index:-1;
+  top:102%;
+  left:0;
+  right:0;
+  height:19dvh;
+  background:
+    linear-gradient(#1b112b 1%,#362343 6%,#24172f 10%,transparent 18%),
+    radial-gradient(ellipse at 50% 0,#170e25bb,transparent 71%),
+    repeating-linear-gradient(90deg,#24152f 0 1%,#392342 1.1% 1.6%,#28182f 1.7% 3.2%,transparent 3.3% 12.1%);
+  mask:linear-gradient(#000 10%,#0006 43%,transparent 93%);
+}
+.panoramic #world .sky::after {
+  background:
+    radial-gradient(ellipse 52% 38% at 20% 67%,#d87a9138,transparent),
+    radial-gradient(ellipse 42% 42% at 83% 64%,#ba86ce33,transparent),
+    radial-gradient(ellipse 45% 36% at 50% 44%,#7c579545,transparent);
+}
+.panoramic #world .stars::before, .panoramic #world .stars::after {
+  content:"";
+  position:absolute;
+  width:1.5px;
+  height:1.5px;
+  border-radius:50%;
+  color:#fff1caab;
+  box-shadow:6vw 25vh,12vw 19vh,16vw 40vh,21vw 16vh,27vw 12vh,29vw 13vh,
+    28vw 36vh,31vw 35vh,38vw 18vh,39vw 6vh,45vw 33vh,49vw 22vh,50vw 8vh,
+    55vw 16vh,62vw 13vh,67vw 30vh,71vw 11vh,78vw 39vh,85vw 17vh,89vw 28vh,
+    96vw 32vh,92vw 39vh,5vw 46vh,11vw 48vh,9vw 29vh,69vw 46vh,74vw 35vh;
+}
+.panoramic #world .stars::after { top:5%; right:2%; transform:scaleX(-1); opacity:.5 }
+.panoramic #world .stars i:nth-child(5n) { box-shadow:0 0 5px 1px #ffd6aa8a }
+.panoramic #world .stars i:nth-child(7n)::before {
+  content:"";
+  position:absolute;
+  inset:-4px;
+  clip-path:polygon(50% 0,60% 41%,100% 50%,60% 59%,50% 100%,40% 59%,0 50%,40% 41%);
+  background:#ffe9ce;
+}
+.panoramic:not(.lowfx) #world[data-cam=v-map] { --cx:3vw; --cy:-1dvh }
+.panoramic:not(.lowfx) #world[data-cam=v-album] { --cx:-3vw; --cy:-1.6dvh }
+.panoramic:not(.lowfx) #world[data-cam=v-awards] { --cy:5dvh }
+.panoramic:not(.lowfx) #world[data-cam=s-wardrobe] { --cx:-2.5vw }
+.panoramic:not(.lowfx) #world[data-cam=s-shop] { --cx:2vw }
+@media (prefers-reduced-motion:reduce) {
+  .panoramic #world[data-cam] { --cx:0px!important; --cy:0px!important; --cz:0!important; --sz:0!important }
+}
+
+/* Fit scaled desktop windows without covering the meter or the paws. */
+@media (max-height:560px) {
+  .panoramic #tabs { height:60px; bottom:2dvh }
+  .panoramic #homeControls { top:70% }
+  .panoramic #duo::before { bottom:-12px; height:40px }
+  .panoramic #v-home .home { padding-bottom:36dvh }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) and (prefers-reduced-transparency:no-preference) {
+  .panoramic:not(.lowfx) :is(#tabs,.hudcap,.hgroup)::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    pointer-events:none;
+    opacity:0;
+    transition:opacity .32s ease;
+    background:radial-gradient(130px circle at var(--px,50%) var(--py,0%),#fff1c814,transparent);
+  }
+  .panoramic:not(.lowfx) :is(#tabs,.hudcap,.hgroup):hover::after { opacity:1 }
+}
+@media (max-width:1100px) {
+  .panoramic #tabs { --slot:78px; height:58px }
+  .panoramic #tabs :is(.tab,.dk) { font-size:10px; padding:0 2px; gap:3px }
+  .panoramic #tabs #btnPlay { font-size:14px; gap:5px }
+  .panoramic #v-home #purr { width:228px; padding:7px 12px; gap:7px }
+  .panoramic #dailyRequest .request-pill { padding:7px 10px }
+  .panoramic #v-home .bubble { font-size:20px; padding:.2em .6em }
+}
+@media (max-width:900px) {
+  .panoramic #tabs { --slot:69px; --r:21px; height:52px; padding:4px; border-radius:25px }
+  .panoramic #tabs :is(.ti,.de) { font-size:18px }
+  .panoramic #tabs :is(.tab,.dk) { font-size:9.5px }
+  .panoramic #tabs #btnPlay { font-size:13px }
+  .panoramic #duo .pet .nm { font-size:22px }
+  .panoramic #v-home .bubble { font-size:18px }
+  .panoramic #v-home #purr { width:200px; gap:6px; padding:5px 9px }
+  .panoramic #purr .lbl,.panoramic #dailyRequest { font-size:10px }
+  .panoramic #dailyRequest .request-pill { padding:5px 9px }
+  .panoramic .hudcap { padding:0 10px; font-size:12px }
+}

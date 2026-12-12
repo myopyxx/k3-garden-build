@@ -4170,6 +4170,7 @@ function wearGrid(box, mode){
 }
 function openWardrobe(){
   if (S.splitWear){ showView("v-wardrobe"); return; }
+  if (gardenLayout.matches && !$("#v-home").classList.contains("on")) showView("v-home");
   const q = S.event === "quarrel"; camTo(null, "s-wardrobe");
   openSheet("Гардероб", body => {
     body.appendChild(para(q ? "Пока они в ссоре, наряды у каждой свои. Выбери, кого наряжаешь." : "Наряды надеваются на обеих, чтобы никому не было обидно."));
@@ -4881,9 +4882,8 @@ function showView(id){
   if (id === "v-home") paintDailyRequest();
   if (id === "v-wardrobe" && !S.splitWear) id = "v-home";
   const prevV = showView.last;
-  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.v === id));
-  moveInd();
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === id));
+  updateGardenNav(); moveInd();
   $("#stage").classList.toggle("home-on", id === "v-home"); camTo(id);
   { const ord = ["v-home", "v-wardrobe", "v-map", "v-album", "v-awards"], d = ord.indexOf(id) - ord.indexOf(showView.last || id); showView.last = id;
     $("#stage").style.setProperty("--vdir", reduced() ? 0 : Math.sign(d)); }
@@ -4903,7 +4903,7 @@ document.querySelectorAll(".tab").forEach(t => t.onclick = () => { showView(t.da
   const bar = $("#tabs"), ind = $("#tabInd"); let d = null;
   const tabs = () => [...document.querySelectorAll(".tab")].filter(t => !t.hidden);
   const nearest = cx => { let best = null, bd = 1e9; tabs().forEach(t => { const r = t.getBoundingClientRect(), dd = Math.abs(r.left + r.width/2 - cx); if (dd < bd){ bd = dd; best = t; } }); return best; };
-  bar.addEventListener("pointerdown", e => { d = {x:e.clientX, moved:false, over:null}; });
+  bar.addEventListener("pointerdown", e => { if (gardenLayout.matches) return; d = {x:e.clientX, moved:false, over:null}; });
   bar.addEventListener("pointermove", e => {
     if (!d) return;
     if (!d.moved){ if (Math.abs(e.clientX - d.x) < 10) return; d.moved = true; ind.classList.add("drag"); try { bar.setPointerCapture(e.pointerId); } catch(_){} unpress(); }
@@ -5045,7 +5045,7 @@ function egg(id){ S.egg = S.egg || {}; if (!S.egg[id]){ S.egg[id] = 1; note("egg
   const home = $("#v-home"), world = $("#world"), moon = $("#moon"), stage = $("#stage");
   let drag = null, dx = 0, dy = 0, vx = 0, vy = 0, spring = 0;
   /* смещение пишется на сцену: от него зависят небо, хребты, котики и лепестки, каждый со своим множителем. К пальцу добавляется наклон телефона */
-  const setPar = () => { stage.style.setProperty("--dx", (dx + PAR.x).toFixed(1)); stage.style.setProperty("--dy", (dy + PAR.y).toFixed(1)); };
+  const setPar = () => { stage.style.setProperty("--dx", (dx + PAR.x + gardenPan.x).toFixed(1)); stage.style.setProperty("--dy", (dy + PAR.y + gardenPan.y).toFixed(1)); };
   PAR.apply = setPar;
   const springBack = () => { cancelAnimationFrame(spring); let last = performance.now();
     const step = t => { const h = Math.min(.033, (t - last)/1000); last = t; vx += (-170*dx - 22*vx)*h; vy += (-170*dy - 22*vy)*h; dx += vx*h; dy += vy*h; setPar();

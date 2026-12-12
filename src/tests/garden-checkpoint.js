@@ -20,6 +20,81 @@ for (const [family, styles] of Object.entries({
     });
   }
 }
+async function checkWide(p, width, height) {
+  const view = await p.evaluate(() => {
+    const rect = s => document.querySelector(s).getBoundingClientRect();
+    const ui = [...document.querySelectorAll(
+      "#tabs,#btnPlay .ear,.hudcap,.hgroup,#ctitle:not(:empty),#bubble,#duo .nm,#purr,#dailyRequest .request-pill,#dailyRequestDone"
+    )].map(e => e.getBoundingClientRect());
+    const controls = rect("#homeControls"), duo = rect("#duo"), tabs = rect("#tabs");
+    return {
+      area:ui.reduce((sum,r) => sum + r.width*r.height, 0),
+      width:rect("#app").width, height:rect("#app").height,
+      moon:rect("#moon").width,
+      clear:duo.bottom < controls.y && controls.bottom < tabs.y && duo.right < rect(".house").x,
+      inside:tabs.x >= 0 && tabs.right <= innerWidth && tabs.bottom <= innerHeight && duo.y > 0,
+      ridges:[...document.querySelectorAll("#world .ridge")].map(r => [
+        r.getAttribute("viewBox"),r.getAttribute("preserveAspectRatio")
+      ]),
+      row:[...document.querySelectorAll("#tabs button")].filter(b => b.offsetWidth)
+        .map(b => Math.round(b.getBoundingClientRect().top))
+    };
+  });
+  assert.equal(view.width,width);
+  assert.equal(view.height,height);
+  const free = 1 - view.area/(width*height);
+  console.log("Free scene",width,height,(free*100).toFixed(1)+"%");
+  assert(free >= .85);
+  assert(view.clear && view.inside, JSON.stringify(view));
+  assert.equal(view.row.length,7);
+  assert.equal(new Set(view.row).size,1);
+  assert.deepEqual(view.ridges,[200,200,130].map(h => ["-740 0 1920 "+h,"xMidYMax slice"]));
+  assert.equal(await p.getByRole("button",{name:"Гардероб",exact:true}).count(),1);
+  assert(view.moon >= Math.min(width*.08,height*.14,184));
+}
+
+async function exerciseGarden(p){
+  p.setDefaultTimeout(8000);
+  await p.mouse.move(80,240);
+  await p.waitForFunction(() => gardenPan.x > 8);
+  await p.mouse.move(1200,240);
+  await p.waitForFunction(() => gardenPan.x < -8);
+  await p.emulateMedia({reducedMotion:"reduce"});
+  await p.waitForFunction(() => gardenPan.x === 0);
+  const before = await p.evaluate(() => S.pets);
+  await p.click('#duo .pet[data-cat="alisa"] .cat');
+  await p.waitForFunction(count => S.pets > count, before);
+  const house = await p.locator(".house").boundingBox();
+  await p.mouse.click(house.x + house.width/2, house.y + house.height/2);
+  await p.waitForSelector("#wins .win.off");
+  await p.click("#miniPlayer");
+  await p.waitForSelector("#songSheet.on");
+  const song = await p.locator("#songSheet").boundingBox();
+  assert(song.x >= 0 && song.x + song.width <= 1280, JSON.stringify(song));
+  await p.click("#songSheet .shead button");
+  await p.click("#btnWardrobe");
+  await p.waitForSelector("#sheet.on");
+  assert((await p.locator("#duo").boundingBox()).y > 0);
+  await p.click("#sheetDone");
+  await p.evaluate(() => { S.splitWear=1; applyEvent(); });
+  await p.click("#btnWardrobe");
+  await p.waitForSelector("#v-wardrobe.on");
+  assert.equal(await p.locator("#tabs [aria-current=page]").count(),1);
+  await p.click('#tabs [data-v="v-home"]');
+  for (const [width,height] of [[390,844],[800,600],[854,480],[960,540],[1024,576],[1440,900],[2560,1440]]) {
+    await p.setViewportSize({width,height});
+    await p.waitForFunction(() => document.getElementById("app").offsetHeight === innerHeight);
+    if (width === 390) {
+      await p.waitForSelector("#homeControls #dock");
+      assert.equal(await p.locator(".ridge.near").getAttribute("viewBox"),"0 0 440 130");
+      assert.equal(await p.getByRole("tab",{name:"Гардероб"}).count(),1);
+    } else {
+      await p.waitForSelector("#tabs #btnPlay");
+      await checkWide(p,width,height);
+    }
+  }
+}
+
 async function capture(browser, width, height, day) {
   const mobile = width === 390;
   const p = await browser.newPage({viewport:{width,height}, isMobile:mobile, hasTouch:mobile, timezoneId:"UTC"});
@@ -36,6 +111,7 @@ async function capture(browser, width, height, day) {
   const date = new Date("2026-09-22T" + (day ? "12" : "21") + ":30:00Z");
   await p.clock.setFixedTime(date);
   await p.addInitScript(({day,ms}) => {
+    if (window !== window.top) return;
     let seed = 193;
     Math.random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
     const today = new Date(ms).toDateString();
@@ -60,11 +136,15 @@ async function capture(browser, width, height, day) {
   console.log(name, JSON.stringify(boxes));
   assert.equal(await p.locator("body.day").count(), Number(day));
   if (mobile) {
+    assert.deepEqual(boxes["#moon"],[301,60,62,62]);
+    assert.deepEqual(boxes["#purr"],[71,519,248,49]);
+    assert.deepEqual(boxes["#dock"],[30,592,330,60]);
     assert.deepEqual(boxes[".house"],[272,666,100,85]);
     assert.deepEqual(boxes["#duo"],[16,280,358,215]);
     assert.deepEqual(boxes["#tabs"],[16,768,358,66]);
-  }
+  } else await checkWide(p,width,height);
   await p.screenshot({path:path.join(out,name + ".png")});
+  if (width === 1280 && !day) await exerciseGarden(p);
   assert.deepEqual(errors, []);
   await p.close();
 }
