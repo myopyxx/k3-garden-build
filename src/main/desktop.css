@@ -142,3 +142,19 @@ body.day .panoramic #duo .pet .nm {
   .panoramic .game .panel h4 { font-size:35px }
   .panoramic .game .panel p { margin:6px 0 12px }
 }
+
+/* The horizon meets the roof at 79.5%. Crop the extended silhouette uniformly. */
+.panoramic .ehills { bottom:20%; height:min(14vw,24dvh); overflow:hidden }
+.panoramic .emoon { left:78%; top:13%; margin:0; width:17dvh; height:17dvh }
+.panoramic .ecats { margin:0; translate:-50% 0; width:40dvh; bottom:15.5% }
+.panoramic .ecat { width:17.6dvh; height:22dvh; margin:0 -1.2dvh }
+.panoramic .epi.final .ecat.a { transform:translateX(4.4dvh) rotate(7deg) }
+.panoramic .epi.final .ecat.l { transform:translateX(-4.4dvh) rotate(-7deg) }
+.panoramic .eline { top:20%; width:52%; margin:auto }
+.panoramic .eline p { font-size:clamp(20px,3.55dvh,46px) }
+.panoramic .eline small,.panoramic .etap { font-size:clamp(11px,1.48dvh,20px) }
+.panoramic .eline small em { font-size:1.35em }
+.panoramic .etap { bottom:4.5%; color:#ded3ec }
+.panoramic .ecred { top:39% }
+.panoramic .ecred .btn { margin-top:1dvh }
+.panoramic .epi:focus { outline:none; box-shadow:none }

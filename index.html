@@ -1421,7 +1421,7 @@ body.day .moon .phase{opacity:0}
 .ecat .ehead{transform-box:fill-box;transform-origin:50% 90%;transition:transform 1.2s cubic-bezier(.3,.7,.3,1)}
 .ecat.a.talk .ehead{transform:rotate(7deg)}.ecat.l.talk .ehead{transform:rotate(-7deg)}
 .ecat .etail{transform-box:fill-box;transform-origin:0 0;animation:etail 4s ease-in-out infinite alternate}
-.ecat.l .etail{transform-origin:100% 0;animation-delay:-2s}
+.ecat.l .etail{animation-delay:-2s}
 @keyframes etail{to{transform:rotate(9deg)}}
 .eline{position:absolute;left:24px;right:24px;top:31%;text-align:center;opacity:0;transform:translateY(8px)}
 .eline.on{opacity:1;transform:none;transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.8,.2,1)}
@@ -2495,6 +2495,22 @@ body.day .panoramic #duo .pet .nm {
   .panoramic .game .panel h4 { font-size:35px }
   .panoramic .game .panel p { margin:6px 0 12px }
 }
+
+/* The horizon meets the roof at 79.5%. Crop the extended silhouette uniformly. */
+.panoramic .ehills { bottom:20%; height:min(14vw,24dvh); overflow:hidden }
+.panoramic .emoon { left:78%; top:13%; margin:0; width:17dvh; height:17dvh }
+.panoramic .ecats { margin:0; translate:-50% 0; width:40dvh; bottom:15.5% }
+.panoramic .ecat { width:17.6dvh; height:22dvh; margin:0 -1.2dvh }
+.panoramic .epi.final .ecat.a { transform:translateX(4.4dvh) rotate(7deg) }
+.panoramic .epi.final .ecat.l { transform:translateX(-4.4dvh) rotate(-7deg) }
+.panoramic .eline { top:20%; width:52%; margin:auto }
+.panoramic .eline p { font-size:clamp(20px,3.55dvh,46px) }
+.panoramic .eline small,.panoramic .etap { font-size:clamp(11px,1.48dvh,20px) }
+.panoramic .eline small em { font-size:1.35em }
+.panoramic .etap { bottom:4.5%; color:#ded3ec }
+.panoramic .ecred { top:39% }
+.panoramic .ecred .btn { margin-top:1dvh }
+.panoramic .epi:focus { outline:none; box-shadow:none }
 </style>
 </head>
 <body>
@@ -6698,7 +6714,7 @@ function finale(ep, onDone){
 }
 function backCat(c, k){
   return `<svg class="ecat ${k}" viewBox="36 39 128 194" aria-hidden="true">
-    <g class="etail" transform="${k === "a" ? "" : "translate(200 0) scale(-1 1)"}">${sketchSVG("tail",c)}</g>
+    <g transform="${k === "a" ? "" : "translate(200 0) scale(-1 1)"}"><g class="etail">${sketchSVG("tail",c)}</g></g>
     ${sketchSVG("body",c)}
     <g class="ehead"><g transform="translate(100 139) scale(${catHeadWidth(k === "l")} ${k === "l" ? .89 : 1}) translate(-100 -139)">
     ${sketchSVG(k === "l" ? "lapEarL" : "earL",c)}${sketchSVG("earR",c)}${sketchSVG("face",c)}</g></g></svg>`;
@@ -6706,27 +6722,54 @@ function backCat(c, k){
 function playEpilogue(){
   if ($("#epi") || app.classList.contains("epi-rise")) return;
   S.epi = 1; S.season1Done = true; dayNote().epi = 1; hud(); save();
+  if (openSh) closeSheet();
   if (reduced()) return showEpilogue();
   /* интерфейс гаснет, камера за 0,9 с уходит вверх: холмы и дом опускаются за край, луна и звёзды приближаются */
-  if (openSh) closeSheet();
   app.classList.add("epi-rise"); camTo(null, "epi"); snd.sheet(true);
   setTimeout(showEpilogue, 760);
 }
 function showEpilogue(){
   if ($("#epi")) return;
   const ep = document.createElement("div"); ep.id = "epi"; ep.className = "epi"; ep.setAttribute("role", "dialog"); ep.setAttribute("aria-label", "Эпилог");
-  let stars = ""; for (let i = 0; i < 46; i++) stars += `<i style="left:${(Math.random()*100).toFixed(1)}%;top:${(Math.random()*58).toFixed(1)}%;animation-delay:${(Math.random()*4).toFixed(2)}s;opacity:${(.3 + Math.random()*.7).toFixed(2)}"></i>`;
+  let stars = ""; for (let i = 0; i < (gardenLayout.matches ? 146 : 46); i++) stars += `<i style="left:${(Math.random()*100).toFixed(1)}%;top:${(Math.random()*58).toFixed(1)}%;animation-delay:${(Math.random()*4).toFixed(2)}s;opacity:${(.3 + Math.random()*.7).toFixed(2)}"></i>`;
   ep.innerHTML = `<div class="esky">${stars}</div><div class="emoon"></div><div class="eshoot"></div>
-    <svg class="ehills" viewBox="0 0 440 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#2a1838" d="M0 70 Q60 40 120 62 T240 52 T360 64 T440 48 V120 H0Z"/><path fill="#1c1029" d="M0 92 L18 70 L30 92 L44 62 L58 92 L70 76 L84 92 L330 92 L344 66 L356 92 L372 58 L386 92 L400 74 L414 92 L440 80 V120 H0Z"/></svg>
+    <svg class="ehills" viewBox="0 0 440 120" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#2a1838" d="M-740 63 Q-672 16 -596 48 T-442 52 C-363 10 -332 24 -266 56 S-176 48 -121 70 Q-60 100 0 70 Q60 40 120 62 T240 52 T360 64 T440 48 C451 15 500 20 550 50 S664 84 730 46 S846 38 912 58 S1060 12 1180 52 V120 H-740Z"/>
+      <g fill="#21132f">
+        <path d="M-435 102 V66 L-415 45 L-395 66 V102 M-324 103 V70 L-308 56 L-292 70 V103 M-242 99 V68 L-226 53 L-218 61 V51 H-213 V65 L-209 68 V99 M-181 102 V78 L-169 65 L-157 78 V102 M532 105 V67 L552 44 L572 67 V105 M614 100 V77 L629 61 L645 77 V100 M698 94 V55 L714 39 L730 55 V94 M825 102 V69 L842 51 L859 69 V102"/>
+        <path fill="#eab986" opacity=".8" d="M-420 67h5v7h-5z M-311 73h4v6h-4z M-233 71h5v7h-5z M-222 71h5v7h-5z M-171 80h4v6h-4z M549 61h5v7h-5z M557 76h4v6h-4z M623 80h4v6h-4z M709 59h4v6h-4z M717 59h4v6h-4z M842 73h5v7h-5z"/>
+      </g>
+      <path fill="#1c1029" d="M-740 84 L-670 80 -646 44 -628 73 -607 32 -580 81 -515 85 -498 47 -478 80 -452 21 -430 82 -371 86 -352 47 -335 83 -309 91 -284 76 -267 33 -248 81 -202 90 -193 68 -181 92 -148 92 -131 65 -114 92 -96 54 -79 92 -70 76 -58 92 -39 48 -22 92 -10 78 0 92 L18 70 L30 92 L44 62 L58 92 L70 76 L84 92 L330 92 L344 66 L356 92 L372 58 L386 92 L400 74 L414 92 L440 80 451 51 469 84 484 63 495 88 510 42 530 88 575 94 591 65 604 92 648 91 667 49 683 84 731 78 750 28 771 78 790 44 813 88 866 86 887 40 908 88 944 64 960 82 1010 80 1040 36 1062 82 1112 55 1180 90 V120 H-740Z"/>
+    </svg>
     <div class="eroof"><i class="echim"></i></div><div class="ecats">${backCat(CONFIG.alisa, "a")}${backCat(CONFIG.lapula, "l")}</div>
     <div class="ecred"></div>
     <button class="round lg eclose" aria-label="Закрыть эпилог"><svg class="ico"><use href="#i-x"/></svg></button>
     <div class="etap">коснись, чтобы дальше</div>`;
+  const previous = document.activeElement;
   app.appendChild(ep);
+  const frameRoof = () => {
+    const wide = gardenLayout.matches, hills = ep.querySelector(".ehills");
+    hills.setAttribute("viewBox", wide ? "-740 0 1920 120" : "0 0 440 120");
+    hills.setAttribute("preserveAspectRatio", wide ? "xMidYMax slice" : "none");
+    ep.querySelector(".etap").textContent = wide ? "Щелчок или пробел, чтобы продолжить" : "коснись, чтобы дальше";
+  };
+  frameRoof();
+  gardenLayout.addEventListener("change",frameRoof);
+  ep.tabIndex=-1;
+  ep.focus({preventScroll:true});
+  ep.onkeydown = e => {
+    if (e.target===ep && ["Enter"," "].includes(e.key)){
+      e.preventDefault();
+      if (!e.repeat) ep.click();
+    }
+  };
   let si = -1, timer = 0, done = false, ePurr = null, phase = "poem", scene = null;
   const close = () => { if (done) return; done = true; clearTimeout(timer); ePurr && ePurr.stop(); snd.sheet(false);
     app.classList.remove("epi-rise"); camTo(null, "");                                   /* камера возвращается, пока сцена гаснет */
-    ep.classList.add("out"); setTimeout(() => ep.remove(), 900); };
+    gardenLayout.removeEventListener("change",frameRoof);
+    ep.classList.add("out"); ep.inert=true;
+    previous?.focus({preventScroll:true});
+    setTimeout(() => ep.remove(), 900); };
   ep.querySelector(".eclose").onclick = e => { e.stopPropagation(); close(); };
   /* титры по одной карточке под словами из сердечек и звёзд */
   let ci = -1;
