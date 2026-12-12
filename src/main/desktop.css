@@ -100,8 +100,12 @@
 .panoramic #tabs :is(.tab,.dk):not(#btnPlay):is(:hover,[aria-current=page]) { background:#514061 }
 .panoramic .hudcap::before,.panoramic .hgroup::before,.panoramic #tabs::before { opacity:.22 }
 body.day .panoramic #duo .pet .nm {
-  background:radial-gradient(ellipse at center,#24172ee6 30%,transparent 71%);
-  padding-inline:1.2em; white-space:nowrap; color:white;
+  padding-inline:1em; white-space:nowrap; color:white; isolation:isolate;
+}
+body.day .panoramic #duo .pet .nm::before {
+  content:""; position:absolute; inset:-.48em -.08em; z-index:-1;
+  background:radial-gradient(ellipse at center,#261a38e6 34%,#261a38c4 53%,transparent 71%);
+  pointer-events:none;
 }
 .panoramic .view:not(#v-home) .title,.panoramic .view:not(#v-home) .sub { color:white }
 .panoramic .sheet .wit .n { color:#fff }
@@ -158,3 +162,20 @@ body.day .panoramic #duo .pet .nm {
 .panoramic .ecred { top:39% }
 .panoramic .ecred .btn { margin-top:1dvh }
 .panoramic .epi:focus { outline:none; box-shadow:none }
+
+/* Keep the daily prompt and meter legible when the controls recede. */
+.app.panoramic.gaze #homeControls { opacity:.91 }
+.panoramic #v-home #purr::before { opacity:.18 }
+.panoramic #dailyRequest .request-pill { background:linear-gradient(#3d2c50,#281c33); color:white }
+.panoramic #dailyRequestDone { background:#271b36; color:white; padding:6px 12px; border-radius:20px }
+.panoramic #v-album .pola.darkroom .ph.dev .need { color:#342136; text-shadow:none }
+.panoramic .game .ghint {
+  width:max-content; max-width:94%; margin:auto; padding:6px 12px;
+  background:#211a30da; border-radius:20px;
+}
+.panoramic #garea[data-level="10"] .ghint { top:auto; bottom:14px }
+/* A tiny duration on 'all' would defer inherited visibility past focus(). */
+@media(prefers-reduced-motion:reduce) {
+  .app :is(.sheet,.hud,#tabs,#homeControls),
+  .app :is(.sheet,.hud,#tabs,#homeControls) * { transition-property:none!important }
+}

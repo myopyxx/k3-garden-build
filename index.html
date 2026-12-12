@@ -2453,8 +2453,12 @@ body.day .panoramic .lamp-aura { opacity:.2 }
 .panoramic #tabs :is(.tab,.dk):not(#btnPlay):is(:hover,[aria-current=page]) { background:#514061 }
 .panoramic .hudcap::before,.panoramic .hgroup::before,.panoramic #tabs::before { opacity:.22 }
 body.day .panoramic #duo .pet .nm {
-  background:radial-gradient(ellipse at center,#24172ee6 30%,transparent 71%);
-  padding-inline:1.2em; white-space:nowrap; color:white;
+  padding-inline:1em; white-space:nowrap; color:white; isolation:isolate;
+}
+body.day .panoramic #duo .pet .nm::before {
+  content:""; position:absolute; inset:-.48em -.08em; z-index:-1;
+  background:radial-gradient(ellipse at center,#261a38e6 34%,#261a38c4 53%,transparent 71%);
+  pointer-events:none;
 }
 .panoramic .view:not(#v-home) .title,.panoramic .view:not(#v-home) .sub { color:white }
 .panoramic .sheet .wit .n { color:#fff }
@@ -2511,6 +2515,23 @@ body.day .panoramic #duo .pet .nm {
 .panoramic .ecred { top:39% }
 .panoramic .ecred .btn { margin-top:1dvh }
 .panoramic .epi:focus { outline:none; box-shadow:none }
+
+/* Keep the daily prompt and meter legible when the controls recede. */
+.app.panoramic.gaze #homeControls { opacity:.91 }
+.panoramic #v-home #purr::before { opacity:.18 }
+.panoramic #dailyRequest .request-pill { background:linear-gradient(#3d2c50,#281c33); color:white }
+.panoramic #dailyRequestDone { background:#271b36; color:white; padding:6px 12px; border-radius:20px }
+.panoramic #v-album .pola.darkroom .ph.dev .need { color:#342136; text-shadow:none }
+.panoramic .game .ghint {
+  width:max-content; max-width:94%; margin:auto; padding:6px 12px;
+  background:#211a30da; border-radius:20px;
+}
+.panoramic #garea[data-level="10"] .ghint { top:auto; bottom:14px }
+/* A tiny duration on 'all' would defer inherited visibility past focus(). */
+@media(prefers-reduced-motion:reduce) {
+  .app :is(.sheet,.hud,#tabs,#homeControls),
+  .app :is(.sheet,.hud,#tabs,#homeControls) * { transition-property:none!important }
+}
 </style>
 </head>
 <body>
@@ -5320,7 +5341,7 @@ function openViewer(ph){
   }
   if (list.length > 1){
     const dots = document.createElement("div"); dots.className = "vdots"; dots.innerHTML = list.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("");
-    const hint = document.createElement("div"); hint.className = "vhint"; hint.textContent = "коснись снимка";
+    const hint = document.createElement("div"); hint.className = "vhint"; hint.textContent = gardenLayout.matches ? "Щёлкни по снимку или нажми пробел" : "коснись снимка";
     v.append(dots, hint);
     let cur = 0, busy = false;
     deck.onclick = e => {
@@ -5737,7 +5758,7 @@ function comic(panels){
     d.innerHTML = `<div class="art">${p.art}</div>` + (p.cap ? '<div class="cap"></div>' : "") + (p.fx ? '<div class="fx" aria-hidden="true"></div>' : "");
     if (p.cap) d.querySelector(".cap").textContent = p.cap; if (p.fx) d.querySelector(".fx").textContent = p.fx; c.appendChild(d);
     setTimeout(() => { d.classList.add("in"); if (ensureRunning()) noise({type: "bandpass", freq: 900 + i*400, Q: 1, envOpts: {a: .002, d: .08, peak: .05}}); haptic(6); }, 80 + i*360); });
-  const hint = document.createElement("div"); hint.className = "ctap"; hint.textContent = "коснись, чтобы закрыть"; c.appendChild(hint);
+  const hint = document.createElement("div"); hint.className = "ctap"; hint.textContent = gardenLayout.matches ? "Нажми Esc, чтобы закрыть" : "коснись, чтобы закрыть"; c.appendChild(hint);
   c.querySelectorAll(".cat").forEach(x => x.setAttribute("aria-hidden", "true"));
   c.setAttribute("aria-label", panels.map(p => p.cap).filter(Boolean).join(". "));
   c.classList.add("on"); const close = () => { clearTimeout(c._t); c.classList.remove("on"); c.innerHTML = ""; }; c.onclick = close; c._t = setTimeout(close, 4600);
@@ -6269,7 +6290,13 @@ addEventListener("visibilitychange", () => { if (document.hidden) stopConcert();
 app.addEventListener("pointerdown", () => { if (concertTimer) stopConcert(); }, {capture:true, passive:true});
 function openDiary(){
   const ks = Object.keys(S.diary || {}).sort().reverse(), firstK = ks[ks.length - 1];
-  S.diarySeen = Date.now(); save(); renderDiaryCard();
+  S.diarySeen = Date.now(); save();
+  // Preserve the actual button so Escape can return focus to it.
+  const book = $("#diaryG .desk-book");
+  if (book){
+    book.classList.remove("fresh");
+    book.setAttribute("aria-label",book.getAttribute("aria-label").replace(", есть новая запись",""));
+  }
   openSheet("Дневник Алисы", body => {
     const content = document.createElement("div");
     content.className = "diary-content";
@@ -7440,7 +7467,7 @@ function intro(area, L, text, onGo){
   { const pk = perkPills(L.n); if (pk) d.querySelector("p").after(pk); }
   area.appendChild(d);
   const go = d.querySelector(".go");
-  go.onclick = e => { e.stopPropagation(); d.inert=true; area.focus({preventScroll:true}); onGo(); if (reduced() || !d.animate){ d.remove(); return; }
+  go.onclick = e => { e.stopPropagation(); d.inert=true; area.tabIndex=0; area.focus({preventScroll:true}); onGo(); if (reduced() || !d.animate){ d.remove(); return; }
     d.style.pointerEvents = "none"; d.querySelector(".panel").animate([{transform:"none", opacity:1}, {transform:"scale(.9) translateY(10px)", opacity:0}], {duration:260, easing:"cubic-bezier(.4,0,.6,1)", fill:"forwards"});
     d.animate([{opacity:1}, {opacity:0}], {duration:300, fill:"forwards"}).onfinish = () => d.remove(); };
   go.focus({preventScroll:true});
@@ -7590,8 +7617,8 @@ function setupCanvas(area){
 /* баннер, который сам гаснет */
 function flashBanner(area, text, ms = 2300){
   const old = area.querySelector(".lvbanner"); if (old && old._h){ old._h.cancel(); old._h = null; }
-  const b = lvBanner(area, text); clearTimeout(b._t);
-  b._t = setTimeout(() => { if (b.isConnected) b._h = b.animate([{opacity:1}, {opacity:0}], {duration:450, fill:"forwards"}); }, ms);
+  const b = lvBanner(area, text); levelTime.cancel(b._t);
+  b._t = levelTime.delay(() => { if (b.isConnected) b._h = b.animate([{opacity:1}, {opacity:0}], {duration:450, fill:"forwards"}); }, ms);
   return b;
 }
 let goldFishSprite = null;
@@ -7828,7 +7855,10 @@ function lvlShell(area, done){
       place(g,slotX(g.slot,gobs.length),g.up ? gw*.62 : 0);
       if (g.up && g.ring) showRing(g);
       // A resize during a shuffle must never restore the old pixel endpoints.
-      if (g.motion && !levelTime.paused) g.motion.finish();
+      if (g.motion){
+        if (levelTime.paused) g.motion.effect.setKeyframes([]);
+        else g.motion.finish();
+      }
     });
   }
   function build(n){
@@ -8499,6 +8529,9 @@ function lvlGarden(area, done){
         pos(tx + ((fromL ? width + 60 : -60) - tx)*k2, ty - k2*160 + Math.sin(k2*14)*6); }
       levelTime.frame(fly); };
     levelTime.frame(fly);
+    t.addEventListener("click", ev => {
+      if (!ev.detail) t.dispatchEvent(new PointerEvent("pointerdown"));
+    });
     t.addEventListener("pointerdown", ev => { ev.preventDefault(); ev.stopPropagation(); if (th.done || !alive) return; th.done = true;
       const [x, y] = centerOf(t); gain(t.classList.contains("has") ? 2 : 1, x, y); snd.jump();
       t.animate([{opacity: 1, transform: t.style.transform}, {opacity: 0, transform: t.style.transform + " translateY(-60px) scale(.5)"}], {duration: 360, fill: "forwards"}).onfinish = () => t.remove(); });
@@ -8547,7 +8580,12 @@ function lvlGarden(area, done){
     if (time <= 0){ time = 0; upd(); end(); return; }
     raf = levelTime.frame(frame);
   }
-  fieldKey(area,key=>{
+  fieldKey(area,(key,e)=>{
+    if (e.repeat) return false;
+    if (key===" " || key==="Enter"){
+      thieves.find(th=>!th.done)?.el.click();
+      return;
+    }
     if(!/^[1-9]$/.test(key)) return false;
     bushes[Number(key)-1].item?.el.dispatchEvent(new PointerEvent("pointerdown"));
   });
@@ -8927,6 +8965,9 @@ function lvlMask(area, done){
     fitSc(); seatGuests();
     lens.x*=C.W/old.W; lens.y*=C.H/old.H;
     lens.tx*=C.W/old.W; lens.ty*=C.H/old.H;
+    if (lens.on && !pdn && guests[keyboardGuest]){
+      lens.tx=guests[keyboardGuest].x; lens.ty=guests[keyboardGuest].y;
+    }
     if(pdn){pdn.x*=C.W/old.W;pdn.y*=C.H/old.H;pdn.moved=Infinity;}
   };
   function build(R){
@@ -9123,6 +9164,7 @@ function lvlMask(area, done){
   }
   confirmBtn.onclick = () => {
     if (!alive || busy) return; const picked = guests.filter(x => x.sel); if (picked.length !== need()) return;
+    area.focus({preventScroll:true});
     if (picked.every(x => x.special)){ picked.forEach(x => x.sel = false); correct(picked); }
     else { picked.forEach(x => { x.sel = false; if (!x.special) x.state = "out"; }); wrong(picked.find(x => !x.special)); }
     paintConfirm();
@@ -10233,7 +10275,7 @@ const desktopRules = [
   "Веди фонарик мышью или стрелками. У края экрана комната сдвигается. Когда луч потеплеет и мурчание станет громче, щёлкни по Алисе или нажми Enter. Поторапливайся, пока она не убежала. У Лапули янтарные глаза.",
   "Отправляй нижнюю карточку в сундук щелчком мыши или стрелками. Слева «Нельзя», справа «Можно». Следи за Лапулей, она любит менять правила.",
   "Перепрыгивай брёвна щелчком мыши или пробелом. Нажми ещё раз в воздухе для двойного прыжка. Лови рыбок, золотые стоят двух обычных. Продержись 30 секунд и не потеряй все три сердца.",
-  "Собирай розы мышью или клавишами 1–9 по рядам. Колючую розу нужно удержать, золотая стоит трёх. Берегись спящих мышей. Щёлкни по воришке, чтобы вернуть розу. У тебя 40 секунд.",
+  "Собирай розы мышью или клавишами 1–9 по рядам. Колючую розу нужно удержать, золотая стоит трёх. Берегись спящих мышей. Щёлкни по воришке или нажми пробел, чтобы вернуть розу. У тебя 40 секунд.",
   "Веди солнце мышью или стрелками. Чем оно ниже, тем длиннее тени. Помоги Лапуле дойти до дома Сальваторе в тени склепов, деревьев и надгробий.",
   "Удерживай кнопку мыши и води лупой по гостям или переходи между ними стрелками. Прислушайся к сердцебиению. Выбери гостя щелчком или пробелом и подтверди ответ кнопкой внизу. За три раунда можно ошибиться дважды.",
   "Удерживай кнопку мыши или пробел, пока огонёк идёт по пунктиру. Отпускай, когда он отклоняется. Сделай три снимка. В последнем кадре будет два огонька.",

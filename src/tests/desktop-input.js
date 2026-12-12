@@ -12,6 +12,12 @@ const path=require("node:path");
     for(const [button,panel] of [["#miniPlayer","#songSheet"],["#btnWardrobe","#sheet"],["#btnSettings","#sheet"],["#btnShop","#sheet"]]){
       await p.click(button);
       await p.waitForSelector(panel+".on");
+      assert(await p.evaluate(s=>document.querySelector(s).contains(document.activeElement),panel),"initial focus "+button);
+      if(button==="#miniPlayer"){
+        await p.hover(".mb-crank");
+        await p.mouse.wheel(0,100);
+        await p.waitForFunction(()=>+document.querySelector(".mb-crank").getAttribute("aria-valuenow")>80);
+      }
       for(const k of ["Shift+Tab","Tab","Tab","Shift+Tab"]){
         await key(k);
         assert(await p.evaluate(s=>document.querySelector(s).contains(document.activeElement),panel));
@@ -21,6 +27,14 @@ const path=require("node:path");
     }
     await key("4");
     await p.waitForSelector("#v-album.on");
+    await p.click(".desk-book");
+    await p.hover(".vdisc");
+    await p.mouse.wheel(0,100);
+    await p.waitForSelector('.vdisc[aria-valuenow="1"]');
+    await key("Shift+Tab"); await key("Tab");
+    assert(await p.evaluate(()=>document.querySelector("#sheet").contains(document.activeElement)));
+    await key("Escape");
+    assert(await p.evaluate(()=>document.activeElement.matches(".desk-book")));
     await p.evaluate(()=>openViewer(CONFIG.photos[0]));
     await key("Tab"); await key("Escape");
     assert.equal(await p.locator("#viewer.on").count(),0);

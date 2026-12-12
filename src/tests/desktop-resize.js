@@ -30,6 +30,10 @@ const assert=require("node:assert/strict");
         const point=await p.evaluate(()=>{const a=originalArea,g=a.__mask.guests[0];return [g.x,g.y+a.getBoundingClientRect().top];});
         await p.mouse.click(...point);
       }
+      if(n===11){
+        await p.keyboard.press("Space");
+        for(let i=0;i<18;i++) await p.keyboard.press("ArrowRight");
+      }
       if(n===5) await p.waitForFunction(()=>originalArea.__run().logs.length);
       if(n===9) {await p.waitForFunction(()=>originalArea.__shot.phase==="run");await p.keyboard.down("Space");}
       for(const [w,h] of [[1440,900],[800,600],[1920,1080],[390,844],[1280,720],[1440,900]]){
@@ -61,6 +65,7 @@ const assert=require("node:assert/strict");
           if(n===10)ok(Object.values(a.__laser.cats).every(c=>c.x>0&&c.x<W&&c.y>0&&c.y<H),"laser");
           if(n===11){
             const s=a.__storm;
+            ok(s.thread && s.thread.fx>s.L.x && s.thread.fx<s.R.x && !s.snaps,"thread");
             ok(s.L.x>0 && s.R.x<W && s.L.tx<s.R.tx && s.seatY===Math.round(H*.6),"seats");
           }
         },n);
@@ -72,6 +77,14 @@ const assert=require("node:assert/strict");
         await p.mouse.move(640,top+350);await p.mouse.down();
         const y=await p.evaluate(()=>originalArea.__laser.dot.y);
         assert(Math.abs(y-350)<1);await p.mouse.up();
+        const touch=await p.evaluate(top=>{
+          const cv=originalArea.querySelector("canvas.c");
+          cv.dispatchEvent(new PointerEvent("pointerdown",{pointerType:"touch",clientX:640,clientY:top+350}));
+          const y=originalArea.__laser.dot.y;
+          cv.dispatchEvent(new PointerEvent("pointerup",{pointerType:"touch"}));
+          return y;
+        },top);
+        assert(Math.abs(touch-294)<1);
       }
       if(n===8){
         const point=await p.evaluate(()=>{const a=originalArea,g=a.__mask.guests[1];return [g.x,g.y+a.getBoundingClientRect().top];});

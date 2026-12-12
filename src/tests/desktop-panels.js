@@ -26,7 +26,7 @@ const assert = require("node:assert/strict");
         await p.click("#"+id+" .shead button:last-child");
       }
       if(w===1440){
-        await p.evaluate(()=>{S.stars={1:3,2:2};});
+        await p.evaluate(()=>{S.stars={1:3,2:2}; hud();});
         await p.click('#tabs [data-v="v-album"]');
         await p.waitForTimeout(1250);
         await shot('album');
