@@ -179,3 +179,13 @@ body.day .panoramic #duo .pet .nm::before {
   .app :is(.sheet,.hud,#tabs,#homeControls),
   .app :is(.sheet,.hud,#tabs,#homeControls) * { transition-property:none!important }
 }
+
+.sheet .transfer-btn { display:flex; width:100%; min-height:46px; margin:12px 0 }
+.sheet .transfer-btn[hidden],.sheet .transfer-summary[hidden] { display:none }
+.sheet .transfer-btn:disabled { opacity:.58; cursor:default }
+.sheet .transfer-summary,.sheet .transfer-status { white-space:pre-line; overflow-wrap:anywhere; line-height:1.75 }
+.sheet .transfer-summary { background:#23182e; color:#fff5e0; padding:16px; border-radius:17px }
+.sheet .transfer-status { margin-top:12px; color:#f3e7fb }
+.sheet .transfer-status:empty { display:none }
+.sheet .codein { user-select:text; -webkit-user-select:text }
+.recovery-error { position:fixed; z-index:999; inset:25vh 15%; padding:28px; border-radius:20px; color:white; background:#271d38 }

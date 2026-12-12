@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-scene-ready"
+description = "Enables the scene_ready command without any pre-configured scope."
+commands.allow = ["scene_ready"]
+
+[[permission]]
+identifier = "deny-scene-ready"
+description = "Denies the scene_ready command without any pre-configured scope."
+commands.deny = ["scene_ready"]

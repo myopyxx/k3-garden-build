@@ -5,7 +5,7 @@ function camTo(view, sheet){
 }
 
 // Both layouts share the same live nodes, including smoke, window state and roof guests.
-const gardenLayout = matchMedia("(min-width: 760px) and (orientation: landscape)");
+const gardenLayout = matchMedia(window.alisaWindows ? "(min-width: 760px)" : "(min-width: 760px) and (orientation: landscape)");
 function frameGarden(){
   const wide = gardenLayout.matches;
   app.classList.toggle("panoramic", wide);

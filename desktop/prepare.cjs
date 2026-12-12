@@ -24,11 +24,29 @@ for (const [family, styles] of [
   fs.copyFileSync(path.join(dir, 'LICENSE'), path.join(out, 'licenses', family + '.txt'));
 }
 fs.writeFileSync(path.join(out, 'fonts.css'), css);
+require('esbuild').buildSync({
+  entryPoints:[path.join(__dirname,'window.js')], outfile:path.join(out,'window.js'),
+  bundle:true, platform:'browser', format:'iife', target:'chrome109'
+});
+fs.copyFileSync(path.join(__dirname,'window.css'),path.join(out,'window.css'));
 for (const name of ['index.html', 'arena/index.html']) {
   const prefix = name.startsWith('arena/') ? '../' : './';
   let html = fs.readFileSync(path.join(root, name), 'utf8');
   html = html.replace(/<link[^>]+https:\/\/fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*/g, '');
   html = html.replace('</head>', '<link rel="stylesheet" href="' + prefix + 'fonts.css">\n</head>');
+  // Keep the installed version free of executable inline HTML under CSP.
+  const styles = /<style>([\s\S]*?)<\/style>/;
+  const cssSource = html.match(styles);
+  if (!cssSource) throw Error('Missing styles in ' + name);
+  fs.writeFileSync(path.join(out,path.dirname(name),'core.css'),cssSource[1]);
+  html = html.replace(styles, '<link rel="stylesheet" href="core.css">');
+  const core = /<script>([\s\S]*?)<\/script>/g;
+  const scripts = [...html.matchAll(core)];
+  if (scripts.length !== 1) throw Error('Expected a single game entrypoint in ' + name);
+  fs.writeFileSync(path.join(out, path.dirname(name), 'core.js'),
+    scripts[0][1] + '\nwindow.alisaWindows?.firstFrame();\n');
+  html = html.replace(core, '<script src="' + prefix + 'window.js"></script><script src="core.js"></script>');
+  html = html.replace('</head>', '<link rel="stylesheet" href="' + prefix + 'window.css">\n</head>');
   fs.writeFileSync(path.join(out, name), html);
 }
 console.log('Desktop game prepared with offline fonts and widescreen styles.');

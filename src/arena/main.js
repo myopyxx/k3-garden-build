@@ -289,3 +289,28 @@ document.addEventListener("pointerdown", e => { const b = e.target.closest(".cat
 ["pointerup", "pointercancel", "pointerleave"].forEach(ev => document.addEventListener(ev, () => document.querySelectorAll(".press").forEach(b => b.classList.remove("press")), {passive: true}));
 showMenu();
 const qm = location.search.match(/[?&]mode=(\w+)/); if (qm && MODES[qm[1]]) startMatch(qm[1]);
+
+if (window.alisaWindows) {
+  $("#sndBtn").title="Звук арены (Ctrl + Shift + M)";
+  addEventListener("alisa:mute",()=>$("#sndBtn").click());
+  const options=document.createElement("dialog");
+  options.className="card arena-options";
+  options.innerHTML='<h2>Настройки арены</h2><div class="btns"><button class="btn ghost"></button><button class="btn">Готово</button></div>';
+  document.body.append(options);
+  const [toggle,done]=options.querySelectorAll("button");
+  const paintSound=()=>{toggle.textContent=S.sfx?"Звук включён":"Звук выключен";};
+  toggle.onclick=()=>{$("#sndBtn").click();paintSound();};
+  done.onclick=()=>options.close();
+  addEventListener("alisa:mute",paintSound);
+  addEventListener("alisa:settings",()=>{
+    if(options.open) return options.close();
+    if(G && !G.over && !G.paused) togglePause(true);
+    paintSound(); options.showModal();
+  });
+  addEventListener("keydown",e=>{
+    if(options.open) e.stopImmediatePropagation();
+    else if(e.key==="Escape" && $("#howOv").classList.contains("on")){
+      e.preventDefault(); e.stopImmediatePropagation(); $("#howOv").classList.remove("on");
+    }
+  },true);
+}

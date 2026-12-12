@@ -189,3 +189,27 @@ const desktopRules = [
   "Удерживай кнопку мыши и веди лазер по полу. На клавиатуре управляй стрелками, пробел включает и гасит точку. Уводи точку от Лапули, чтобы Алиса поймала её в погоне.",
   "Начни со светящейся кошки и медленно протяни нить к другой, удерживая кнопку мыши. Можно нажать пробел и вести нить стрелками. В конце соедини половинки снимка."
 ];
+
+if (window.alisaWindows) {
+  $("#btnSettings").title="Настройки (Ctrl + ,)";
+  $("#btnSettings").setAttribute("aria-keyshortcuts","Control+,");
+  addEventListener("alisa:mute",()=>{
+    changeSound(!S.sound);
+    const toggle=openSh?.querySelector('[role=switch][aria-label="Звуки"]');
+    toggle?.setAttribute("aria-checked",String(S.sound));
+  });
+  addEventListener("alisa:settings",()=>{
+    const root=topDialog();
+    if (root===openSh && openSh) {
+      const wasSettings=!!openSh.querySelector("#exportProgress");
+      closeSheet();
+      if(!wasSettings) openSettings();
+      return;
+    }
+    if (root?.closest("#game")) {
+      if(root.id==="result") return;
+      pauseLevel(true);
+    } else if(root && root.id!=="splash") return;
+    openSettings();
+  });
+}

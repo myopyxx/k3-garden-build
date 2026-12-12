@@ -2532,6 +2532,16 @@ body.day .panoramic #duo .pet .nm::before {
   .app :is(.sheet,.hud,#tabs,#homeControls),
   .app :is(.sheet,.hud,#tabs,#homeControls) * { transition-property:none!important }
 }
+
+.sheet .transfer-btn { display:flex; width:100%; min-height:46px; margin:12px 0 }
+.sheet .transfer-btn[hidden],.sheet .transfer-summary[hidden] { display:none }
+.sheet .transfer-btn:disabled { opacity:.58; cursor:default }
+.sheet .transfer-summary,.sheet .transfer-status { white-space:pre-line; overflow-wrap:anywhere; line-height:1.75 }
+.sheet .transfer-summary { background:#23182e; color:#fff5e0; padding:16px; border-radius:17px }
+.sheet .transfer-status { margin-top:12px; color:#f3e7fb }
+.sheet .transfer-status:empty { display:none }
+.sheet .codein { user-select:text; -webkit-user-select:text }
+.recovery-error { position:fixed; z-index:999; inset:25vh 15%; padding:28px; border-radius:20px; color:white; background:#271d38 }
 </style>
 </head>
 <body>
@@ -2928,6 +2938,214 @@ const reduced = () => motionPreference.matches;
 
 /* ---------- состояние ---------- */
 const KEY = "alisa-diaries-v3";
+const SNAP_KEY = "alisa-diaries-snaps", SNAP_MAX = 9;
+// AD1/AD2 contain only S. AD3 is a versioned, checksummed UTF-8 envelope.
+// Missing stores are explicit nulls. A legacy import never clears photos or arena.
+const progress = (() => {
+  const keys = [KEY, SNAP_KEY, "night-arena-v1"];
+  const limit = 16 * 1024 * 1024;
+  const marker = "alisa-import-pending";
+  let locked = false;
+  const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
+  const count = v => Number.isSafeInteger(v) && v >= 0;
+  function check(valid, message="Данные копии повреждены или неполны") {
+    if (!valid) throw new Error(message);
+  }
+  function safeTree(o,depth=0){
+    check(depth < 28);
+    if (o && typeof o === "object"){
+      for (const [k,v] of Object.entries(o)){
+        check(!["__proto__","prototype","constructor"].includes(k));
+        safeTree(v,depth+1);
+      }
+    } else if (typeof o==="number") check(Number.isFinite(o));
+  }
+  function validateMain(o){
+    check(record(o) && count(o.drops) && record(o.stars));
+    for (const k of ["stars","legacy","runStars"]){
+      if (!(k in o)) continue;
+      check(record(o[k]) && Object.entries(o[k]).every(([n,v])=>/^([1-9]|1[01])$/.test(n) && count(v) && v<=3));
+    }
+    for (const k of ["pets","petA","petL","roses","season2Jar","seenPh","purr"]) {
+      if(k in o) check(count(o[k]));
+    }
+    for(const k of ["ach","owned","wear","wearA","wearL","egg","bought","diary","torn","setAt","stampSeen","guests","giftBox","answers","achSeen"]) {
+      if(k in o) check(record(o[k]));
+    }
+    if(o.diary) check(Object.values(o.diary).every(record));
+    if("looks" in o) check(Array.isArray(o.looks) && o.looks.every(x=>record(x)&&record(x.a)&&record(x.l)));
+    if(o.wd?.g) check(Array.isArray(o.wd.g) && o.wd.g.length<=6 && o.wd.g.every(g=>typeof g==="string" && g.length===5));
+    if(o.team) check(["damon","stefan","edward","jacob"].includes(o.team));
+    for (const k of ["sound","music","day","vibe","tilt","glass"]) {
+      if(k in o) check([true,false,1,0].includes(o[k]));
+    }
+  }
+  async function validateSnaps(snaps){
+    check(Array.isArray(snaps) && snaps.length<=SNAP_MAX);
+    for(const photo of snaps){
+      check(record(photo) && count(photo.t) && typeof photo.src==="string" &&
+        /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(photo.src));
+      const image = new Image();
+      image.src = photo.src;
+      try { await image.decode(); } catch { throw new Error("Не удалось прочитать снимок"); }
+      check(image.naturalWidth>0 && image.naturalHeight>0 && image.naturalWidth*image.naturalHeight<=16777216);
+    }
+  }
+  function validateArena(o){
+    check(record(o) && count(o.cups));
+    if("cat" in o) check(["alisa","lapula"].includes(o.cat));
+    for(const k of ["sfx","hap","how"]) if(k in o) check(typeof o[k]==="boolean");
+    if (!("rec" in o)) return;
+    check(record(o.rec));
+    for(const [mode,fields] of Object.entries({gems:["w","l","d"],surv:["best","wins"],waves:["best","wins"]})){
+      check(record(o.rec[mode]) && fields.every(f=>count(o.rec[mode][f])));
+    }
+  }
+  async function validate(records,legacy=false){
+    check(record(records) && Object.keys(records).length===(legacy?1:3));
+    check((legacy?[KEY]:keys).every(k=>Object.hasOwn(records,k)));
+    safeTree(records);
+    validateMain(records[KEY]);
+    if(!legacy){
+      if(records[SNAP_KEY]!==null) await validateSnaps(records[SNAP_KEY]);
+      if(records[keys[2]]!==null) validateArena(records[keys[2]]);
+    }
+    return records;
+  }
+  function snapshot(){
+    return Object.fromEntries(keys.map(k=>[k, localStorage.getItem(k)]));
+  }
+  const parseSnapshot = values => Object.fromEntries(keys.map(k=>[k,JSON.parse(values[k])]));
+  function capture(){
+    const data=parseSnapshot(snapshot());
+    data[KEY]=JSON.parse(JSON.stringify(S));
+    return data;
+  }
+  // CRC is for accidental truncation or changes during copying, not authentication.
+  function crc(bytes){
+    let c=0xffffffff;
+    for (const b of bytes){
+      c^=b;
+      for(let j=0;j<8;j++) c=(c>>>1)^((c&1)?0xedb88320:0);
+    }
+    return ((~c)>>>0).toString(16).padStart(8,"0");
+  }
+  async function encode(records=capture()){
+    await validate(records);
+    const bytes=new TextEncoder().encode(JSON.stringify({version:3,records}));
+    check(bytes.length<limit*.75-16,"Копия слишком большая");
+    let bin="";
+    for(let i=0;i<bytes.length;i+=32768) bin+=String.fromCharCode(...bytes.subarray(i,i+32768));
+    return "AD3:"+crc(bytes)+":"+btoa(bin);
+  }
+  async function gunzip(bytes){
+    check(typeof DecompressionStream==="function","Для кода AD2 нужен браузер с поддержкой gzip");
+    const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")).getReader();
+    const parts=[];
+    let size=0;
+    for(;;){
+      const {done,value}=await reader.read();
+      if(done) break;
+      size+=value.length;
+      if(size>limit){ await reader.cancel(); throw new Error("Копия слишком большая"); }
+      parts.push(value);
+    }
+    return new Uint8Array(await new Blob(parts).arrayBuffer());
+  }
+  async function parse(input){
+    check(typeof input==="string" && input.length<=limit,"Копия слишком большая");
+    const code=input.replace(/\s/g,"");
+    const m=/^AD([123]):(?:(\w{8}):)?([A-Za-z0-9+/]+={0,2})$/.exec(code);
+    check(m && (m[1]==="3")===!!m[2],"Проверьте, что код вставлен целиком");
+    let bytes=Uint8Array.from(atob(m[3]),c=>c.charCodeAt(0));
+    if(m[1]==="2") bytes=await gunzip(bytes);
+    if(m[1]==="3") check(m[2]===crc(bytes),"Контрольная сумма не совпала");
+    const o=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+    if(m[1]!=="3") return validate({[KEY]:o},true);
+    check(o?.version===3);
+    return validate(o.records);
+  }
+
+  // Store the exact pre-import strings outside localStorage's small quota.
+  // Wait for the durable transaction before touching any of the three keys.
+  function journal(value){
+    return new Promise((resolve,reject)=>{
+      const req=indexedDB.open("alisa-progress-backup",1);
+      req.onupgradeneeded=()=>req.result.createObjectStore("history");
+      req.onerror=req.onblocked=()=>reject(new Error("Резервное хранилище недоступно"));
+      req.onsuccess=()=>{
+        const db=req.result;
+        try {
+          const tx=db.transaction("history",value?"readwrite":"readonly",{durability:"strict"});
+          const store=tx.objectStore("history");
+          const op=value?store.put(value,"previous"):store.get("previous");
+          tx.oncomplete=()=>resolve(op.result);
+          tx.onabort=()=>reject(new Error("Не удалось сохранить резервную копию"));
+        } catch(e){ reject(e); }
+        finally { db.close(); }
+      };
+    });
+  }
+  function write(values){
+    // Release space before growing any key. Never call storeSnaps with trimming.
+    const changed=keys.filter(k=>Object.hasOwn(values,k)&&localStorage.getItem(k)!==values[k]);
+    for(const k of changed) localStorage.removeItem(k);
+    for(const k of changed) if(values[k]!==null) localStorage.setItem(k,values[k]);
+  }
+  async function previous(){
+    const entry=await journal();
+    check(entry,"Пока нет копии перед импортом");
+    return validate(parseSnapshot(entry.values));
+  }
+  async function replace(records){
+    const legacy=!Object.hasOwn(records,SNAP_KEY);
+    await validate(records,legacy);
+    check(!locked);
+    save();
+    const before=snapshot();
+    check(before[KEY]===JSON.stringify(S),"Сохранить текущий прогресс не удалось. Освободите место и повторите попытку");
+    const next=Object.fromEntries(Object.entries(records).map(([k,v])=>[k,v===null?null:JSON.stringify(v)]));
+    const token=crypto.randomUUID();
+    locked=true;
+    try {
+      await journal({token,values:before,at:Date.now()});
+      check(keys.every(k=>localStorage.getItem(k)===before[k]),"Прогресс изменился, повторите проверку");
+      localStorage.setItem(marker,token);
+      try {
+        write(next);
+        localStorage.removeItem(marker);
+      } catch {
+        write(before);
+        localStorage.removeItem(marker);
+        throw new Error("Не хватило места. Прежний прогресс восстановлен");
+      }
+    } catch (error) {
+      locked=!!localStorage.getItem(marker);
+      throw error;
+    }
+    // Keep saves blocked during pagehide so the outgoing game cannot undo the import.
+    location.reload();
+  }
+  // Complete rollback after process termination between two localStorage writes.
+  let pending;
+  try { pending=localStorage.getItem(marker); } catch { /* ephemeral browser */ }
+  if(pending){
+    locked=true;
+    journal().then(entry=>{
+      check(entry?.token===pending);
+      write(entry.values);
+      localStorage.removeItem(marker);
+      location.reload();
+    }).catch(()=>{
+      app.inert=true;
+      const msg=document.createElement("p");
+      msg.className="recovery-error";
+      msg.textContent="Перенос прерван. Освободите место и перезапустите игру для восстановления копии.";
+      document.body.append(msg);
+    });
+  }
+  return {encode,parse,validate,previous,replace,limit,get locked(){return locked;}};
+})();
 const DEF = {drops:0,pets:0,petA:0,petL:0,roses:0,stars:{},legacy:{},ach:{},owned:{},wear:{},bought:{},team:"damon",day:false,sound:true,music:true,vibe:true,bestShot:0,wearA:{},wearL:{},looks:[],egg:{},seenPh:0,torn:{},setAt:{},stampSeen:{},tilt:false,season1Done:false,season2Jar:0,soundPreset:"auto"};
 const fresh = () => JSON.parse(JSON.stringify(DEF));
 let S;
@@ -2935,6 +3153,7 @@ try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || "{}"));
 ["stars","ach","owned","wear","bought"].forEach(k => { if (typeof S[k] !== "object" || !S[k]) S[k] = {}; });
 let petSaveTimer = 0, lastSaveAt = -Infinity;
 function save(){
+  if(progress.locked) return;
   clearTimeout(petSaveTimer); petSaveTimer = 0; lastSaveAt = performance.now();
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
 function savePetProgress(){
@@ -4727,82 +4946,175 @@ function openSettings(){
       }, null, {medium:true}), 380);
     });
     g3.appendChild(reset);
-    const g2 = group();
-    const bSave = li("#i-share:#9fd8c6", "Сохранить копию", "код со всем прогрессом, если Safari сотрёт данные");
-    asButton(bSave, () => { closeSheet(); setTimeout(openBackup, 380); });
-    const bLoad = li("#i-replay:#c9a7ff", "Восстановить из копии", "вставить код и вернуть прогресс");
-    asButton(bLoad, () => { closeSheet(); setTimeout(openRestore, 380); });
-    g2.append(bSave, bLoad);
+    const g2 = transferRows();
+    if(window.alisaWindows) body.append(para("F11 · Полный экран   /   Ctrl + Shift + M · Звук   /   Ctrl + , · Настройки   /   Esc · Пауза или возврат"));
     const cr = document.createElement("div"); cr.className = "credits";
     cr.innerHTML = "developed by : your bf<br>© all rights to alisa are yours; to lapulya, mine<br>with &lt;3";
-    body.append(g1, label("Команда"), crests, label("Копия прогресса"), g2, g3, cr);
+    body.append(g1, label("Команда"), crests, label("Перенос прогресса"), g2, g3, cr);
   });
 }
 
 /* ---------- копия прогресса ---------- */
-/* весь S одной строкой: AD2 — gzip + base64, AD1 — просто base64, если браузер не умеет сжимать. Снимки не входят: они хранятся отдельно и весят мегабайты */
-async function backupCode(){
-  const bytes = new TextEncoder().encode(JSON.stringify(S)); let out = bytes, pre = "AD1:";
-  if (typeof CompressionStream === "function"){ try { out = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer()); pre = "AD2:"; } catch(e){ out = bytes; pre = "AD1:"; } }
-  let bin = ""; for (let i = 0; i < out.length; i += 0x8000) bin += String.fromCharCode.apply(null, out.subarray(i, i + 0x8000));
-  return pre + btoa(bin);
-}
-async function readCode(code){
-  const m = String(code || "").replace(/\s+/g, "").match(/^AD([12]):([A-Za-z0-9+/]+=*)$/); if (!m) throw new Error("format");
-  let raw; try { raw = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0)); } catch(e){ throw new Error("format"); }
-  if (m[1] === "2"){ if (typeof DecompressionStream !== "function") throw new Error("old");
-    try { raw = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()); } catch(e){ throw new Error("format"); } }
-  let o; try { o = JSON.parse(new TextDecoder().decode(raw)); } catch(e){ throw new Error("format"); }
-  if (!o || typeof o !== "object" || Array.isArray(o) || typeof o.stars !== "object" || typeof o.drops !== "number") throw new Error("data");
-  return o;
+function transferRows(){
+  const rows=group();
+  function add(id,icon,title,sub,action){
+    const row=li(icon,title,sub);
+    row.id=id;
+    rows.append(asButton(row,action));
+  }
+  if (window.alisaWindows) {
+    add("findElectron","#i-cat:#ffe3a3","Перенести из старой версии Windows",
+      "Закройте прежнюю игру. Поиск прочитает копию профиля Electron и покажет её содержимое.",
+      ()=>openRestore("electron"));
+  }
+  add("exportProgress","#i-share:#9fd8c6","Сохранить копию","Дневники, снимки и Ночная арена в одном файле",openBackup);
+  add("importProgress","#i-replay:#c9a7ff","Восстановить из копии","Файл .alisa или код AD1, AD2, AD3",()=>openRestore());
+  add("undoImport","#i-replay:#ffe3a3","Вернуть прогресс до импорта","Проверить последнюю автоматическую копию",()=>openRestore("previous"));
+  return rows;
 }
 function codeSummary(o){
-  let st = 0; for (let n = 1; n <= 11; n++) st += Math.max((o.stars || {})[n] || 0, (o.legacy || {})[n] || 0);
-  const d = Object.keys(o.diary || {}).length;
-  return `${st} ${plural(st, "звезда", "звезды", "звёзд")}, ${o.drops} ${plural(o.drops, "капля", "капли", "капель")}, ${d} ${plural(d, "запись", "записи", "записей")} в дневнике`;
+  let stars=0;
+  for(let n=1;n<=11;n++) stars+=Math.max(o.stars[n]||0,o.legacy?.[n]||0);
+  return [stars+" "+plural(stars,"звезда","звезды","звёзд"),o.drops+" "+plural(o.drops,"капля","капли","капель")].join(" · ");
+}
+function transferSummary(data){
+  const main=data[KEY], days=Object.keys(main.diary||{}).length;
+  const detail=Object.hasOwn(data,SNAP_KEY)
+    ? "Снимков "+(data[SNAP_KEY]?.length||0)+" · Кубков "+(data["night-arena-v1"]?.cups||0)
+    : "Старый код сохранит текущие снимки и Арену";
+  return codeSummary(main)+"\nЗаписей в дневнике "+days+"\n"+detail;
+}
+function transferButton(id,text,action){
+  const button=document.createElement("button");
+  button.type="button"; button.id=id; button.textContent=text;
+  button.className="btn ghost transfer-btn";
+  button.onclick=action;
+  return button;
+}
+function transferStatus(){
+  const el=para(""); el.classList.add("transfer-status"); el.role="status";
+  return el;
 }
 function openBackup(){
-  let code = "";
-  openSheet("Копия прогресса", body => {
-    body.appendChild(para("В коде звёзды, капли, наряды, награды и дневник. Снимков из гардероба в нём нет, они слишком тяжёлые. Сохрани код в Заметки или отправь себе."));
-    const pv = document.createElement("div"); pv.className = "codebox"; pv.textContent = "готовлю код…"; body.appendChild(pv);
-    const row = document.createElement("div"); row.className = "row-btns"; row.style.margin = "12px 0 0";
-    const cp = document.createElement("button"); cp.className = "btn ghost"; cp.textContent = "Скопировать"; cp.disabled = true;
-    const sh = document.createElement("button"); sh.className = "btn"; sh.textContent = "Отправить"; sh.disabled = true;
-    row.append(cp); if (navigator.share) row.append(sh); body.appendChild(row);
-    const st = para(""); st.classList.add("codest"); st.setAttribute("aria-live", "polite"); body.appendChild(st);
-    backupCode().then(c => { code = c; pv.textContent = c.length > 150 ? c.slice(0, 150) + "…" : c; cp.disabled = sh.disabled = false; st.textContent = codeSummary(S); S.backupAt = Date.now(); save(); })
-      .catch(() => { pv.textContent = "не получилось собрать код"; });
-    cp.onclick = () => {
-      const done = () => { st.textContent = "скопировано. Теперь вставь в Заметки"; snd.toggle(true); haptic(8); };
-      const legacy = () => { const t = document.createElement("textarea"); t.value = code; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(t); t.select();
-        let ok = false; try { ok = document.execCommand("copy"); } catch(e){} t.remove(); ok ? done() : (st.textContent = "не скопировалось. Нажми «Отправить»"); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, legacy); else legacy();
-    };
-    sh.onclick = () => { navigator.share({title: "Дневники Алисы: копия", text: code}).then(() => { st.textContent = "отправлено"; haptic(8); }).catch(() => {}); };
-  }, null, {medium: true});
+  openSheet("Копия прогресса",body=>{
+    const status=transferStatus();
+    const summary=para("Готовим копию…");
+    let code;
+    const file=transferButton("saveFile","Сохранить файл",async()=>{
+      try{
+        if(window.alisaWindows) {
+          if(!await window.alisaWindows.savePackage(code)) return;
+        } else {
+          const a=document.createElement("a");
+          a.href=URL.createObjectURL(new Blob([code],{type:"text/plain"}));
+          a.download="AlisaDiaries.alisa"; a.click();
+          setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+        }
+        status.textContent=window.alisaWindows?"Копия сохранена":"Загрузка началась";
+        S.backupAt=Date.now(); save();
+      } catch(e){status.textContent=String(e);}
+    });
+    const copy=transferButton("copyCode","Скопировать код AD3",async()=>{
+      try {
+        await navigator.clipboard.writeText(code);
+        S.backupAt=Date.now(); save();
+        status.textContent="Код скопирован";
+      } catch {
+        const input=document.createElement("textarea");
+        input.className="codein"; input.readOnly=true; input.value=code;
+        input.setAttribute("aria-label","Код AD3"); copy.replaceWith(input); input.select();
+        status.textContent="Скопируйте выделенный код";
+      }
+    });
+    file.disabled=copy.disabled=true;
+    file.classList.remove("ghost");
+    summary.classList.add("transfer-summary");
+    body.append(summary,file,copy,status);
+    if(navigator.share && !window.alisaWindows){
+      const share=transferButton("shareCode","Поделиться",async()=>{
+        if(!code) return;
+        try {await navigator.share({title:"Дневники Алисы",text:code});}
+        catch(e){if(e.name!=="AbortError") status.textContent="Сохраните копию в файл";}
+      });
+      body.append(share);
+    }
+    progress.encode().then(async value=>{
+      code=value;
+      summary.textContent=transferSummary(await progress.parse(code))+"\nAD3 · "+Math.ceil(code.length/1024)+" КБ";
+      file.disabled=copy.disabled=false;
+    }).catch(()=>summary.textContent="Не удалось проверить данные. Текущий прогресс сохранён без изменений.");
+  });
 }
-function openRestore(){
-  openSheet("Восстановить", body => {
-    body.appendChild(para("Вставь код копии целиком. Прогресс на этом телефоне заменится тем, что в коде."));
-    const ta = document.createElement("textarea"); ta.className = "codein"; ta.rows = 3; ta.placeholder = "AD2:…";
-    ta.setAttribute("autocapitalize", "off"); ta.setAttribute("autocorrect", "off"); ta.spellcheck = false; ta.setAttribute("aria-label", "Код копии"); body.appendChild(ta);
-    const row = document.createElement("div"); row.className = "row-btns"; row.style.margin = "12px 0 0";
-    const ps = document.createElement("button"); ps.className = "btn ghost"; ps.textContent = "Вставить";
-    const go = document.createElement("button"); go.className = "btn"; go.textContent = "Проверить"; go.disabled = true;
-    if (navigator.clipboard && navigator.clipboard.readText) row.append(ps); row.append(go); body.appendChild(row);
-    const st = para(""); st.classList.add("codest"); st.setAttribute("aria-live", "polite"); body.appendChild(st);
-    let ready = null;
-    const reset = () => { ready = null; go.textContent = "Проверить"; go.classList.remove("sure"); go.disabled = !ta.value.trim(); st.textContent = ""; };
-    ta.addEventListener("input", reset);
-    ps.onclick = () => navigator.clipboard.readText().then(t => { ta.value = t; reset(); go.click(); }, () => { st.textContent = "буфер недоступен. Вставь долгим нажатием в поле"; });
-    go.onclick = async () => {
-      if (ready){ S = Object.assign(fresh(), ready); save(); snd.purchase(); haptic([10, 40, 10]); go.disabled = true; st.textContent = "готово, перезапускаю";
-        setTimeout(() => location.reload(), 700); return; }
-      try { ready = await readCode(ta.value); go.textContent = "Заменить"; go.classList.add("sure"); st.textContent = "в копии: " + codeSummary(ready); haptic(8); }
-      catch(e){ st.textContent = e.message === "old" ? "этот код сжат, а браузер не умеет его распаковать. Обнови iOS" : "код не подошёл. Проверь, что он вставлен целиком"; shake(ta, 4); snd.wrong(); }
-    };
-  }, null, {medium: true});
+function openRestore(source="code"){
+  const electron=source==="electron", previous=source==="previous";
+  openSheet(electron?"Перенос из Windows":previous?"До импорта":"Восстановить",body=>{
+    const status=transferStatus();
+    const preview=para("");
+    preview.classList.add("transfer-summary");
+    const confirm=transferButton("confirmProgress","Заменить прогресс",async()=>{
+      if(!ready || busy) return;
+      busy=true;
+      for(const field of body.querySelectorAll("button,textarea,input")) field.disabled=true;
+      status.textContent="Сохраняем резервную копию…";
+      try { await progress.replace(ready); }
+      catch(e){
+        status.textContent=e.message || "Импорт не выполнен";
+        busy=false;
+        for(const field of body.querySelectorAll("button,textarea,input")) field.disabled=false;
+      }
+    });
+    confirm.classList.remove("ghost");
+    let ready=null, request=0, busy=false;
+    function reset(){
+      request++; ready=null; confirm.hidden=true; preview.hidden=true;
+      status.textContent="";
+    }
+    async function inspect(load){
+      reset();
+      const ticket=request;
+      status.textContent="Проверяем данные…";
+      try {
+        const data=await load();
+        if(ticket!==request || !status.isConnected) return;
+        preview.textContent="Сейчас · "+codeSummary(S)+"\nВ копии · "+transferSummary(data);
+        preview.hidden=false;
+        const all=Object.hasOwn(data,SNAP_KEY);
+        status.textContent=(all?"Снимки и результаты Арены тоже будут заменены, даже если в копии их нет. ":"")+
+          "Игра сохранит текущий прогресс. Вернуть его можно в настройках.";
+        confirm.hidden=false; ready=data;
+        confirm.scrollIntoView({block:"nearest"});
+      }catch(e){
+        if(ticket===request) status.textContent=typeof e==="string"?e:
+          (e.constructor===Error?e.message:"Не удалось прочитать копию. Проверьте код или файл.");
+      }
+    }
+    reset();
+    if(electron){
+      body.append(para("Ищем сохранение в %APPDATA%\\AlisaDiaries. Старая папка останется без изменений."));
+    } else if(!previous){
+      const input=document.createElement("textarea");
+      input.className="codein"; input.rows=3; input.placeholder="AD3, AD2 или AD1";
+      input.setAttribute("aria-label","Код копии"); input.spellcheck=false; input.maxLength=progress.limit;
+      const picker=document.createElement("input");
+      picker.type="file"; picker.accept=".alisa,.txt"; picker.hidden=true;
+      picker.onchange=()=>{
+        const file=picker.files[0]; if(!file) return;
+        input.value=""; picker.value="";
+        inspect(async()=>{
+          if(file.size>progress.limit) throw new Error("Слишком большой файл");
+          return progress.parse(await file.text());
+        });
+      };
+      const check=transferButton("checkCode","Проверить код",()=>inspect(()=>progress.parse(input.value)));
+      check.disabled=true;
+      input.oninput=()=>{reset();check.disabled=!input.value.trim();};
+      body.append(transferButton("openFile","Выбрать файл .alisa",()=>picker.click()),picker,
+        para("Или вставьте код из старой версии игры. Коды AD1 и AD2 содержат только основной прогресс."),input,check);
+    }
+    body.append(preview,status,confirm);
+    if(electron) inspect(async()=>progress.validate(await window.alisaWindows.previewElectron()));
+    if(previous) inspect(progress.previous);
+  });
 }
 
 /* ---------- гардероб ---------- */
@@ -5483,6 +5795,10 @@ function initMini(){
   sh.innerHTML = '<div class="grabzone"><div class="grab"></div></div><div class="shead"><h3></h3><button class="btn" aria-label="Готово"><svg class="ico"><use href="#i-check"/></svg></button></div><div class="mbox" id="mbox"></div><div class="song-sheet"></div><p class="t">Шкатулка молчит, пока играет песня.</p>';
   sh.querySelector("h3").textContent = song.title; const sa = document.createElement("small"); sa.textContent = song.artist; sh.querySelector("h3").appendChild(sa);
   $("#sheet").after(sh);
+  if(window.alisaWindows){
+    const browser=transferButton("openTrack","Открыть трек в браузере",()=>window.alisaWindows.openTrack());
+    sh.querySelector(".song-sheet").after(browser);
+  }
   sh.querySelector(".shead button").onclick = closeSheet;
   sheetDrag(sh, [sh.querySelector(".grabzone"), sh.querySelector(".shead")]);
   mini.onclick = () => {
@@ -5603,7 +5919,7 @@ function camTo(view, sheet){
 }
 
 // Both layouts share the same live nodes, including smoke, window state and roof guests.
-const gardenLayout = matchMedia("(min-width: 760px) and (orientation: landscape)");
+const gardenLayout = matchMedia(window.alisaWindows ? "(min-width: 760px)" : "(min-width: 760px) and (orientation: landscape)");
 function frameGarden(){
   const wide = gardenLayout.matches;
   app.classList.toggle("panoramic", wide);
@@ -6402,9 +6718,9 @@ function maybeGift(){
 }
 
 /* =================== ФОТОБУДКА =================== */
-const SNAP_KEY = "alisa-diaries-snaps", SNAP_MAX = 9;
 function loadSnaps(){ try { const a = JSON.parse(localStorage.getItem(SNAP_KEY) || "[]"); return Array.isArray(a) ? a.filter(x => x && typeof x.src === "string") : []; } catch(e){ return []; } }
 function storeSnaps(a, trim = true){
+  if(progress.locked) return false;
   if (!a.length){ try { localStorage.removeItem(SNAP_KEY); return true; } catch(e){ return false; } }
   while (a.length){
     try { localStorage.setItem(SNAP_KEY, JSON.stringify(a)); return true; } catch(e){
@@ -10282,6 +10598,30 @@ const desktopRules = [
   "Удерживай кнопку мыши и веди лазер по полу. На клавиатуре управляй стрелками, пробел включает и гасит точку. Уводи точку от Лапули, чтобы Алиса поймала её в погоне.",
   "Начни со светящейся кошки и медленно протяни нить к другой, удерживая кнопку мыши. Можно нажать пробел и вести нить стрелками. В конце соедини половинки снимка."
 ];
+
+if (window.alisaWindows) {
+  $("#btnSettings").title="Настройки (Ctrl + ,)";
+  $("#btnSettings").setAttribute("aria-keyshortcuts","Control+,");
+  addEventListener("alisa:mute",()=>{
+    changeSound(!S.sound);
+    const toggle=openSh?.querySelector('[role=switch][aria-label="Звуки"]');
+    toggle?.setAttribute("aria-checked",String(S.sound));
+  });
+  addEventListener("alisa:settings",()=>{
+    const root=topDialog();
+    if (root===openSh && openSh) {
+      const wasSettings=!!openSh.querySelector("#exportProgress");
+      closeSheet();
+      if(!wasSettings) openSettings();
+      return;
+    }
+    if (root?.closest("#game")) {
+      if(root.id==="result") return;
+      pauseLevel(true);
+    } else if(root && root.id!=="splash") return;
+    openSettings();
+  });
+}
 renderAll();
 if (location.hash === ARENA_HASH){
   $("#splash").remove();

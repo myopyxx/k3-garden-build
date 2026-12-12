@@ -2381,6 +2381,8 @@ const reduced = () => motionPreference.matches;
 
 /* ---------- состояние ---------- */
 const KEY = "alisa-diaries-v3";
+const SNAP_KEY = "alisa-diaries-snaps", SNAP_MAX = 9;
+/*garden:transfer.js*/
 const DEF = {drops:0,pets:0,petA:0,petL:0,roses:0,stars:{},legacy:{},ach:{},owned:{},wear:{},bought:{},team:"damon",day:false,sound:true,music:true,vibe:true,bestShot:0,wearA:{},wearL:{},looks:[],egg:{},seenPh:0,torn:{},setAt:{},stampSeen:{},tilt:false,season1Done:false,season2Jar:0,soundPreset:"auto"};
 const fresh = () => JSON.parse(JSON.stringify(DEF));
 let S;
@@ -2388,6 +2390,7 @@ try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || "{}"));
 ["stars","ach","owned","wear","bought"].forEach(k => { if (typeof S[k] !== "object" || !S[k]) S[k] = {}; });
 let petSaveTimer = 0, lastSaveAt = -Infinity;
 function save(){
+  if(progress.locked) return;
   clearTimeout(petSaveTimer); petSaveTimer = 0; lastSaveAt = performance.now();
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
 function savePetProgress(){
@@ -4048,83 +4051,16 @@ function openSettings(){
       }, null, {medium:true}), 380);
     });
     g3.appendChild(reset);
-    const g2 = group();
-    const bSave = li("#i-share:#9fd8c6", "Сохранить копию", "код со всем прогрессом, если Safari сотрёт данные");
-    asButton(bSave, () => { closeSheet(); setTimeout(openBackup, 380); });
-    const bLoad = li("#i-replay:#c9a7ff", "Восстановить из копии", "вставить код и вернуть прогресс");
-    asButton(bLoad, () => { closeSheet(); setTimeout(openRestore, 380); });
-    g2.append(bSave, bLoad);
+    const g2 = transferRows();
+    if(window.alisaWindows) body.append(para("F11 · Полный экран   /   Ctrl + Shift + M · Звук   /   Ctrl + , · Настройки   /   Esc · Пауза или возврат"));
     const cr = document.createElement("div"); cr.className = "credits";
     cr.innerHTML = "developed by : your bf<br>© all rights to alisa are yours; to lapulya, mine<br>with &lt;3";
-    body.append(g1, label("Команда"), crests, label("Копия прогресса"), g2, g3, cr);
+    body.append(g1, label("Команда"), crests, label("Перенос прогресса"), g2, g3, cr);
   });
 }
 
 /* ---------- копия прогресса ---------- */
-/* весь S одной строкой: AD2 — gzip + base64, AD1 — просто base64, если браузер не умеет сжимать. Снимки не входят: они хранятся отдельно и весят мегабайты */
-async function backupCode(){
-  const bytes = new TextEncoder().encode(JSON.stringify(S)); let out = bytes, pre = "AD1:";
-  if (typeof CompressionStream === "function"){ try { out = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer()); pre = "AD2:"; } catch(e){ out = bytes; pre = "AD1:"; } }
-  let bin = ""; for (let i = 0; i < out.length; i += 0x8000) bin += String.fromCharCode.apply(null, out.subarray(i, i + 0x8000));
-  return pre + btoa(bin);
-}
-async function readCode(code){
-  const m = String(code || "").replace(/\s+/g, "").match(/^AD([12]):([A-Za-z0-9+/]+=*)$/); if (!m) throw new Error("format");
-  let raw; try { raw = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0)); } catch(e){ throw new Error("format"); }
-  if (m[1] === "2"){ if (typeof DecompressionStream !== "function") throw new Error("old");
-    try { raw = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()); } catch(e){ throw new Error("format"); } }
-  let o; try { o = JSON.parse(new TextDecoder().decode(raw)); } catch(e){ throw new Error("format"); }
-  if (!o || typeof o !== "object" || Array.isArray(o) || typeof o.stars !== "object" || typeof o.drops !== "number") throw new Error("data");
-  return o;
-}
-function codeSummary(o){
-  let st = 0; for (let n = 1; n <= 11; n++) st += Math.max((o.stars || {})[n] || 0, (o.legacy || {})[n] || 0);
-  const d = Object.keys(o.diary || {}).length;
-  return `${st} ${plural(st, "звезда", "звезды", "звёзд")}, ${o.drops} ${plural(o.drops, "капля", "капли", "капель")}, ${d} ${plural(d, "запись", "записи", "записей")} в дневнике`;
-}
-function openBackup(){
-  let code = "";
-  openSheet("Копия прогресса", body => {
-    body.appendChild(para("В коде звёзды, капли, наряды, награды и дневник. Снимков из гардероба в нём нет, они слишком тяжёлые. Сохрани код в Заметки или отправь себе."));
-    const pv = document.createElement("div"); pv.className = "codebox"; pv.textContent = "готовлю код…"; body.appendChild(pv);
-    const row = document.createElement("div"); row.className = "row-btns"; row.style.margin = "12px 0 0";
-    const cp = document.createElement("button"); cp.className = "btn ghost"; cp.textContent = "Скопировать"; cp.disabled = true;
-    const sh = document.createElement("button"); sh.className = "btn"; sh.textContent = "Отправить"; sh.disabled = true;
-    row.append(cp); if (navigator.share) row.append(sh); body.appendChild(row);
-    const st = para(""); st.classList.add("codest"); st.setAttribute("aria-live", "polite"); body.appendChild(st);
-    backupCode().then(c => { code = c; pv.textContent = c.length > 150 ? c.slice(0, 150) + "…" : c; cp.disabled = sh.disabled = false; st.textContent = codeSummary(S); S.backupAt = Date.now(); save(); })
-      .catch(() => { pv.textContent = "не получилось собрать код"; });
-    cp.onclick = () => {
-      const done = () => { st.textContent = "скопировано. Теперь вставь в Заметки"; snd.toggle(true); haptic(8); };
-      const legacy = () => { const t = document.createElement("textarea"); t.value = code; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(t); t.select();
-        let ok = false; try { ok = document.execCommand("copy"); } catch(e){} t.remove(); ok ? done() : (st.textContent = "не скопировалось. Нажми «Отправить»"); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, legacy); else legacy();
-    };
-    sh.onclick = () => { navigator.share({title: "Дневники Алисы: копия", text: code}).then(() => { st.textContent = "отправлено"; haptic(8); }).catch(() => {}); };
-  }, null, {medium: true});
-}
-function openRestore(){
-  openSheet("Восстановить", body => {
-    body.appendChild(para("Вставь код копии целиком. Прогресс на этом телефоне заменится тем, что в коде."));
-    const ta = document.createElement("textarea"); ta.className = "codein"; ta.rows = 3; ta.placeholder = "AD2:…";
-    ta.setAttribute("autocapitalize", "off"); ta.setAttribute("autocorrect", "off"); ta.spellcheck = false; ta.setAttribute("aria-label", "Код копии"); body.appendChild(ta);
-    const row = document.createElement("div"); row.className = "row-btns"; row.style.margin = "12px 0 0";
-    const ps = document.createElement("button"); ps.className = "btn ghost"; ps.textContent = "Вставить";
-    const go = document.createElement("button"); go.className = "btn"; go.textContent = "Проверить"; go.disabled = true;
-    if (navigator.clipboard && navigator.clipboard.readText) row.append(ps); row.append(go); body.appendChild(row);
-    const st = para(""); st.classList.add("codest"); st.setAttribute("aria-live", "polite"); body.appendChild(st);
-    let ready = null;
-    const reset = () => { ready = null; go.textContent = "Проверить"; go.classList.remove("sure"); go.disabled = !ta.value.trim(); st.textContent = ""; };
-    ta.addEventListener("input", reset);
-    ps.onclick = () => navigator.clipboard.readText().then(t => { ta.value = t; reset(); go.click(); }, () => { st.textContent = "буфер недоступен. Вставь долгим нажатием в поле"; });
-    go.onclick = async () => {
-      if (ready){ S = Object.assign(fresh(), ready); save(); snd.purchase(); haptic([10, 40, 10]); go.disabled = true; st.textContent = "готово, перезапускаю";
-        setTimeout(() => location.reload(), 700); return; }
-      try { ready = await readCode(ta.value); go.textContent = "Заменить"; go.classList.add("sure"); st.textContent = "в копии: " + codeSummary(ready); haptic(8); }
-      catch(e){ st.textContent = e.message === "old" ? "этот код сжат, а браузер не умеет его распаковать. Обнови iOS" : "код не подошёл. Проверь, что он вставлен целиком"; shake(ta, 4); snd.wrong(); }
-    };
-  }, null, {medium: true});
-}
+/*garden:transfer-ui.js*/
 
 /* ---------- гардероб ---------- */
 const WEAR = [
@@ -4804,6 +4740,10 @@ function initMini(){
   sh.innerHTML = '<div class="grabzone"><div class="grab"></div></div><div class="shead"><h3></h3><button class="btn" aria-label="Готово"><svg class="ico"><use href="#i-check"/></svg></button></div><div class="mbox" id="mbox"></div><div class="song-sheet"></div><p class="t">Шкатулка молчит, пока играет песня.</p>';
   sh.querySelector("h3").textContent = song.title; const sa = document.createElement("small"); sa.textContent = song.artist; sh.querySelector("h3").appendChild(sa);
   $("#sheet").after(sh);
+  if(window.alisaWindows){
+    const browser=transferButton("openTrack","Открыть трек в браузере",()=>window.alisaWindows.openTrack());
+    sh.querySelector(".song-sheet").after(browser);
+  }
   sh.querySelector(".shead button").onclick = closeSheet;
   sheetDrag(sh, [sh.querySelector(".grabzone"), sh.querySelector(".shead")]);
   mini.onclick = () => {
@@ -5620,9 +5560,9 @@ function maybeGift(){
 }
 
 /* =================== ФОТОБУДКА =================== */
-const SNAP_KEY = "alisa-diaries-snaps", SNAP_MAX = 9;
 function loadSnaps(){ try { const a = JSON.parse(localStorage.getItem(SNAP_KEY) || "[]"); return Array.isArray(a) ? a.filter(x => x && typeof x.src === "string") : []; } catch(e){ return []; } }
 function storeSnaps(a, trim = true){
+  if(progress.locked) return false;
   if (!a.length){ try { localStorage.removeItem(SNAP_KEY); return true; } catch(e){ return false; } }
   while (a.length){
     try { localStorage.setItem(SNAP_KEY, JSON.stringify(a)); return true; } catch(e){

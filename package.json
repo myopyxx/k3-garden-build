@@ -1,53 +1,26 @@
 {
   "name": "alisa-diaries",
   "productName": "Дневники Алисы",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Дневники Алисы — игра с Лапулей и Алисой и Ночной ареной",
   "author": "myopyxx",
   "private": true,
-  "main": "desktop/main.cjs",
   "scripts": {
-    "build:web": "python3 src/main/lint.py && python3 src/main/build.py && python3 src/arena/build.py",
-    "prepare:desktop": "node desktop/prepare.cjs",
-    "desktop": "npm run prepare:desktop && electron .",
-    "dist:win": "npm run prepare:desktop && electron-builder --win portable --x64 --publish never",
-    "test:desktop": "node desktop/smoke.cjs",
-    "dist:win:dir": "npm run prepare:desktop && electron-builder --win dir --x64 --publish never"
-  },
-  "build": {
-    "appId": "io.github.myopyxx.alisa-diaries",
-    "asar": true,
-    "directories": {
-      "output": "dist"
-    },
-    "files": [
-      "desktop/main.cjs",
-      "desktop/game/**/*",
-      "package.json"
-    ],
-    "win": {
-      "target": [
-        {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "icon": "icon-512.png",
-      "executableName": "AlisaDiaries",
-      "artifactName": "AlisaDiaries-${version}-Windows-x64.exe"
-    },
-    "portable": {
-      "requestExecutionLevel": "user"
-    }
+    "build:web": "python src/main/lint.py && python src/main/build.py && python src/arena/build.py",
+    "prepare:desktop": "npm run build:web && node desktop/prepare.cjs",
+    "tauri": "tauri",
+    "desktop": "tauri dev --target x86_64-pc-windows-msvc",
+    "dist:win": "tauri build --target x86_64-pc-windows-msvc --bundles nsis,msi -- --locked",
+    "test:desktop": "node src/tests/windows-shell.cjs && node src/tests/transfer.cjs"
   },
   "devDependencies": {
     "@fontsource/cormorant-garamond": "5.3.0",
     "@fontsource/great-vibes": "5.3.0",
     "@fontsource/unbounded": "5.3.0",
-    "electron": "45.6.0",
-    "electron-builder": "26.18.0",
-    "playwright-core": "1.65.2"
+    "playwright-core": "1.65.2",
+    "@tauri-apps/cli": "2.13.0",
+    "@tauri-apps/api": "2.13.0",
+    "esbuild": "0.28.2",
+    "playwright": "1.65.2"
   }
 }

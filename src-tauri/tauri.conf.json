@@ -1,0 +1,71 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Дневники Алисы",
+  "version": "1.1.0",
+  "identifier": "io.github.myopyxx.alisa-diaries",
+  "build": {
+    "beforeDevCommand": "npm run prepare:desktop",
+    "beforeBuildCommand": "npm run prepare:desktop",
+    "frontendDist": "../desktop/game"
+  },
+  "app": {
+    "windows": [{
+      "label": "main",
+      "title": "Дневники Алисы",
+      "create": false,
+      "url": "index.html",
+      "useHttpsScheme": true,
+      "visible": false,
+      "backgroundColor": "#0f0a17",
+      "center": true,
+      "width": 1280,
+      "height": 720,
+      "minWidth": 800,
+      "minHeight": 600,
+      "preventOverflow": true,
+      "decorations": false,
+      "resizable": true,
+      "shadow": true,
+      "maximizable": true,
+      "theme": "Dark",
+      "zoomHotkeysEnabled": false,
+      "browserAcceleratorKeys": false,
+      "devtools": false,
+      "generalAutofillEnabled": false,
+      "onNewWindow": { "action": "deny" }
+    }],
+    "security": {
+      "capabilities": ["main-window"],
+      "csp": {
+        "default-src": "'none'",
+        "base-uri": "'none'",
+        "form-action": "'none'",
+        "script-src": "'self'",
+        "style-src": "'self'",
+        "style-src-attr": "'unsafe-inline'",
+        "font-src": "'self'",
+        "img-src": "'self' data: blob:",
+        "media-src": "'self' data: blob:",
+        "manifest-src": "'self'",
+        "connect-src": "'self' ipc: https://ipc.localhost",
+        "frame-src": "https://music.yandex.ru/iframe/"
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi"],
+    "publisher": "myopyxx",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"],
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["Russian"],
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico"
+      },
+      "wix": { "language": "ru-RU" }
+    }
+  }
+}
