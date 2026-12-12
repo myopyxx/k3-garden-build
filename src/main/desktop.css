@@ -114,3 +114,31 @@ body.day .panoramic #duo .pet .nm {
 .panoramic :focus-visible { outline:3px solid #ffe9a7; outline-offset:2px; box-shadow:0 0 0 5px #271731 }
 .panoramic .sheet :focus-visible { scroll-margin-block:96px 20px }
 .panoramic .sheet .shead :focus-visible { outline-offset:-4px }
+/* The night sky fills the window. Only the interactive lanes have a width limit. */
+.panoramic .gbar { gap:12px; padding:clamp(10px,1.8dvh,26px) 2vw; background:#150f27a8 }
+.panoramic .gbar .gt { font-size:clamp(34px,4.6dvh,64px); padding:4px 10px 0 }
+.panoramic .gbar .round { width:44px; height:44px; background:#392c4b; color:#fff }
+.panoramic .gstat .chip { font-size:clamp(13px,1.5dvh,19px); height:40px; padding:0 15px; background:#302540 }
+.panoramic .game .panel {
+  max-width:min(460px,90%); padding:24px 28px;
+  max-height:100%; overflow:auto; scrollbar-width:thin;
+  background:linear-gradient(160deg,#49355cfa,#241931fa); --muted:#f2e5fc; --faint:#e9d8fa;
+}
+.panoramic .game .panel p { font-size:clamp(12px,1.55dvh,16px) }
+.panoramic .game .panel h4 { font-size:clamp(40px,6dvh,60px) }
+.panoramic .game .panel .btn { font-size:14px; padding:0 16px }
+.panoramic .game :is(.ghint,.lvbanner) { font-size:clamp(12px,1.5dvh,17px); color:#fff; text-shadow:0 1px 5px #140b26 }
+.panoramic .game .sorter { max-width:min(820px,102dvh); margin:auto }
+.panoramic .game .garden { margin:auto; max-width:min(800px,100dvh) }
+.panoramic .game .garden .leaf { font-size:clamp(52px,10dvh,110px) }
+.panoramic .game .mconfirm { background:linear-gradient(#a33551,#771e39); opacity:1 }
+.panoramic .game .mconfirm:disabled { background:#312135; color:#f0ddee }
+.panoramic .game .mconfirm { bottom:86px; min-height:44px }
+.panoramic #garea[data-level="10"] canvas { cursor:crosshair }
+.panoramic #garea[data-level="8"] canvas { cursor:zoom-in }
+@media(max-height:680px){
+  .panoramic .game .panel { padding:14px 20px; border-radius:24px }
+  .panoramic .game .panel .big { font-size:32px }
+  .panoramic .game .panel h4 { font-size:35px }
+  .panoramic .game .panel p { margin:6px 0 12px }
+}

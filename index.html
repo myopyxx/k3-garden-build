@@ -2467,6 +2467,34 @@ body.day .panoramic #duo .pet .nm {
 .panoramic :focus-visible { outline:3px solid #ffe9a7; outline-offset:2px; box-shadow:0 0 0 5px #271731 }
 .panoramic .sheet :focus-visible { scroll-margin-block:96px 20px }
 .panoramic .sheet .shead :focus-visible { outline-offset:-4px }
+/* The night sky fills the window. Only the interactive lanes have a width limit. */
+.panoramic .gbar { gap:12px; padding:clamp(10px,1.8dvh,26px) 2vw; background:#150f27a8 }
+.panoramic .gbar .gt { font-size:clamp(34px,4.6dvh,64px); padding:4px 10px 0 }
+.panoramic .gbar .round { width:44px; height:44px; background:#392c4b; color:#fff }
+.panoramic .gstat .chip { font-size:clamp(13px,1.5dvh,19px); height:40px; padding:0 15px; background:#302540 }
+.panoramic .game .panel {
+  max-width:min(460px,90%); padding:24px 28px;
+  max-height:100%; overflow:auto; scrollbar-width:thin;
+  background:linear-gradient(160deg,#49355cfa,#241931fa); --muted:#f2e5fc; --faint:#e9d8fa;
+}
+.panoramic .game .panel p { font-size:clamp(12px,1.55dvh,16px) }
+.panoramic .game .panel h4 { font-size:clamp(40px,6dvh,60px) }
+.panoramic .game .panel .btn { font-size:14px; padding:0 16px }
+.panoramic .game :is(.ghint,.lvbanner) { font-size:clamp(12px,1.5dvh,17px); color:#fff; text-shadow:0 1px 5px #140b26 }
+.panoramic .game .sorter { max-width:min(820px,102dvh); margin:auto }
+.panoramic .game .garden { margin:auto; max-width:min(800px,100dvh) }
+.panoramic .game .garden .leaf { font-size:clamp(52px,10dvh,110px) }
+.panoramic .game .mconfirm { background:linear-gradient(#a33551,#771e39); opacity:1 }
+.panoramic .game .mconfirm:disabled { background:#312135; color:#f0ddee }
+.panoramic .game .mconfirm { bottom:86px; min-height:44px }
+.panoramic #garea[data-level="10"] canvas { cursor:crosshair }
+.panoramic #garea[data-level="8"] canvas { cursor:zoom-in }
+@media(max-height:680px){
+  .panoramic .game .panel { padding:14px 20px; border-radius:24px }
+  .panoramic .game .panel .big { font-size:32px }
+  .panoramic .game .panel h4 { font-size:35px }
+  .panoramic .game .panel p { margin:6px 0 12px }
+}
 </style>
 </head>
 <body>
@@ -2785,7 +2813,7 @@ body.day .panoramic #duo .pet .nm {
   <div class="game" id="game" role="dialog" aria-modal="true" aria-labelledby="gTitle">
     <div class="gbar">
       <button class="round" id="gClose" aria-label="Выйти из уровня"><svg class="ico"><use href="#i-x"/></svg></button>
-      <button class="round" id="gPause" aria-label="Пауза" aria-keyshortcuts="Escape">Ⅱ</button>
+      <button class="round" id="gPause" aria-label="Пауза" aria-keyshortcuts="Escape"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
       <div class="gt" id="gTitle"></div>
       <div class="gstat" id="gStat"></div>
     </div>
@@ -7310,6 +7338,7 @@ function startLevel(L, fromEl){
   $("#gTitle").textContent = L.t; stat();
   $("#result").classList.remove("on");
   const area = resetGameArea(), tok = ++gameTok;
+  area.dataset.level = L.n;
   const open = () => {
     if (tok !== gameTok) return;
     game.classList.add("on"); setTimeout(() => { if (tok === gameTok && game.classList.contains("on")) app.classList.add("game-on"); }, 650);
@@ -7333,7 +7362,7 @@ function startLevel(L, fromEl){
   fromEl.style.visibility = "hidden";
   anim.onfinish = () => { open(); setTimeout(() => { z.style.display = "none"; fromEl.style.visibility = ""; }, 380); };
 }
-function stopLevel(){ levelTime.reset(); if (cleanup){ try { cleanup(); } catch(e){} cleanup = null; } }
+function stopLevel(){ $("#garea").releaseLayout?.(); levelTime.reset(); if (cleanup){ try { cleanup(); } catch(e){} cleanup = null; } }
 function exitLevel(){
   stopLevel(); const game = $("#game"), tok = ++gameTok; app.classList.remove("game-on");
   const toHome = quarrelExit();
@@ -7361,6 +7390,7 @@ function stat(...fields){
 }
 
 function intro(area, L, text, onGo){
+  if (gardenLayout.matches) text=desktopRules[L.n-1] || text;
   const d = document.createElement("div"); d.className = "overlay on";
   d.innerHTML = '<div class="panel"><span class="big e"></span><div class="ptag"></div><h4></h4><p></p><div class="row-btns"><button class="btn go">Поехали</button></div></div>';
   d.querySelector(".big").textContent = L.e; d.querySelector(".ptag").textContent = "Эпизод " + L.n + " · " + L.tag; d.querySelector("h4").textContent = L.t; d.querySelector("p").textContent = text;
@@ -7492,9 +7522,24 @@ function drawCatCanvas(g, x, y, c, s=1, sx=1, sy=1){
 function setupCanvas(area){
   const cv = document.createElement("canvas"); cv.className = "c"; area.appendChild(cv);
   const g = cv.getContext("2d"); const st = {cv, g, W:0, H:0};
-  st.fit = () => { const dpr = Math.min(2, devicePixelRatio||1); st.W = area.clientWidth; st.H = area.clientHeight; if (cv.width === Math.floor(st.W*dpr) && cv.height === Math.floor(st.H*dpr) && st.dpr === dpr) return;
-    st.dpr = dpr; cv.width = st.W*dpr; cv.height = st.H*dpr; g.setTransform(dpr,0,0,dpr,0,0); };
-  st.fit(); addEventListener("resize", st.fit);
+  st.fit = () => {
+    const dpr = Math.min(2,devicePixelRatio||1), W = area.clientWidth, H = area.clientHeight;
+    if (!W || !H || (W===st.W && H===st.H && dpr===st.dpr)) return;
+    const old = {W:st.W,H:st.H};
+    let frozen;
+    if (old.W && levelTime.paused){
+      frozen=document.createElement("canvas");
+      frozen.width=cv.width; frozen.height=cv.height;
+      frozen.getContext("2d").drawImage(cv,0,0);
+    }
+    Object.assign(st,{W,H,dpr});
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+    g.setTransform(dpr,0,0,dpr,0,0);
+    if (frozen) g.drawImage(frozen,0,0,W,H);
+    if (old.W) st.layout?.(old);
+  };
+  st.fit();
+  watchField(area,st.fit);
   return st;
 }
 
@@ -7531,6 +7576,17 @@ function lvlHunt(area, done){
   let capeUp = perk("cape", 1);
   const mintAt = [9.5 + Math.random()*2, 18 + Math.random()*2.5], goldAt = 24.5 + Math.random()*2.5; let mintN = 0, goldN = 0;
   const lap = {x: C.W + 50, tx: C.W + 50, on: false, gone: false, out: false, squash: 0, run: 0};
+  C.layout = old => {
+    const sx=C.W/old.W, sy=(C.H-20)/(old.H-20);
+    px*=sx; tx*=sx; lap.x*=sx; lap.tx*=sx;
+    for(const it of items){
+      it.x*=sx;
+      if (it.x0!=null) it.x0*=sx;
+      it.y=(it.y+20)*sy-20;
+    }
+    draw();
+  };
+  const fallScale = () => gardenLayout.matches ? (C.H-20)/620 : 1;
   const move = e => { const r = cv.getBoundingClientRect(); tx = Math.max(30, Math.min(C.W-30, e.clientX - r.left)); };
   cv.addEventListener("pointermove", move); cv.addEventListener("pointerdown", move);
   const kd = e => { keys[e.key] = true; }, ku = e => { keys[e.key] = false; };
@@ -7593,14 +7649,14 @@ function lvlHunt(area, done){
     if (!lap.out){
       let best = null, bt = 1e9;
       for (const it of items){ if (!(it.v > 0)) continue;
-        const tl = (cy - 30 - it.y) / (it.vy * ts); if (tl < -.05) continue;
+        const tl = (cy - 30 - it.y) / (it.vy * ts * fallScale()); if (tl < -.05) continue;
         if (Math.abs(it.x - lap.x) / 175 > tl + .12) continue;
         if (Math.abs(it.x - px) < 60) continue; /* то, что падает на Алису, она не трогает */
         if ((lap.x - px) * (it.x - px) < 0) continue; /* через Алису не пробежать */
         if (tl < bt){ bt = tl; best = it; } }
       if (best) lap.tx = Math.max(26, Math.min(C.W - 26, best.x));
     }
-    const d = lap.tx - lap.x, stp = 175 * dt * (lap.out ? 1.5 : 1);
+    const d = lap.tx - lap.x, stp = Math.max(175,C.W*.42) * dt * (lap.out ? 1.5 : 1);
     lap.x += Math.abs(d) < stp ? d : Math.sign(d) * stp; if (Math.abs(d) > 2) lap.run += dt * 16;
     /* две кошки не стоят друг в друге: Алиса отодвигает Лапулю, у стены та перебегает на другую сторону */
     if (!lap.out && Math.abs(lap.x - px) < 62){ let side = Math.sign(lap.x - px) || 1, nx = px + side*62;
@@ -7613,8 +7669,8 @@ function lvlHunt(area, done){
     const dt = Math.min(.05, (now - last)/1000); last = now;
     if (freeze > 0){ freeze -= dt; raf = levelTime.frame(frame); return; }
     clock += dt;
-    if (keys.ArrowLeft) tx = Math.max(30, tx - 420*dt);
-    if (keys.ArrowRight) tx = Math.min(C.W-30, tx + 420*dt);
+    if (keys.ArrowLeft) tx = Math.max(30, tx - Math.max(420,C.W*1.1)*dt);
+    if (keys.ArrowRight) tx = Math.min(C.W-30, tx + Math.max(420,C.W*1.1)*dt);
     const prev = px; px += (tx - px) * Math.min(1, dt*14);
     tilt += (((px - prev)/Math.max(dt,.001))*.0004 - tilt) * Math.min(1, dt*10); tilt = Math.max(-.25, Math.min(.25, tilt));
     if (squash > 0) squash = Math.max(0, squash - dt*4);
@@ -7640,7 +7696,7 @@ function lvlHunt(area, done){
     const cy = C.H - 40;
     lapThink(dt, ts, cy);
     items = items.filter(it => {
-      it.age += dt * ts; it.y += it.vy*dt*ts;
+      it.age += dt * ts; it.y += it.vy*dt*ts*fallScale();
       if (it.kind === "gold") it.x = Math.max(24, Math.min(C.W - 24, it.x0 + Math.sin(it.age*3.2) * Math.min(70, C.W*.18)));
       else if (mint > 0 && it.v > 0 && it.y > 40) it.x += (px - it.x) * Math.min(1, dt*2.6);
       if (it.y > cy - 50 && it.y < cy + 6 && Math.abs(it.x - px) < 38){
@@ -7691,7 +7747,7 @@ function lvlHunt(area, done){
   intro(area, LEVELS[0], "Веди Алису пальцем и лови лакомства: 🐟 +1, 🦐 +2, 🍣 +3. Вербена 🪻 отнимает сердце. Лови без пауз: с пятого подряд ×2, с десятого ×3. Мята 🌿 притягивает еду.", () => {
     raf = levelTime.frame(t => { last = t; frame(t); });
   });
-  return () => { levelTime.cancel(raf); removeEventListener("resize", C.fit); removeEventListener("keydown", kd); removeEventListener("keyup", ku); };
+  return () => { levelTime.cancel(raf); removeEventListener("keydown", kd); removeEventListener("keyup", ku); };
 }
 
 /* ---------- 2: кольцо (напёрстки) ---------- */
@@ -7723,9 +7779,14 @@ function lvlShell(area, done){
   const baseY = () => H*.6;
   const place = (g, x, lift = 0) => { g.x = x; g.el.style.transform = `translate(${(x - gw/2).toFixed(1)}px,${(baseY() - gw*1.3 - lift).toFixed(1)}px)`; };
   function layout(){
-    W = wrap.clientWidth; H = wrap.clientHeight; gw = Math.max(66, Math.min(116, W/(gobs.length > 3 ? 4.5 : 3.5), H*.2));
+    W = wrap.clientWidth; H = wrap.clientHeight; gw = Math.max(66, Math.min(gardenLayout.matches ? 192 : 116, W/(gobs.length > 3 ? 4.5 : 3.5), H*.2));
     wrap.style.setProperty("--gw", gw + "px");
-    gobs.forEach(g => place(g, slotX(g.slot, gobs.length)));
+    gobs.forEach(g => {
+      place(g,slotX(g.slot,gobs.length),g.up ? gw*.62 : 0);
+      if (g.up && g.ring) showRing(g);
+      // A resize during a shuffle must never restore the old pixel endpoints.
+      if (g.motion && !levelTime.paused) g.motion.finish();
+    });
   }
   function build(n){
     gobs.forEach(g => g.el.remove()); gobs = [];
@@ -7741,9 +7802,11 @@ function lvlShell(area, done){
   async function lift(g, up, ms = 320){
     const from = g.el.style.transform, x = g.x, y0 = baseY() - gw*1.3;
     if (up){ if (g.ring) showRing(g); clink(); }
-    const a = g.el.animate([{transform: from}, {transform: `translate(${(x - gw/2).toFixed(1)}px,${(y0 - (up ? gw*.62 : 0)).toFixed(1)}px) rotate(${up ? -6 : 0}deg)`}], {duration: reduced() ? 1 : ms, easing: up ? "cubic-bezier(.2,.9,.3,1.2)" : "cubic-bezier(.5,0,.8,.4)", fill: "forwards"});
-    await a.finished.catch(() => {}); g.el.style.transform = `translate(${(x - gw/2).toFixed(1)}px,${(y0 - (up ? gw*.62 : 0)).toFixed(1)}px) rotate(${up ? -6 : 0}deg)`; a.cancel();
-    if (!up){ place(g, x); hideRing(); }
+    g.up = up;
+    const a = g.motion = g.el.animate([{transform: from}, {transform: `translate(${(x - gw/2).toFixed(1)}px,${(y0 - (up ? gw*.62 : 0)).toFixed(1)}px) rotate(${up ? -6 : 0}deg)`}], {duration: reduced() ? 1 : ms, easing: up ? "cubic-bezier(.2,.9,.3,1.2)" : "cubic-bezier(.5,0,.8,.4)", fill: "forwards"});
+    await a.finished.catch(() => {}); a.cancel(); g.motion = null;
+    place(g,slotX(g.slot,gobs.length),up ? gw*.62 : 0);
+    if (!up) hideRing();
   }
   function showRing(g){ ringEl.style.width = (gw*.52) + "px"; ringEl.style.transform = `translate(${(g.x - gw*.26).toFixed(1)}px,${(baseY() - gw*.38).toFixed(1)}px)`; ringEl.classList.add("on"); }
   function hideRing(){ ringEl.classList.remove("on"); }
@@ -7754,8 +7817,9 @@ function lvlShell(area, done){
       return g.el.animate([{transform: `translate(${(from - gw/2).toFixed(1)}px,${y0}px)`}, {transform: `translate(${((from + to)/2 - gw/2).toFixed(1)}px,${(y0 + dy).toFixed(1)}px) scale(${front ? 1.07 : .93})`}, {transform: `translate(${(to - gw/2).toFixed(1)}px,${y0}px)`}],
         {duration: ms, easing: "ease-in-out", fill: "forwards"}); };
     const A = mk(a, xa, xb, arc*.55, true), B = mk(b, xb, xa, -arc, false);
+    a.motion=A; b.motion=B;
     [a.slot, b.slot] = [b.slot, a.slot];
-    return Promise.all([A.finished, B.finished]).catch(() => {}).then(() => { place(a, xb); place(b, xa); A.cancel(); B.cancel(); a.el.style.zIndex = b.el.style.zIndex = ""; });
+    return Promise.all([A.finished, B.finished]).catch(() => {}).then(() => { place(a, slotX(a.slot,n)); place(b, slotX(b.slot,n)); A.cancel(); B.cancel(); a.motion=b.motion=null; a.el.style.zIndex = b.el.style.zIndex = ""; });
   }
   const bySlot = s => gobs.find(g => g.slot === s);
   function pairs(n, dbl, last){
@@ -7813,11 +7877,11 @@ function lvlShell(area, done){
     const N = SHELL_ROUNDS.length, st = found >= N - 1 ? 3 : found >= 4 ? 2 : 1;
     levelTime.delay(() => done(st, `Кольцо найдено ${found} из ${N}. Три звезды за ${N - 1} из ${N}.`), 500);
   }
-  addEventListener("resize", layout);
+  watchField(area,layout);
   area.__shell = {get gobs(){ return gobs; }, get state(){ return state; }, get round(){ return round; }, get found(){ return found; }};
   build(3);
   intro(area, LEVELS[1], "Деймон прячет кольцо дневного света под бокал и перемешивает. Следи глазами и тапни бокал, под которым кольцо. Семь раундов, дальше быстрее.", () => { playRound(); });
-  return () => { alive = false; tok++; removeEventListener("resize", layout); };
+  return () => { alive = false; tok++;  };
 }
 
 /* ---------- 3: астрал (тёмный дом) ---------- */
@@ -7848,6 +7912,14 @@ function lvlAstral(area, done){
   const NEED = 4, BEAMK = perk("mask", 3) ? 1.2 : 1, R0 = () => Math.min(W, H)*.3*BEAMK*(bonus.active ? .65 : 1);
   const upd = () => bonus.hud(time, "🐱", found + "/" + NEED); upd();
   function layout(){
+    if(W && H){
+      const sx=view.clientWidth/W, sy=view.clientHeight/H;
+      fx*=sx; fy*=sy; pan*=sx;
+      for(const mark of prints.children){
+        mark.style.left=parseFloat(mark.style.left)*sx+"px";
+        mark.style.top=parseFloat(mark.style.top)*sy+"px";
+      }
+    }
     W = view.clientWidth; H = view.clientHeight; RW = W*2.1; room.style.width = RW + "px";
     objs.forEach(o => { o.el.style.left = (o.x*RW - o.s/2) + "px"; o.el.style.top = (o.y*H - o.s/2) + "px"; });
     [ali, lap].forEach(c => c.spot >= 0 && setSpot(c, c.spot, true));
@@ -7876,6 +7948,17 @@ function lvlAstral(area, done){
   const light = e => { const r = view.getBoundingClientRect(); fx = e.clientX - r.left; fy = e.clientY - r.top; };
   view.addEventListener("pointerdown", e => { down = true; light(e); }); view.addEventListener("pointermove", light);
   const up = () => { down = false; }; addEventListener("pointerup", up); addEventListener("pointercancel", up);
+  fieldKey(area,key=>{
+    const d=Math.min(W,H)*.07;
+    if(key==="ArrowLeft") fx=Math.max(0,fx-d);
+    else if(key==="ArrowRight") fx=Math.min(W,fx+d);
+    else if(key==="ArrowUp") fy=Math.max(0,fy-d);
+    else if(key==="ArrowDown") fy=Math.min(H,fy+d);
+    else if(key==="Enter"||key===" "){
+      const r=view.getBoundingClientRect(), near=[ali,lap].sort((a,b)=>Math.hypot(a.x-pan-fx,a.y-fy)-Math.hypot(b.x-pan-fx,b.y-fy))[0];
+      if(lit(near)) near.el.dispatchEvent(new PointerEvent("pointerdown",{clientX:r.left+fx,clientY:r.top+fy}));
+    } else return false;
+  });
   const lit = c => Math.hypot(c.x - pan - fx, c.y + 6 - fy) < R0()*(dim > 0 ? .55 : .72);
   ali.el.addEventListener("pointerdown", e => { e.stopPropagation(); light(e); if (!alive || !lit(ali)) return;
     found++; upd(); snd.collect(true); haptic(20); const [x, y] = centerOf(ali.el); FX.burst(x, y, {emojis: ["✨", "💛"], n: 12, size: [12, 22], grav: 200});
@@ -7930,12 +8013,12 @@ function lvlAstral(area, done){
     raf = levelTime.frame(frame);
   }
   area.__astral = {ali, lap, get pan(){ return pan; }, get W(){ return W; }, get H(){ return H; }, get alive(){ return alive; }, get found(){ return found; }, aim(x, y){ fx = x; fy = y; }, view};
-  addEventListener("resize", layout); layout();
+  watchField(area,layout); layout();
   pan = 0; fx = W/2; fy = H*.55; hide(ali, lap, true); hide(lap, ali, true); prints.innerHTML = "";
   intro(area, LEVELS[2], "Свет погас. Где палец, там фонарик, у края экрана комната едет дальше. Ближе к Алисе луч теплеет и мурчание громче. Нашла — тапни. Долго светить нельзя: убежит. Глаза Лапули янтарные, её не трогай.", () => {
     alive = true; purr = startPurr(.02); raf = levelTime.frame(t => { last = t; frame(t); });
   });
-  return () => { alive = false; levelTime.cancel(raf); purr && purr.stop(); removeEventListener("resize", layout); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
+  return () => { alive = false; levelTime.cancel(raf); purr && purr.stop();  removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
 }
 
 /* ---------- 4: можно или нельзя (сортировка) ---------- */
@@ -7972,7 +8055,16 @@ function lvlRules(area, done){
   const phase = () => { const e = SORT_DUR - time; return e < 14 ? 0 : e < 30 ? 1 : e < 44 ? 2 : 3; };
   const fallMs = () => bonus.active ? 2.3 : [6.4, 4.8, 4.4, 3.4][phase()], maxFly = () => [1, 2, 2, 3][phase()], gapS = () => bonus.active ? .78 : [2.4, 1.7, 1.8, 1.15][phase()];
   function layout(){
-    W = wrap.clientWidth; H = wrap.clientHeight; const cw = Math.min(150, (W - 48)/2);
+    const oldW=W,oldH=H;
+    W = wrap.clientWidth; H = wrap.clientHeight;
+    if (oldW && oldH && (oldW!==W || oldH!==H)){
+      const sy=(H-125)/Math.max(1,oldH-125);
+      for(const it of items){
+        if(it.gone) continue;
+        it.x+= (W-oldW)/2; it.v*=sy; it.y=(it.y+80)*sy-80; draw(it);
+      }
+    }
+    const cw = Math.min(150, (W - 48)/2);
     wrap.style.setProperty("--cw", cw + "px");
     const yes = swapped ? 16 : W - 16 - cw, no = swapped ? W - 16 - cw : 16;
     chYes.style.transform = `translateX(${yes}px)`; chNo.style.transform = `translateX(${no}px)`;
@@ -8022,7 +8114,7 @@ function lvlRules(area, done){
   wrap.addEventListener("pointerdown", e => { if (e.target.closest(".so-chest")) return; sx = e.clientX; sy = e.clientY; });
   wrap.addEventListener("pointerup", e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 36){ const right = dx > 0; toss(swapped ? !right : right); } });
   const kd = e => { if (e.key === "ArrowLeft") toss(swapped); if (e.key === "ArrowRight") toss(!swapped); };
-  addEventListener("keydown", kd); addEventListener("resize", layout);
+  addEventListener("keydown", kd); watchField(area,layout);
   function end(){
     if (!alive) return; alive = false; levelTime.cancel(raf);
     if (bonus.active) return bonus.end();
@@ -8055,7 +8147,7 @@ function lvlRules(area, done){
   intro(area, LEVELS[3], "Правила вампирской жизни падают сверху. Смахни нижнюю карточку влево в «Нельзя» или вправо в «Можно», можно тапнуть по сундуку. Дальше быстрее, и Лапуля обязательно что-нибудь устроит.", () => {
     alive = true; spawnT = .3; raf = levelTime.frame(t => { last = t; frame(t); });
   });
-  return () => { alive = false; levelTime.cancel(raf); levelTime.cancel(whyT); removeEventListener("keydown", kd); removeEventListener("resize", layout); };
+  return () => { alive = false; levelTime.cancel(raf); levelTime.cancel(whyT); removeEventListener("keydown", kd);  };
 }
 
 /* ---------- 5: лес Форкса ---------- */
@@ -8141,8 +8233,9 @@ function drawLog(g, x, G, w, h){
 function lvlForks(area, done){
   const TIARA = perk("tiara", 5);
   const C = setupCanvas(area), {cv, g} = C;
-  const hint = document.createElement("div"); hint.className = "ghint"; hint.textContent = "тап = прыжок"; area.appendChild(hint);
-  const CX = 80, GRAV = 2000, JUMP = -720, DUR = 30;
+  const hint = document.createElement("div"); hint.className = "ghint"; hint.textContent = gardenLayout.matches ? "Прыжок · пробел или щелчок" : "тап = прыжок"; area.appendChild(hint);
+  let CX = Math.max(80,C.W*.17);
+  const GRAV = 2000, JUMP = -720, DUR = 30;
   const bonus = extraRound(area, done, "Брёвна идут чаще. За рыбку — 1 капля.");
   let G = Math.round(C.H*.74), y = 0, vy = 0, onGround = true, logs = [], fish = [], drops = [], got = 0, lives = 3, time = DUR, inv = 0, sq = 0;
   let nextLog = 1.4, nextFish = .8, dist = 0, last = 0, raf, running = false, freeze = 0, clock = 0, runPh = 0, art = null, artKey = "";
@@ -8159,7 +8252,7 @@ function lvlForks(area, done){
     vy = JUMP; onGround = false; airJump = 1; snd.jump(); haptic(8); sq = -1; }
   const pd = e => { if (e.target.closest && e.target.closest(".overlay")) return; jump(); };
   area.addEventListener("pointerdown", pd);
-  const kd = e => { if (running && (e.code === "Space" || e.key === "Enter" || e.key === "ArrowUp")){ e.preventDefault(); jump(); } };
+  const kd = e => { if (running && !e.repeat && !e.target.closest?.("button") && (e.code === "Space" || e.key === "Enter" || e.key === "ArrowUp")){ e.preventDefault(); jump(); } };
   addEventListener("keydown", kd);
   /* небо, луна и виньетка неподвижны: их рисует CSS под холстом и над ним, холст их не перерисовывает */
   const sky = document.createElement("div"); sky.className = "fsky"; sky.innerHTML = "<i></i>"; area.insertBefore(sky, cv); cv.style.position = "relative";
@@ -8172,9 +8265,11 @@ function lvlForks(area, done){
     par = document.createElement("div"); par.className = "fpar"; sky.after(par);
     layers = [[art.clouds, .03, art.TW, 5], [art.ridge, .06, art.TW, 0], [art.far, .14, art.TW, 0], [art.mid, .32, art.TW, 0], [art.near, .58, art.TW, 0],
       [{c: art.ground, top: G - art.HR, h: C.H - G + art.HR}, 1, art.GT, 0]].map(([o, k, w, drift]) => {
-      const c = document.createElement("canvas"); c.width = o.c.width*2; c.height = o.c.height;
-      const x = c.getContext("2d"); x.drawImage(o.c, 0, 0); x.drawImage(o.c, o.c.width, 0);
-      c.style.cssText = `position:absolute;left:0;top:${o.top.toFixed(1)}px;width:${w*2}px;height:${o.h.toFixed(1)}px;will-change:transform`;
+      // Cover the viewport even just before the translation wraps to zero.
+      const copies = Math.ceil(C.W/w)+1;
+      const c = document.createElement("canvas"); c.width = o.c.width*copies; c.height = o.c.height;
+      const x = c.getContext("2d"); for(let i=0;i<copies;i++) x.drawImage(o.c, i*o.c.width, 0);
+      c.style.cssText = `position:absolute;left:0;top:${o.top.toFixed(1)}px;width:${w*copies}px;height:${o.h.toFixed(1)}px;will-change:transform`;
       par.appendChild(c); return {el: c, k, w, drift};
     });
   }
@@ -8260,11 +8355,19 @@ function lvlForks(area, done){
     raf = levelTime.frame(frame);
   }
   draw();
+  C.layout = old=>{
+    const nextX=Math.max(80,C.W*.17), nextG=Math.round(C.H*.74);
+    const sx=(C.W-nextX)/(old.W-CX);
+    for(const it of [...logs,...fish]) it.x=nextX+(it.x-CX)*sx;
+    for(const it of fish) it.y+=nextG-G;
+    for(const d of drops){d.x*=C.W/old.W; d.y*=C.H/old.H;}
+    CX=nextX; G=nextG; artKey=""; draw();
+  };
   area.__run = () => ({logs, fish, y, CX, G, speed: 230 + 120*(1 - time/DUR), onGround, running, gust, got, lives, time});
   intro(area, LEVELS[4], "Лапуля бежит через лес Форкса. Тапни по экрану (или пробел), чтобы прыгнуть через бревно 🪵. В прыжке лови рыбок 🐟. Тапни ещё раз в воздухе: это второй прыжок. В середине забега тучи разойдутся и высоко пролетят три золотые рыбки, каждая за две. Продержись 30 секунд: после трёх ударов забег окончен.", () => {
     running = true; snd.resetCombo(); raf = levelTime.frame(t => { last = t; frame(t); });
   });
-  return () => { running = false; levelTime.cancel(raf); removeEventListener("resize", C.fit); removeEventListener("keydown", kd); };
+  return () => { running = false; levelTime.cancel(raf); removeEventListener("keydown", kd); };
 }
 
 /* ---------- 6: поляна ---------- */
@@ -8279,6 +8382,7 @@ function lvlGarden(area, done){
   const wrap = document.createElement("div"); wrap.className = "garden"; area.appendChild(wrap);
   const bushes = [];
   for (let i = 0; i < 9; i++){ const b = document.createElement("div"); b.className = "bush"; b.innerHTML = '<span class="leaf e">🌿</span>'; wrap.appendChild(b); bushes.push({el: b, item: null, i}); }
+  watchField(area,()=>thieves.forEach(th=>{if(!th.done) th.layout();}));
   const night = document.createElement("div"); night.className = "gnight"; wrap.appendChild(night);
   let picked = 0, lives = 3, time = GARDEN_DUR, alive = false, spawnT = 0, raf, last = 0, goldN = 0, thiefT = 0, thieves = [], moonA = 0, saidHold = false, saidThief = false, holding = null;
   const upd = () => bonus.hud(time, "🌹", picked, "❤️", Math.max(0, lives));
@@ -8301,6 +8405,10 @@ function lvlGarden(area, done){
     const life = {rose: (e >= 30 ? .95 : 1.45 - Math.min(.35, e*.012)), bat: 1.25, gold: .95, hold: 2.3}[kind]*1000;
     const obj = {el: it, kind, b};
     obj.t = levelTime.delay(() => { if (b.item !== obj) return; b.item = null; if (kind !== "bat") snd.resetCombo(); it.classList.add(kind === "bat" ? "gone" : "wilt"); levelTime.delay(() => it.remove(), 380); }, life);
+    it.addEventListener("keydown",ev=>{
+      if(!ev.repeat && ["Enter"," "].includes(ev.key)){ ev.preventDefault(); it.dispatchEvent(new PointerEvent("pointerdown")); }
+    });
+    it.addEventListener("keyup",release);
     it.addEventListener("pointerdown", ev => {
       ev.preventDefault(); ev.stopPropagation(); if (!alive || b.item !== obj) return;
       const [x, y] = centerOf(it);
@@ -8330,9 +8438,14 @@ function lvlGarden(area, done){
   function thief(){
     const roses = bushes.filter(b => b.item && (b.item.kind === "rose" || b.item.kind === "gold")); if (!roses.length) return;
     const b = roses[Math.floor(Math.random()*roses.length)], ar = area.getBoundingClientRect(), br = b.item.el.getBoundingClientRect();
-    const fromL = Math.random() < .5, sx = fromL ? -50 : ar.width + 50, sy = 40 + Math.random()*60, tx = br.left - ar.left + br.width/2, ty = br.top - ar.top + br.height/2;
+    const fromL = Math.random() < .5, sy = 40 + Math.random()*60;
+    let width=ar.width,sx=fromL?-50:width+50,tx=br.left-ar.left+br.width/2,ty=br.top-ar.top+br.height/2;
     const t = document.createElement("button"); t.className = "thief e"; t.setAttribute("aria-label", "Мышь-воришка"); t.innerHTML = '🦇<span class="loot e">🌹</span>'; area.appendChild(t);
-    const th = {el: t, done: false}; thieves.push(th);
+    const th = {el:t,done:false,layout(){
+      const field=area.getBoundingClientRect(), bush=b.el.getBoundingClientRect();
+      width=field.width; sx=fromL?-50:width+50;
+      tx=bush.left-field.left+bush.width/2; ty=bush.top-field.top+bush.height*.7-39;
+    }}; thieves.push(th);
     const pos = (x, y) => { t.style.transform = `translate(${(x - 30).toFixed(1)}px,${(y - 30).toFixed(1)}px)`; };
     pos(sx, sy); if (!saidThief){ saidThief = true; flashBanner(area, "Мышь-воришка! Тапни, и роза твоя", 2000); }
     const t0 = levelTime.now(), T1 = 1000, T2 = 1300; let grabbed = false;
@@ -8340,7 +8453,7 @@ function lvlGarden(area, done){
       if (k < 1){ const e = k*k*(3 - 2*k); pos(sx + (tx - sx)*e, sy + (ty - sy)*e + Math.sin(k*12)*8); }
       else { if (!grabbed){ grabbed = true; if (b.item && (b.item.kind === "rose" || b.item.kind === "gold")){ const o = b.item; b.item = null; levelTime.cancel(o.t); o.el.remove(); t.classList.add("has"); snd.chatter(); } }
         const k2 = (now - t0 - T1)/T2; if (k2 >= 1){ th.done = true; t.remove(); if (t.classList.contains("has")) snd.resetCombo(); return; }
-        pos(tx + ((fromL ? ar.width + 60 : -60) - tx)*k2, ty - k2*160 + Math.sin(k2*14)*6); }
+        pos(tx + ((fromL ? width + 60 : -60) - tx)*k2, ty - k2*160 + Math.sin(k2*14)*6); }
       levelTime.frame(fly); };
     levelTime.frame(fly);
     t.addEventListener("pointerdown", ev => { ev.preventDefault(); ev.stopPropagation(); if (th.done || !alive) return; th.done = true;
@@ -8391,6 +8504,11 @@ function lvlGarden(area, done){
     if (time <= 0){ time = 0; upd(); end(); return; }
     raf = levelTime.frame(frame);
   }
+  fieldKey(area,key=>{
+    if(!/^[1-9]$/.test(key)) return false;
+    bushes[Number(key)-1].item?.el.dispatchEvent(new PointerEvent("pointerdown"));
+  });
+  area.addEventListener("keyup",release);
   area.__garden = {bushes, get thieves(){ return thieves; }, get alive(){ return alive; }, get picked(){ return picked; }, get lives(){ return lives; }};
   intro(area, LEVELS[5], "Тапай по розам 🌹, пока не завяли. Спящих мышей 🦇 не трогай, они отнимают сердце. Колючие розы нужно подержать, золотая стоит трёх. Ночью прилетают воришки: тапни, и они отдадут розу. 40 секунд.", () => {
     alive = true; snd.resetCombo(); thiefT = 1; raf = levelTime.frame(t => { last = t; frame(t); });
@@ -8527,11 +8645,11 @@ function lvlSun(area, done){
   upd();
   const setT = e => { const r = cv.getBoundingClientRect(); const k = Math.max(0, Math.min(1, (e.clientX - r.left)/r.width)); target = AMAX - k*(AMAX - AMIN); };
   const pd = e => { if (e.target.closest && e.target.closest(".overlay")) return; setT(e); };
-  const pm = e => { if (e.pointerType === "mouse" && !e.buttons) return; setT(e); };
+  const pm = e => { if (alive) setT(e); };
   cv.addEventListener("pointerdown", pd); cv.addEventListener("pointermove", pm);
   const kd = e => { if (e.key === "ArrowLeft") target = Math.min(AMAX, a + 40*D2R); if (e.key === "ArrowRight") target = Math.max(AMIN, a - 40*D2R); };
   addEventListener("keydown", kd);
-  const hint = document.createElement("div"); hint.className = "ghint"; hint.textContent = "веди пальцем: солнце катится следом"; area.appendChild(hint);
+  const hint = document.createElement("div"); hint.className = "ghint"; hint.textContent = gardenLayout.matches ? "Веди курсор или нажимай ← и →" : "веди пальцем: солнце катится следом"; area.appendChild(hint);
 
   // фон: холмы и ряд деревьев (детерминированно)
   const hill = (x, k) => 34 + 22*Math.sin(x*.006 + k) + 12*Math.sin(x*.017 + k*2.3) + 6*Math.sin(x*.041 + k);
@@ -8717,7 +8835,7 @@ function lvlSun(area, done){
   }
   const drawPreview = () => { if (!alive && !ended) draw(); };
   drawPreview();
-  addEventListener("resize", drawPreview);
+  C.layout = () => {geo(); draw();};
   area.__sun = { shadedAt, cloudCover, SPEED, START, END, AMIN, AMAX, OMEGA, get a(){ return a; }, get t(){ return t; }, get alive(){ return alive; }, setTarget(v){ target = Math.max(AMIN, Math.min(AMAX, v)); }, get expT(){ return expT; } };
   intro(area, LEVELS[6], "У Лапули нет кольца дневного света, а ей нужно дойти до дома Сальваторе. Солнце ведёшь ты: где палец, туда оно и катится, только медленно. Тени длинные, когда солнце низко, и падают в сторону от него. Держи Лапулю в тени: склепы, деревья, надгробия.", () => {
     alive = true; hissL = hissLoop(); hint.animate([{opacity:1}, {opacity:0}], {duration:900, delay:3500, fill:"forwards"});
@@ -8725,7 +8843,7 @@ function lvlSun(area, done){
   });
   // В заставке сцена неподвижна. Следующий кадр запустит intro при входе в уровень.
 
-  return () => { alive = false; ended = true; levelTime.cancel(raf); hissL.stop(); removeEventListener("resize", drawPreview); removeEventListener("resize", C.fit); removeEventListener("keydown", kd); };
+  return () => { alive = false; ended = true; levelTime.cancel(raf); hissL.stop();  removeEventListener("keydown", kd); };
 }
 
 /* ---------- 8: маскарад (слушай сердца) ---------- */
@@ -8736,7 +8854,7 @@ function lvlMask(area, done){
   const sc = document.createElement("canvas"), sg = sc.getContext("2d");
   const fitSc = () => { const dpr = Math.min(2, devicePixelRatio||1); sc.width = Math.round(C.W*dpr); sc.height = Math.round(C.H*dpr); sg.setTransform(dpr,0,0,dpr,0,0); bg = null; };
   let bg = null;
-  const origFit = C.fit; C.fit = () => { origFit(); fitSc(); }; removeEventListener("resize", origFit); addEventListener("resize", C.fit); fitSc();
+  fitSc();
   const ROUNDS = [
     {q:"Раунд 1 из 3 · у кого нет пульса", n:6, kind:"vamp", bpm:[60,68,76,86,96]},
     {q:"Раунд 2 из 3 · кто-то лжёт, сердце колотится", n:7, kind:"liar", bpm:[54,60,66,72,78,84]},
@@ -8748,25 +8866,41 @@ function lvlMask(area, done){
   let round = -1, guests = [], mistakes = 0, sel = null, rTime = 50, hintShown = false, alive = false, ended = false, t = 0, last = 0, raf, busy = false;
   let lens = {on:false, x:0, y:0, tx:0, ty:0, k:0, pulse:0}, heard = null, trace = {id:null, beats:[]}, ghost = null;
   const upd = () => stat("✖️", mistakes + "/2", "⏱️", Math.ceil(Math.max(0, rTime)));
+  function seatGuests(){
+    const back=Math.ceil(guests.length/2), W=C.W, H=C.H;
+    const wide=gardenLayout.matches;
+    const scale=wide ? Math.min(W/680,(H-144)/365,2.4) : 1;
+    guests.forEach((gu,i)=>{
+      const rear=i<back, count=rear?back:guests.length-back, idx=rear?i:i-back;
+      const margin=wide ? W*(rear?.17:.21) : rear?34:48;
+      const span=W-2*margin;
+      const stagger=wide ? (rear?-1:1)*W*.038 : rear?0:span/(count*2.2)*(idx%2?1:-1)*.2;
+      gu.x=margin+span*(count===1?.5:idx/(count-1))+stagger;
+      gu.y=wide ? (H-140)*(rear?.28:.5) : H*(rear?.33:.53);
+      gu.s=scale*(rear?.74:1);
+    });
+  }
+  C.layout=old=>{
+    fitSc(); seatGuests();
+    lens.x*=C.W/old.W; lens.y*=C.H/old.H;
+    lens.tx*=C.W/old.W; lens.ty*=C.H/old.H;
+    if(pdn){pdn.x*=C.W/old.W;pdn.y*=C.H/old.H;pdn.moved=Infinity;}
+  };
   function build(R){
     const n = R.n, bpms = shuffle(R.bpm).slice(0, R.kind === "pair" ? n - 2 : n - 1);
     if (R.kind === "vamp") bpms.push(0); if (R.kind === "liar") bpms.push(130); if (R.kind === "pair") bpms.push(72, 72);
     const order = shuffle(bpms.map((b, i) => ({b, special: i >= bpms.length - (R.kind === "pair" ? 2 : 1)})));
-    const back = Math.ceil(n/2), front = n - back, W = C.W, H = C.H;
     const pairPhase = Math.random()*.8;
-    guests = order.map((o, i) => {
-      const isBack = i < back, idx = isBack ? i : i - back, cnt = isBack ? back : front;
-      const s = isBack ? .74 : 1, m = isBack ? 34 : 48;
-      const x = m + (W - 2*m)*(cnt === 1 ? .5 : idx/(cnt - 1)) + (isBack ? 0 : (W - 2*m)/(cnt*2.2)*(idx % 2 ? 1 : -1)*.2);
-      const y = isBack ? H*.33 : H*.53;
-      return {x, y, s, bpm:o.b, special:o.special, phase: o.special && R.kind === "pair" ? pairPhase : Math.random(), seed: Math.random()*6, cloth: CLOTH[Math.floor(Math.random()*CLOTH.length)],
+    guests = order.map((o,i) => {
+      return {bpm:o.b, special:o.special, phase: o.special && R.kind === "pair" ? pairPhase : Math.random(), seed: Math.random()*6, cloth: CLOTH[Math.floor(Math.random()*CLOTH.length)],
         mask: MASKC[Math.floor(Math.random()*MASKC.length)], hair: Math.floor(Math.random()*4), gown: Math.random() < .5, glint:0, hb:0, known:false, listen:0, sel:false, state:"", lastBeat:-1, id:i};
     });
-    guests.sort((p, q) => p.y - q.y);
+    seatGuests();
     sel = null; heard = null; trace = {id:null, beats:[]}; ghost = null; rTime = 50; hintShown = false;
   }
   function nextRound(){
     round++; if (round >= ROUNDS.length) return win();
+    keyboardGuest=-1; lens.on=false; area.focus({preventScroll:true});
     build(ROUNDS[round]); lvBanner(area, ROUNDS[round].q); upd(); busy = false; paintConfirm(); confirmBtn.hidden = false;
   }
   function drawBg(){
@@ -8925,8 +9059,8 @@ function lvlMask(area, done){
   const loc = e => { const r = cv.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
   let pdn = null;
   cv.addEventListener("pointerdown", e => { if (!alive) return; const p = loc(e); pdn = {x:p.x, y:p.y, t:levelTime.now(), moved:0};
-    lens.on = true; lens.tx = p.x; lens.ty = p.y - 74; if (lens.k < .1){ lens.x = lens.tx; lens.y = lens.ty; } try { cv.setPointerCapture(e.pointerId); } catch(_){} duckMusic(true); });
-  cv.addEventListener("pointermove", e => { if (!pdn) return; const p = loc(e); pdn.moved = Math.max(pdn.moved, Math.hypot(p.x - pdn.x, p.y - pdn.y)); lens.tx = p.x; lens.ty = p.y - 74; });
+    lens.on = true; lens.tx = p.x; lens.ty = p.y - (e.pointerType==="touch"?74:0); if (lens.k < .1){ lens.x = lens.tx; lens.y = lens.ty; } try { cv.setPointerCapture(e.pointerId); } catch(_){} duckMusic(true); });
+  cv.addEventListener("pointermove", e => { if (!pdn) return; const p = loc(e); pdn.moved = Math.max(pdn.moved, Math.hypot(p.x - pdn.x, p.y - pdn.y)); lens.tx = p.x; lens.ty = p.y - (e.pointerType==="touch"?74:0); });
   const up = e => { if (!pdn) return; const p = loc(e), dt = levelTime.now() - pdn.t; const tap = pdn.moved < 14 && dt < 340; pdn = null; lens.on = false; duckMusic(false); if (tap) choose(p.x, p.y); };
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", () => { pdn = null; lens.on = false; duckMusic(false); });
   function hit(px, py){
@@ -8972,13 +9106,27 @@ function lvlMask(area, done){
     const st = mistakes === 0 ? 3 : mistakes === 1 ? 2 : 1;
     done(st, mistakes ? "Ошибок: " + mistakes + ". Три звезды без ошибок." : "Ни одной ошибки. Ты слышишь сердца.");
   }
+  let keyboardGuest=-1;
+  fieldKey(area,key=>{
+    if(!alive || busy) return false;
+    const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-Math.ceil(guests.length/2),ArrowDown:Math.ceil(guests.length/2)}[key];
+    if(d){
+      keyboardGuest=keyboardGuest<0?0:(keyboardGuest+guests.length+d)%guests.length;
+      const gu=guests[keyboardGuest];
+      lens.on=true; lens.tx=gu.x; lens.ty=gu.y;
+    } else if((key===" " || key==="Enter") && keyboardGuest>=0){
+      const gu=guests[keyboardGuest];
+      choose(gu.x,gu.y);
+      if(!confirmBtn.disabled) confirmBtn.focus({preventScroll:true});
+    } else return false;
+  });
   area.__mask = { get guests(){ return guests; }, get round(){ return round; }, get alive(){ return alive; }, get busy(){ return busy; }, get kind(){ return ROUNDS[round] && ROUNDS[round].kind; }, confirmBtn };
   build(ROUNDS[0]); round = -1;
   raf = levelTime.frame(tt => { last = tt; frame(tt); });
   intro(area, LEVELS[7], "Бал-маскарад. Зажми палец и веди по гостям: над пальцем лупа, и слышно сердце того, кто под ней. Над каждым, кого послушала, загорается сердечко и бьётся так же, как его сердце. Потом тапни нужного гостя и нажми кнопку внизу. Три раунда, ошибиться можно дважды.", () => {
     alive = true; nextRound();
   });
-  return () => { alive = false; ended = true; levelTime.cancel(raf); duckMusic(false); removeEventListener("resize", C.fit); };
+  return () => { alive = false; ended = true; levelTime.cancel(raf); duckMusic(false); };
 }
 
 /* ---------- 9: длинная выдержка (рисуй светом) ---------- */
@@ -8993,7 +9141,32 @@ function lvlShot(area, done){
   ];
   let guidePath, trailPath;
   let F, S0, shot = -1, phase = "idle", pt = 0, open = false, trail = [], lights = [], scores = [], last = 0, raf, ended = false, prevPos = [], openT = 0, flash = 0, cd = 0;
-  const frameRect = () => ({x:16, y:12, w:C.W - 32, h:C.H - 12 - 108});
+  const frameRect = (size=C) => {
+    const h=Math.max(1,size.H-120), w=Math.min(size.W-32,h*1.35);
+    return {x:(size.W-w)/2,y:12,w,h};
+  };
+  // Move the guide, already exposed trail and the remaining light paths together.
+  // Keep the same indices and exposure time, even in the middle of a shot.
+  C.layout=old=>{
+    const f=frameRect(), before=frameRect(old);
+    const scale=Math.min(f.w,f.h)/Math.min(before.w,before.h);
+    const x=v=>C.W/2+(v-old.W/2)*scale;
+    const y=v=>f.y+f.h/2+(v-before.y-before.h/2)*scale;
+    const project=p=>{p[0]=x(p[0]);p[1]=y(p[1]);};
+    setStencil(Math.max(0,shot));
+    for(const light of lights){
+      light.x=x(light.x); light.y=y(light.y);
+      light.tail.forEach(project);
+      for(const point of light.path){point.x=x(point.x);point.y=y(point.y);}
+    }
+    prevPos.forEach(project);
+    trailPath=new Path2D();
+    trail.forEach((p,i)=>{
+      project(p);
+      if(!i || trail[i-1].li!==p.li) trailPath.moveTo(...p);
+      else trailPath.lineTo(...p);
+    });
+  };
   function stencil(kind){
     const f = frameRect(), size = Math.min(f.w, f.h)*.66, cx = f.x + f.w/2, cy = f.y + f.h*.5;
     const T = ([u, v]) => [cx + u*size/2, cy - v*size/2];
@@ -9183,7 +9356,7 @@ function lvlShot(area, done){
   const press = e => { if (e.target.closest && e.target.closest(".overlay")) return; setOpen(true); };
   const release = () => setOpen(false);
   cv.addEventListener("pointerdown", press); addEventListener("pointerup", release); addEventListener("pointercancel", release);
-  const kd = e => { if (e.code === "Space" || e.key === "Enter"){ e.preventDefault(); setOpen(true); } }, ku = e => { if (e.code === "Space" || e.key === "Enter") setOpen(false); };
+  const kd = e => { if (e.target.closest?.("button")) return; if (e.code === "Space" || e.key === "Enter"){ e.preventDefault(); setOpen(true); } }, ku = e => { if (e.code === "Space" || e.key === "Enter") setOpen(false); };
   addEventListener("keydown", kd); addEventListener("keyup", ku);
   const upd = () => stat("📷", Math.max(1, shot + 1) + "/3");
   upd();
@@ -9193,19 +9366,13 @@ function lvlShot(area, done){
   intro(area, LEVELS[8], "Ночная съёмка на длинной выдержке. По кадру летит огонёк. Пока держишь палец, затвор открыт и огонёк рисует. Нужно, чтобы след лёг на пунктир. Когда огонёк уходит с контура, отпускай. Три кадра, в последнем огоньков два.", () => {
     setupShot(0); upd();
   });
-  return () => { ended = true; levelTime.cancel(raf); levelTime.cancel(setOpen.iv); removeEventListener("resize", C.fit); removeEventListener("pointerup", release); removeEventListener("pointercancel", release); removeEventListener("keydown", kd); removeEventListener("keyup", ku); };
+  return () => { ended = true; levelTime.cancel(raf); levelTime.cancel(setOpen.iv); removeEventListener("pointerup", release); removeEventListener("pointercancel", release); removeEventListener("keydown", kd); removeEventListener("keyup", ku); };
 }
 
 
 /* ---------- 10: лазерная точка (ивент «Ссора», начало) ---------- */
 function lvlLaser(area, done){
   const C = setupCanvas(area), {cv, g} = C;
-  // Высота игрового поля может обновиться уже после события resize (например, при смене 100dvh).
-  const resize = typeof ResizeObserver === "function" ? new ResizeObserver(([entry]) => {
-    const {width, height} = entry.contentRect;
-    if (Math.round(width) !== C.W || Math.round(height) !== C.H) C.fit();
-  }) : null;
-  resize?.observe(area);
   const DUR = 40, PH = [6, 20, 30], GOLD_AT = [13, 25, 35];
   let goldIndex = 0, goldUntil = 0, lead = 0;
   let t = 0, last = 0, raf, alive = false, ended = false, A = 0, Lp = 0, phase = 0, updT = 0;
@@ -9235,13 +9402,31 @@ function lvlLaser(area, done){
     f.beginPath(); f.ellipse(rx, ry, rr*.5, rr*.38, 0, 0, 7); f.stroke();
     const v = f.createRadialGradient(C.W/2, C.H/2, Math.min(C.W, C.H)*.3, C.W/2, C.H/2, Math.max(C.W, C.H)*.75); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.55)"); f.fillStyle = v; f.fillRect(0, 0, C.W, C.H);
   }
-  const loc = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top - 56]; };
+  const loc = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top - (e.pointerType==="touch"?56:0)]; };
   let finger = null;
+  C.layout=old=>{
+    const sx=C.W/old.W, sy=C.H/old.H;
+    for(const o of [cats.a,cats.l,dot]){o.x*=sx; o.y*=sy; bound(o);}
+    dot.px=dot.x; dot.py=dot.y;
+    if(finger){finger[0]*=sx;finger[1]*=sy;}
+    draw();
+  };
+  fieldKey(area,key=>{
+    const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[key];
+    if(!d && key!==" " && key!=="Enter") return false;
+    if(!d && finger){finger=null;dot.on=false;return;}
+    if(!finger) finger=[C.W/2,C.H/2];
+    dot.on=true;
+    if(d){
+      finger[0]=Math.max(M,Math.min(C.W-M,finger[0]+d[0]*C.W*.028));
+      finger[1]=Math.max(40+M,Math.min(C.H-M,finger[1]+d[1]*C.H*.04));
+    }
+  });
   cv.addEventListener("pointerdown", e => { if (!alive) return; finger = loc(e); dot.on = true; dot.x = finger[0]; dot.y = finger[1]; dot.px = dot.x; dot.py = dot.y; try { cv.setPointerCapture(e.pointerId); } catch(_){} });
   cv.addEventListener("pointermove", e => { if (finger) finger = loc(e); });
   const up = () => { finger = null; dot.on = false; };
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
-  const hint = document.createElement("div"); hint.className = "ghint"; hint.textContent = "точка горит над пальцем. Алиса ловит убегающую"; area.appendChild(hint);
+  const hint = document.createElement("div"); hint.className = "ghint"; hint.textContent = gardenLayout.matches ? "Веди точку мышью с зажатой кнопкой или стрелками" : "точка горит над пальцем. Алиса ловит убегающую"; area.appendChild(hint);
   const upd = () => stat("⏱️", Math.ceil(Math.max(0, DUR - t)));
   upd();
   const vis = () => dot.on && dot.off <= 0;
@@ -9395,7 +9580,7 @@ function lvlLaser(area, done){
   intro(area, LEVELS[9], "Одна лазерная точка, две кошки. Держи палец на полу: точка горит чуть выше него. Алиса ловит точку, когда та убегает и ей есть за чем бежать. Лапуля охотится на замершую точку и хватает лапой, если провести слишком близко. Играешь за Алису.", () => {
     alive = true; lvBanner(area, "Лапуля спит. Покажи Алисе точку"); hint.animate([{opacity:1}, {opacity:0}], {duration:900, delay:5000, fill:"forwards"});
   });
-  return () => { alive = false; ended = true; levelTime.cancel(raf); resize?.disconnect(); removeEventListener("resize", C.fit); };
+  return () => { alive = false; ended = true; levelTime.cancel(raf); };
 }
 
 /* ---------- 11: гроза (ивент «Ссора», примирение) ---------- */
@@ -9411,7 +9596,7 @@ function lvlStorm(area, done){
   const cat = (c, side, key) => ({c, side, key, name: c.name, x: 0, tx: 0, look: 0, puff: 0, warm: 0});
   const L = cat(CONFIG.alisa, -1, "alisa"), R = cat(CONFIG.lapula, 1, "lapula");
   let seatY = 0, sofaL = 0, sofaR = 0;
-  const geo = () => { seatY = Math.round(C.H*.6); sofaL = 14; sofaR = C.W - 14; };
+  const geo = () => { seatY = Math.round(C.H*.6); sofaL = Math.max(14,(C.W-Math.min(1040,C.H*1.38))/2); sofaR = C.W-sofaL; };
   const spot = k => { const a0 = sofaL + 62, b0 = sofaR - 62, a1 = C.W/2 - 37, b1 = C.W/2 + 37; return [a0 + (a1 - a0)*k, b0 + (b1 - b0)*k]; };
   geo(); { const [a, b] = spot(0); L.x = L.tx = a; R.x = R.tx = b; }
   const rain = Array.from({length: 46}, () => ({x: Math.random(), y: Math.random(), v: .6 + Math.random()*.6}));
@@ -9436,6 +9621,54 @@ function lvlStorm(area, done){
   const halves = [{x: 0, y: 0, w: 70, h: 88, rot: -9, c: L, id: null, ox: 0, oy: 0}, {x: 0, y: 0, w: 70, h: 88, rot: 8, c: R, id: null, ox: 0, oy: 0}];
   const placeHalves = () => { halves[0].x = C.W*.12; halves[0].y = C.H*.74; halves[1].x = C.W*.88 - 70; halves[1].y = C.H*.71; };
   let joinT = null;
+  C.layout=old=>{
+    const before=spot(0), previousY=seatY;
+    geo();
+    const after=spot(0), sx=(after[1]-after[0])/(before[1]-before[0]);
+    const mapX=x=>after[0]+(x-before[0])*sx;
+    const target=spot(succ/NEED);
+    [L,R].forEach((cat,i)=>{cat.x=mapX(cat.x); cat.tx=target[i];});
+    if(th){
+      th.tx=mapX(th.tx); th.ty+=seatY-previousY;
+      th.fx=mapX(th.fx); th.fy+=seatY-previousY;
+      th.v=0; th.lt=levelTime.now(); th.rebase=true;
+    }
+    if(stage!=="thread"){
+      for(const h of halves){
+        h.x=Math.max(4,Math.min(C.W-h.w-4,(h.x+h.w/2)*C.W/old.W-h.w/2));
+        h.y=Math.max(4,Math.min(C.H-h.h-6,(h.y+h.h/2)*C.H/old.H-h.h/2));
+        h.id=null;
+      }
+      holdBoth=0;
+      if(joinT){
+        joinT.ax=C.W/2-70; joinT.bx=C.W/2;
+        joinT.y=Math.min(C.H-94,joinT.y*C.H/old.H);
+        if(stage==="cover"){
+          halves[0].x=joinT.ax; halves[1].x=joinT.bx;
+          halves.forEach(h=>h.y=joinT.y);
+        }
+      }
+    }
+    draw();
+  };
+  fieldKey(area,key=>{
+    if(!alive) return false;
+    if(stage==="thread"){
+      if(!th && (key===" "||key==="Enter")){
+        const [x,y]=chest(src());
+        th={id:-1,fx:x,fy:y,tx:x,ty:y,v:0,lt:levelTime.now(),prog:0,step:0,warn:0};
+      } else if(th?.id===-1 && (key==="ArrowLeft"||key==="ArrowRight")){
+        th.fx=Math.max(0,Math.min(C.W,th.fx+(key==="ArrowLeft"?-1:1)*26));
+      } else return false;
+    } else if(stage==="photo"){
+      const delta={ArrowLeft:[-14,0],ArrowRight:[14,0],ArrowUp:[0,-14],ArrowDown:[0,14]}[key];
+      if(!delta) return false;
+      const h=halves[0];
+      h.x=Math.max(4,Math.min(C.W-h.w-4,h.x+delta[0]));
+      h.y=Math.max(C.H*.3,Math.min(C.H-h.h-6,h.y+delta[1]));
+      checkJoin();
+    } else return false;
+  });
   cv.addEventListener("pointerdown", e => {
     if (!alive) return; const [x, y] = loc(e);
     if (stage === "thread"){
@@ -9452,7 +9685,7 @@ function lvlStorm(area, done){
     if (!alive) return; const [x, y] = loc(e);
     if (th && e.pointerId === th.id){
       const now = levelTime.now(), dt = Math.max(.008, (now - th.lt)/1000), vv = Math.hypot(x - th.fx, y - th.fy)/dt; th.lt = now;
-      th.v = th.v*.6 + vv*.4; th.fx = x; th.fy = y;
+      th.v = th.rebase ? 0 : th.v*.6 + vv*.4; th.rebase=false; th.fx = x; th.fy = y;
       const lim = dark > 0 ? VDARK : VMAX;
       if (th.v > lim*.78 && !th.warn){ th.warn = 1; haptic(3); } else if (th.v < lim*.55) th.warn = 0;
       if (th.v > lim) snapThread();
@@ -9614,7 +9847,7 @@ function lvlStorm(area, done){
   intro(area, LEVELS[10], "Гроза. Алиса и Лапуля дуются по краям дивана. Зажми палец на той, что светится, и медленно веди тёплую нить к другой. Дёрнешь резко, и нить порвётся. В конце сведи половинки снимка.", () => {
     alive = true; rainStart(); musicMuffle(1, .6); lvBanner(area, "Веди нить от Алисы. Медленно");
   });
-  return () => { alive = false; ended = true; levelTime.cancel(raf); removeEventListener("resize", C.fit); restore(); };
+  return () => { alive = false; ended = true; levelTime.cancel(raf); restore(); };
 }
 
 /* =================== ЗАПУСК =================== */
@@ -9923,6 +10156,47 @@ document.addEventListener("keydown",e=>{
   const item=e.target.closest('[role="button"],.pola[tabindex]');
   if(item && !e.target.closest("button,input,textarea,a")){e.preventDefault();item.click();}
 });
+
+// A change to the HUD, font loading or a window resize can all change the playfield.
+function watchField(area,layout){
+  const dimensions=()=>[area.clientWidth,area.clientHeight,devicePixelRatio,gardenLayout.matches].join("/");
+  let previous=dimensions();
+  function update(){
+    if (!area.isConnected || !area.clientWidth || !area.clientHeight) return;
+    const next=dimensions();
+    if (next===previous) return;
+    previous=next;
+    layout();
+  }
+  const observer = new ResizeObserver(update);
+  observer.observe(area);
+  addEventListener("resize",update);
+  area.releaseLayout = () => {
+    observer.disconnect();
+    removeEventListener("resize",update);
+    delete area.releaseLayout;
+  };
+}
+function fieldKey(area,fn){
+  area.addEventListener("keydown",e=>{
+    if (e.target!==area || e.ctrlKey || e.metaKey || e.altKey || levelTime.paused) return;
+    if (fn(e.key,e)!==false) e.preventDefault();
+  });
+}
+
+const desktopRules = [
+  "Веди Алису мышью или стрелками. Рыбка даёт одно очко, креветка два, суши три. Вербена отнимает сердце, мята притягивает еду. С пятого лакомства подряд очки удваиваются, с десятого утраиваются.",
+  "Деймон прячет кольцо под бокалом. Следи за ним и щёлкни по нужному бокалу или выбери его клавишей Tab и нажми Enter. С каждым из семи раундов темп растёт.",
+  "Веди фонарик мышью или стрелками. У края экрана комната сдвигается. Когда луч потеплеет и мурчание станет громче, щёлкни по Алисе или нажми Enter. Поторапливайся, пока она не убежала. У Лапули янтарные глаза.",
+  "Отправляй нижнюю карточку в сундук щелчком мыши или стрелками. Слева «Нельзя», справа «Можно». Следи за Лапулей, она любит менять правила.",
+  "Перепрыгивай брёвна щелчком мыши или пробелом. Нажми ещё раз в воздухе для двойного прыжка. Лови рыбок, золотые стоят двух обычных. Продержись 30 секунд и не потеряй все три сердца.",
+  "Собирай розы мышью или клавишами 1–9 по рядам. Колючую розу нужно удержать, золотая стоит трёх. Берегись спящих мышей. Щёлкни по воришке, чтобы вернуть розу. У тебя 40 секунд.",
+  "Веди солнце мышью или стрелками. Чем оно ниже, тем длиннее тени. Помоги Лапуле дойти до дома Сальваторе в тени склепов, деревьев и надгробий.",
+  "Удерживай кнопку мыши и води лупой по гостям или переходи между ними стрелками. Прислушайся к сердцебиению. Выбери гостя щелчком или пробелом и подтверди ответ кнопкой внизу. За три раунда можно ошибиться дважды.",
+  "Удерживай кнопку мыши или пробел, пока огонёк идёт по пунктиру. Отпускай, когда он отклоняется. Сделай три снимка. В последнем кадре будет два огонька.",
+  "Удерживай кнопку мыши и веди лазер по полу. На клавиатуре управляй стрелками, пробел включает и гасит точку. Уводи точку от Лапули, чтобы Алиса поймала её в погоне.",
+  "Начни со светящейся кошки и медленно протяни нить к другой, удерживая кнопку мыши. Можно нажать пробел и вести нить стрелками. В конце соедини половинки снимка."
+];
 renderAll();
 if (location.hash === ARENA_HASH){
   $("#splash").remove();
