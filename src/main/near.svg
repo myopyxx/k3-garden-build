@@ -1,0 +1,93 @@
+<svg class="ridge near" viewBox="0 0 440 130" preserveAspectRatio="xMidYMax meet">
+        <path fill="#1a1024" d="M0 96 Q110 78 220 90 T440 84 V130 H0Z"/>
+        <g fill="#1a1024">
+          <path class="house" d="M300 101 V44 L322 30 V22 h8 v4 L352 12 L404 40 V101 Z"/>
+          <path d="M282 104 Q302 94 352 94 T424 99 V130 H282Z"/>
+          <rect x="384" y="16" width="8" height="18"/>
+          <filter id="smk" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="1.3"/></filter>
+          <g class="snowcap" fill="none" stroke="#eef2fb" stroke-linecap="round" stroke-linejoin="round"><path d="M0 95.5 Q110 77.5 220 89.5 T440 83.5" stroke-width="2.4"/><path d="M300 44 L322 30 M330 26 L352 12 L404 40" stroke-width="2.2"/><path d="M282 103.5 Q302 93.5 352 93.5 T424 98.5" stroke-width="2"/><path d="M384 16 h8" stroke-width="2"/></g>
+          <g id="smoke" class="smoke" fill="#cbbfd6" filter="url(#smk)"><circle cx="388" cy="13" r="2.6"/><circle cx="388" cy="13" r="2.6"/><circle cx="388" cy="13" r="2.6"/></g>
+          <g id="guests"></g>
+          <path d="M40 92 v-16 a8 8 0 0 1 16 0 v16Z M66 94 v-12 a6 6 0 0 1 12 0 v12Z M118 90 v-20 h4 v-6 h4 v6 h4 v20Z M232 92 v-14 a7 7 0 0 1 14 0 v14Z"/>
+          <path d="M150 92 V60 h3 V92 Z M146 66 h11 v3 h-11Z"/>
+        </g>
+        <g fill="#ffcf8a" id="wins">
+          <rect class="win" x="312" y="52" width="7" height="10" rx="1"/>
+          <rect class="win" x="330" y="50" width="7" height="10" rx="1"/>
+          <rect class="win" x="366" y="50" width="7" height="10" rx="1"/>
+          <rect class="win" x="384" y="54" width="7" height="10" rx="1"/>
+          <rect class="win" x="348" y="73" width="8" height="21" rx="1"/>
+        </g>
+        <g id="winEyes" class="wineyes"><circle cx="350.4" cy="77" r="1.5" fill="#e0a03a"/><circle cx="353.8" cy="77" r="1.5" fill="#e0a03a"/></g>
+        <g stroke="#1a1024" stroke-width="1.6"><path d="M170 92 V74 M180 92 V74 M190 92 V74 M200 92 V74 M210 92 V74 M166 78 H214"/></g>
+  <g class="wings">
+    <defs>
+      <radialGradient id="lanternLight">
+        <stop stop-color="#fff5c3" stop-opacity=".85"/>
+        <stop offset=".18" stop-color="#ffbf64" stop-opacity=".34"/>
+        <stop offset=".53" stop-color="#ff934b" stop-opacity=".1"/>
+        <stop offset="1" stop-color="#ff8744" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="pathLight" x2="0" y2="1">
+        <stop stop-color="#b48388" stop-opacity=".46"/>
+        <stop offset="1" stop-color="#67445e" stop-opacity="0"/>
+      </linearGradient>
+      <path id="gardenFir" d="M0 -92 Q-3 -74 -10 -60 L-6 -62 Q-9 -52 -16 -43 L-9 -46 Q-14 -34 -21 -28 L-13 -30 Q-18 -18 -27 -11 L-2 -15 V2 H2 V-15 L24 -10 Q16 -21 13 -30 L20 -27 Q12 -39 10 -46 L16 -42 Q10 -53 6 -62 L10 -59 Q4 -70 0 -92Z"/>
+      <g id="gardenRose">
+        <path d="M0 0q-4 -1 -4 -3q3 -1 4 2q-1 -5 1 -5q2 1 1 4q2 -3 4 -1q0 3 -4 3q2 2 0 3q-2 0 -2 -2q-2 2 -4 1q0 -2 4 -2" fill="#84425f"/>
+        <circle r="1.25" fill="#d58a81"/>
+      </g>
+      <path id="gardenVine" d="M0 0 q-6 -9 -12 -9q3 7 11 8q-8 0 -11 4q7 1 12 -3q7 2 11 -4q-5 -2 -11 4"/>
+      <path id="archPost" d="M-2 0V-39L0 -47L2 -39V0ZM-4 -38H4V-35H-4ZM-4 -5H4V2H-4Z"/>
+    </defs>
+    <!-- Shadows behind the stone arch and the bend of the path. -->
+    <g fill="#24152f">
+      <use href="#gardenFir" transform="translate(-248 92) scale(1.47)"/>
+      <use href="#gardenFir" transform="translate(-208 92) scale(.92)"/>
+      <use href="#gardenFir" transform="translate(-166 91) scale(.65)"/>
+      <use href="#gardenFir" transform="translate(-38 106) scale(.66)"/>
+      <use href="#gardenFir" transform="translate(474 92) scale(.57)"/>
+      <use href="#gardenFir" transform="translate(522 102) scale(1.06)"/>
+      <use href="#gardenFir" transform="translate(554 91) scale(.81)"/>
+      <use href="#gardenFir" transform="translate(606 95) scale(1.38)"/>
+    </g>
+    <g fill="#1a1024">
+      <path d="M-740 90 Q-526 42 -340 76 C-270 88 -250 62 -186 80 Q-122 116 .1 96 V130 H-740Z
+        M439.9 84 C487 76 518 110 578 93 S823 64 1180 100 V130 H439.9Z"/>
+      <use href="#gardenFir" transform="translate(-218 90) scale(1.25)"/>
+      <use href="#gardenFir" transform="translate(-60 108) scale(.47)"/>
+      <use href="#gardenFir" transform="translate(559 109) scale(1.32)"/>
+      <use href="#gardenFir" transform="translate(585 106) scale(.8)"/>
+      <path d="M-149 101V57a36 36 0 0 1 72 0v46h-3V57a33 33 0 0 0-66 0v44Z"/>
+      <use href="#archPost" x="-148" y="98"/><use href="#archPost" x="-78" y="102"/>
+      <path d="M-114 23l-2 -5l3 -7l3 7l-2 5Z"/>
+      <path d="M-200 87V44H-197V87ZM-204 87L-201 76H-196L-193 87Z"/>
+    </g>
+    <g fill="none" stroke="#1a1024" stroke-linecap="round">
+      <path stroke-width="1.6" d="M-141 99V57a28 28 0 1 1 56 0v46M-148 51H-141M-143 39L-137 43M-130 26L-126 32M-113 21V29M-96 26L-100 32M-83 39L-89 43M-85 51H-78"/>
+      <path stroke-width="1.5" d="M-149 96q17 -21 4 -37t8 -30q13 -10 15 0t-8 4m53 67q-14 -16 -3 -28t0 -29q-7 -8 -12 0t5 6
+        M-77 82Q-38 94 -4 86M-77 88Q-38 100 -4 92M-65 99v-18M-53 102v-18M-41 102v-18M-29 102v-18M-17 100v-18M-5 98v-17"/>
+      <path stroke-width="2.2" d="M-199 60Q-196 44 -180 45Q-170 46 -172 52Q-175 56 -178 52M-204 41Q-188 33 -172 39T-165 33M-175 39V48"/>
+    </g>
+    <g fill="#211329">
+      <use href="#gardenVine" x="-145" y="76"/><use href="#gardenVine" x="-148" y="54"/>
+      <use href="#gardenVine" x="-145" y="36"/><use href="#gardenVine" x="-131" y="27"/>
+      <use href="#gardenVine" x="-80" y="80"/><use href="#gardenVine" x="-79" y="71"/>
+      <use href="#gardenVine" x="-81" y="54"/><use href="#gardenVine" x="-89" y="32"/>
+      <path d="M-183 53L-175 46L-167 53L-169 65H-181Z M-183 64H-167L-175 70Z"/>
+    </g>
+    <use href="#gardenRose" x="-147" y="68"/><use href="#gardenRose" x="-140" y="34"/>
+    <use href="#gardenRose" x="-132" y="26"/><use href="#gardenRose" x="-79" y="76"/>
+    <use href="#gardenRose" x="-86" y="33"/>
+    <path d="M443 91Q475 87 491 95C519 111 441 104 495 130H561C455 102 538 116 498 94Q471 85 443 91" fill="url(#pathLight)"/>
+    <path d="M-180 54H-170L-171 63H-179Z" fill="#ffda91"/>
+    <circle class="lamp-aura" cx="-175" cy="58" r="52" fill="url(#lanternLight)"/>
+    <path d="M-177 54L-176 63M-173 54L-174 63" stroke="#9e553e" stroke-width=".7"/>
+    <g class="snowcap" fill="none" stroke="#eef2fb" stroke-width="2.4" stroke-linecap="round">
+      <path d="M-740 89.5 Q-526 41.5 -340 75.5 C-270 87.5 -250 61.5 -186 79.5 Q-122 115.5 0 95.5 M440 83.5 C487 75.5 518 109.5 578 92.5 S823 63.5 1180 99.5"/>
+      <path stroke-width="1.5" d="M-220 9l-7 12l5 -2 M-213 24l5 8 M-171 52l-5 8l5 -2
+        M-63 81l-4 7 M470 54l-5 8 M515 31l-8 12l6 -3 M528 49l6 10 M551 16l-8 13l6 -3 M568 35l7 10"/>
+      <path d="M-145 39a36 36 0 0 1 63 0M-182 52L-175 46L-168 52"/>
+    </g>
+  </g>
+</svg>

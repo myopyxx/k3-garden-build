@@ -1421,7 +1421,7 @@ body.day .moon .phase{opacity:0}
 .ecat .ehead{transform-box:fill-box;transform-origin:50% 90%;transition:transform 1.2s cubic-bezier(.3,.7,.3,1)}
 .ecat.a.talk .ehead{transform:rotate(7deg)}.ecat.l.talk .ehead{transform:rotate(-7deg)}
 .ecat .etail{transform-box:fill-box;transform-origin:0 0;animation:etail 4s ease-in-out infinite alternate}
-.ecat.l .etail{transform-origin:100% 0;animation-delay:-2s}
+.ecat.l .etail{animation-delay:-2s}
 @keyframes etail{to{transform:rotate(9deg)}}
 .eline{position:absolute;left:24px;right:24px;top:31%;text-align:center;opacity:0;transform:translateY(8px)}
 .eline.on{opacity:1;transform:none;transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.8,.2,1)}
@@ -2088,6 +2088,460 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
   #v-map.on .arena-gate:not(.locked) .arena-ember,.arena-film.developing .arena-film-print,.arena-film.developing::after{animation:none}
   .arena-film.developing::after{display:none}
 }
+/* The same layout ships in the browser and the offline package. */
+.ridge .wings { display:none }
+.app.panoramic {
+  --orb:clamp(72px,min(8.2vw,14.6dvh),184px);
+  --orb-x:20%;
+  --orb-y:22%;
+  max-width:none;
+  height:100dvh;
+  margin:0;
+  border-radius:0;
+}
+.panoramic .wings { display:inline }
+.panoramic #world .ridge {
+  left:-12%;
+  width:124%;
+  bottom:10%;
+}
+.panoramic #world .far { height:min(26vw,49dvh); bottom:19% }
+.panoramic #world .mid { height:min(25vw,46dvh); bottom:16% }
+/* Anchor the roof to the right of the terrace. Keep enough bleed for scroll and drag. */
+.panoramic #world .near {
+  height:min(16.25vw,30dvh);
+  bottom:13%;
+  left:-2.5%;
+  aspect-ratio:auto;
+}
+.panoramic #world .ground { height:17% }
+.panoramic #world .fog { bottom:11%; height:36%;
+  -webkit-mask:linear-gradient(transparent,#000 38%,#000 60%,transparent);
+  mask:linear-gradient(transparent,#000 38%,#000 60%,transparent) }
+.panoramic .moon {
+  width:var(--orb);
+  height:var(--orb);
+  top:calc(var(--orb-y) - var(--orb) / 2);
+  right:calc(var(--orb-x) - var(--orb) / 2);
+}
+.panoramic .moon .disc::before { width:19%; height:16%; left:24%; top:42% }
+.panoramic .moon .disc::after { width:11%; height:11%; left:61%; top:24% }
+.panoramic .rays {
+  --radius:calc(var(--orb) * 4);
+  right:calc(var(--orb-x) - var(--radius));
+  top:calc(var(--orb-y) - var(--radius));
+  width:calc(2 * var(--radius));
+  height:calc(2 * var(--radius));
+}
+body.day .panoramic .lamp-aura { opacity:.2 }
+.panoramic .hud { padding:clamp(14px,2.4dvh,32px) clamp(20px,2vw,48px) 8px }
+.panoramic .splash .duo { max-width:min(460px,48dvh) }
+/* Terrace. Reserve the lower third for the existing plinth, meter and one dock. */
+.panoramic #v-home { padding:0; overflow:hidden }
+.panoramic #v-home .home { justify-content:flex-end; padding:0 0 34dvh }
+.panoramic #duo {
+  width:min(33.5vw,60dvh);
+  margin:0;
+  top:0;
+}
+.panoramic #duo .pet { max-width:none }
+.panoramic #duo .pet .nm {
+  font-size:clamp(26px,4.2dvh,60px);
+  margin-bottom:calc(1px - 1em);
+}
+.panoramic #duo::before {
+  height:clamp(50px,9dvh,135px);
+  bottom:clamp(-44px,-2.9dvh,-16px);
+}
+.panoramic #bslot { width:68%; bottom:1.5dvh }
+.panoramic #v-home .bubble {
+  font-size:clamp(22px,3.35dvh,48px);
+  max-width:min(54vw,60dvh);
+  padding:.28em .8em .22em;
+  border-radius:1em;
+}
+.panoramic #homeControls {
+  position:absolute;
+  z-index:3;
+  top:73%;
+  width:auto;
+  flex-direction:row;
+  gap:12px;
+}
+.panoramic #v-home #purr {
+  width:clamp(270px,22vw,380px);
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:center;
+  gap:10px;
+  margin:0;
+  padding:10px 16px;
+  background:linear-gradient(#493755ed,#2d223cf2);
+}
+.panoramic #purr .lbl { display:contents; font-size:clamp(11px,.8vw,15px); color:#f8eaff }
+.panoramic #purr .pc { grid-column:3; grid-row:1 }
+.panoramic #purr .bar { grid-column:2; grid-row:1; height:6px }
+.panoramic :is(#dailyRequest,.request-result) { margin:0; font-size:clamp(11px,.8vw,15px) }
+.panoramic #dailyRequest .request-pill { padding:9px 14px }
+.panoramic.wd #v-home .home { transform:none }
+.panoramic.wd #homeControls { visibility:hidden }
+
+/* Reuse the game's buttons. The mobile tab indicator and drag geometry stay on mobile. */
+.panoramic #tabs {
+  --slot:clamp(90px,7vw,132px);
+  --r:clamp(25px,3.8dvh,38px);
+  display:grid;
+  grid-template-columns:repeat(3,var(--slot)) calc(1.5 * var(--slot)) repeat(3,var(--slot));
+  width:max-content;
+  left:50%;
+  right:auto;
+  translate:-50% 0;
+  bottom:max(3dvh,env(safe-area-inset-bottom));
+  height:clamp(70px,9.3dvh,104px);
+  border-radius:calc(var(--r) + 6px);
+  background:linear-gradient(170deg,rgba(79,60,99,.9),rgba(31,21,49,.92) 80%);
+  box-shadow:var(--glass-hi), inset 0 0 0 1px #f4d8ff3b,0 12px 30px #0804156b;
+  touch-action:manipulation;
+}
+.panoramic :is(#tabs,.hudcap,.hgroup) {
+  -webkit-backdrop-filter:blur(24px) saturate(190%) brightness(1.04);
+  backdrop-filter:blur(24px) saturate(190%) brightness(1.04);
+}
+.panoramic :is(.hudcap,.hgroup) { background-color:rgba(30,17,51,.74) }
+.panoramic #tabs #dock { display:contents }
+.panoramic #tabs :is(#tabInd,#tabWardrobe,.edge,.rim) { display:none }
+.panoramic #tabs :is(.tab,.dk) {
+  align-self:stretch;
+  width:auto;
+  height:auto;
+  min-height:0;
+  padding:0 4px;
+  gap:4px;
+  font:500 clamp(11px,.82vw,15px)/1.2 var(--ui);
+  color:#f8efff;
+  border-radius:var(--r);
+  transition:transform .35s var(--spring-dock),background-color .2s,box-shadow .3s;
+}
+.panoramic #tabs :is(.ti,.de) { font-size:clamp(21px,2.7dvh,32px); line-height:1 }
+.panoramic #tabs .ti { width:1.05em; height:1.05em; opacity:.95 }
+.panoramic #tabs .lg {
+  background:none;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  box-shadow:none;
+}
+.panoramic #tabs .lg::before { display:none }
+.panoramic #tabs :is([aria-selected=true], [aria-current=page]) {
+  color:white;
+  background:linear-gradient(#ffffff30,#ffffff14);
+  box-shadow:inset 0 1px .5px #ffffff80,inset 0 0 0 1px #ffedff33,0 3px 8px #15092242;
+}
+.panoramic #tabs #btnPlay {
+  font-size:clamp(15px,1.1vw,21px);
+  font-weight:600;
+  gap:8px;
+  color:white;
+  background:linear-gradient(var(--tint-a),var(--tint-b)),#411329;
+  box-shadow:inset 0 1px .5px #fff9,inset 0 0 0 1px #ffdc99aa,0 3px 18px #ee496133;
+}
+@media (hover:hover) {
+  .panoramic #tabs :is(.tab,.dk):hover { background-color:#ffffff21; transform:translateY(-2px) }
+  .panoramic #tabs #btnPlay:hover { filter:brightness(1.12) }
+}
+.panoramic #tabs :is(.dk,.tab):active { transform:scale(.94); transition-duration:.09s }
+.panoramic #tabs :focus-visible { outline-offset:-2px }
+.panoramic .view:not(#v-home) { padding-bottom:calc(14dvh + 36px) }
+.panoramic.lowfx #tabs { background:#271d38; -webkit-backdrop-filter:none; backdrop-filter:none }
+@media (prefers-reduced-transparency:reduce) {
+  .panoramic :is(#tabs,.hudcap,.hgroup) { background:#271d38 }
+}
+@media (prefers-reduced-motion:reduce) {
+  .panoramic #tabs :is(.tab,.dk):is(:hover,:active) { transform:none }
+}
+
+/* The seats rest on a low stone balustrade. Its shadow fades into the garden. */
+.panoramic #duo::after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  z-index:-1;
+  top:102%;
+  left:0;
+  right:0;
+  height:19dvh;
+  background:
+    linear-gradient(#1b112b 1%,#362343 6%,#24172f 10%,transparent 18%),
+    radial-gradient(ellipse at 50% 0,#170e25bb,transparent 71%),
+    repeating-linear-gradient(90deg,#24152f 0 1%,#392342 1.1% 1.6%,#28182f 1.7% 3.2%,transparent 3.3% 12.1%);
+  mask:linear-gradient(#000 10%,#0006 43%,transparent 93%);
+}
+.panoramic #world .sky::after {
+  background:
+    radial-gradient(ellipse 52% 38% at 20% 67%,#d87a9138,transparent),
+    radial-gradient(ellipse 42% 42% at 83% 64%,#ba86ce33,transparent),
+    radial-gradient(ellipse 45% 36% at 50% 44%,#7c579545,transparent);
+}
+.panoramic #world .stars::before, .panoramic #world .stars::after {
+  content:"";
+  position:absolute;
+  width:1.5px;
+  height:1.5px;
+  border-radius:50%;
+  color:#fff1caab;
+  box-shadow:6vw 25vh,12vw 19vh,16vw 40vh,21vw 16vh,27vw 12vh,29vw 13vh,
+    28vw 36vh,31vw 35vh,38vw 18vh,39vw 6vh,45vw 33vh,49vw 22vh,50vw 8vh,
+    55vw 16vh,62vw 13vh,67vw 30vh,71vw 11vh,78vw 39vh,85vw 17vh,89vw 28vh,
+    96vw 32vh,92vw 39vh,5vw 46vh,11vw 48vh,9vw 29vh,69vw 46vh,74vw 35vh;
+}
+.panoramic #world .stars::after { top:5%; right:2%; transform:scaleX(-1); opacity:.5 }
+.panoramic #world .stars i:nth-child(5n) { box-shadow:0 0 5px 1px #ffd6aa8a }
+.panoramic #world .stars i:nth-child(7n)::before {
+  content:"";
+  position:absolute;
+  inset:-4px;
+  clip-path:polygon(50% 0,60% 41%,100% 50%,60% 59%,50% 100%,40% 59%,0 50%,40% 41%);
+  background:#ffe9ce;
+}
+.panoramic:not(.lowfx) #world[data-cam=v-map] { --cx:3vw; --cy:-1dvh }
+.panoramic:not(.lowfx) #world[data-cam=v-album] { --cx:-3vw; --cy:-1.6dvh }
+.panoramic:not(.lowfx) #world[data-cam=v-awards] { --cy:5dvh }
+.panoramic:not(.lowfx) #world[data-cam=s-wardrobe] { --cx:-2.5vw }
+.panoramic:not(.lowfx) #world[data-cam=s-shop] { --cx:2vw }
+@media (prefers-reduced-motion:reduce) {
+  .panoramic #world[data-cam] { --cx:0px!important; --cy:0px!important; --cz:0!important; --sz:0!important }
+}
+
+/* Fit scaled desktop windows without covering the meter or the paws. */
+@media (max-height:560px) {
+  .panoramic #tabs { height:60px; bottom:2dvh }
+  .panoramic #homeControls { top:70% }
+  .panoramic #duo::before { bottom:-12px; height:40px }
+  .panoramic #v-home .home { padding-bottom:36dvh }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) and (prefers-reduced-transparency:no-preference) {
+  .panoramic:not(.lowfx) :is(#tabs,.hudcap,.hgroup)::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    pointer-events:none;
+    opacity:0;
+    transition:opacity .32s ease;
+    background:radial-gradient(130px circle at var(--px,50%) var(--py,0%),#fff1c814,transparent);
+  }
+  .panoramic:not(.lowfx) :is(#tabs,.hudcap,.hgroup):hover::after { opacity:1 }
+}
+@media (max-width:1100px) {
+  .panoramic #tabs { --slot:78px; height:58px }
+  .panoramic #tabs :is(.tab,.dk) { font-size:10px; padding:0 2px; gap:3px }
+  .panoramic #tabs #btnPlay { font-size:14px; gap:5px }
+  .panoramic #v-home #purr { width:228px; padding:7px 12px; gap:7px }
+  .panoramic #dailyRequest .request-pill { padding:7px 10px }
+  .panoramic #v-home .bubble { font-size:20px; padding:.2em .6em }
+}
+@media (max-width:900px) {
+  .panoramic #tabs { --slot:69px; --r:21px; height:52px; padding:4px; border-radius:25px }
+  .panoramic #tabs :is(.ti,.de) { font-size:18px }
+  .panoramic #tabs :is(.tab,.dk) { font-size:9.5px }
+  .panoramic #tabs #btnPlay { font-size:13px }
+  .panoramic #duo .pet .nm { font-size:22px }
+  .panoramic #v-home .bubble { font-size:18px }
+  .panoramic #v-home #purr { width:200px; gap:6px; padding:5px 9px }
+  .panoramic #purr .lbl,.panoramic #dailyRequest { font-size:10px }
+  .panoramic #dailyRequest .request-pill { padding:5px 9px }
+  .panoramic .hudcap { padding:0 10px; font-size:12px }
+}
+/* Right-hand inspector. The scrim handles outside clicks without tinting the garden. */
+.app.panoramic {
+  --inspector:clamp(380px,30vw,420px);
+  --reserve:calc(var(--inspector) + 32px);
+  --surface:linear-gradient(155deg,#49355cfa,#241931f7 65%,#211731f7);
+}
+.panoramic.sheet-on .stage { transform:none; border-radius:0 }
+.panoramic #scrim { background:transparent }
+.panoramic .sheet {
+  --muted:#e4d7f0; --faint:#d6c6e4;
+  inset:20px 20px 20px auto;
+  width:var(--inspector);
+  height:auto;
+  max-height:none;
+  padding:0 18px 22px;
+  border-radius:28px;
+  background:linear-gradient(145deg,#493457e8,#2d203dea 46%,#20172eef);
+  color:#fff9fc;
+  backdrop-filter:blur(24px) saturate(190%) brightness(1.04);
+  -webkit-backdrop-filter:blur(24px) saturate(190%) brightness(1.04);
+  box-shadow:inset 0 1px .5px #fffA,inset 0 0 0 1px #ffedff38,inset 0 -2px 2px #dbafe328,0 16px 46px #0e061947;
+  transform:translateX(calc(100% + 50px));
+  transition:transform .55s var(--spring-soft),visibility 0s .55s;
+  visibility:hidden;
+  overscroll-behavior:contain;
+  mask:none;
+}
+.panoramic .sheet.on { visibility:visible; transform:none; transition-delay:0s }
+.panoramic .sheet .grabzone { display:none }
+.panoramic .sheet .shead {
+  position:sticky; top:0; z-index:8;
+  margin:0 -17px 16px; padding:16px 17px 14px;
+  background:linear-gradient(175deg,#493458,#392847);
+  box-shadow:0 1px #fff2;
+  border-radius:28px 28px 0 0;
+  touch-action:pan-y;
+}
+.panoramic .sheet .shead h3 { font-size:38px; min-width:0; overflow-wrap:anywhere }
+.panoramic .sheet .shead button { flex:none; background:#271a36; box-shadow:inset 0 0 0 1px #ffffff38 }
+.panoramic .sheet .shead button:last-child { background:linear-gradient(#a33551,#771e39) }
+.panoramic .sheet :is(.lg,.group,.seg,.btn) { backdrop-filter:none; -webkit-backdrop-filter:none }
+.panoramic .sheet :is(.witems,.looks) { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.panoramic .sheet p.t { font-size:12px; line-height:1.55 }
+.panoramic .sheet .wit { border-radius:18px; background:#2618348f }
+.panoramic .sheet .wit.on { background:#71364f }
+.panoramic .sheet .glabel { font-size:11px }
+.panoramic .sheet .witems { gap:8px }
+.panoramic .sheet .song-sheet { overflow:hidden }
+.panoramic .sheet .song-load {
+  width:100%; min-height:128px; display:grid; place-content:center; gap:9px;
+  border-radius:19px; background:radial-gradient(circle at 30% 0,#824160,transparent 70%),#352342;
+  font:500 13px var(--ui); color:white;
+}
+.song-load b { font:400 32px var(--script) }
+.panoramic .song-sheet iframe { width:100% }
+.panoramic #v-home .home { transition:translate .62s var(--spring-cam) }
+.panoramic.sheet-on #v-home .home { translate:calc(var(--reserve) / -2) 0 }
+.panoramic.sheet-on #world[data-cam] { --cx:calc(var(--reserve) * -.4); --cz:0; --sz:0 }
+.panoramic.sheet-on #world :is(.moon,.rays) { translate:calc(var(--reserve) * -.85) 0 }
+.panoramic.sheet-on :is(#tabs,#homeControls,.hgroup,#bslot) { visibility:hidden }
+.panoramic :is(.hudcap,.hgroup) { background:var(--surface); color:#fff }
+.panoramic #tabs { background:var(--surface) }
+.panoramic #tabs #btnPlay { background:linear-gradient(#a4314e,#801a33) }
+.panoramic #tabs :is(.dk,.tab):hover { filter:none }
+.panoramic #tabs :is(.dk,.tab):hover::before { opacity:.35 }
+.panoramic #tabs #btnPlay:hover { filter:none; box-shadow:inset 0 0 0 1px #ffe4ab,0 3px 14px #f9918833 }
+.panoramic :is(.bubble,.ctitle:not(:empty),#v-home #purr) { color:#fff; background:var(--surface) }
+.panoramic .ctitle:not(:empty) { flex:0 1 auto; padding:0 18px; border-radius:24px; margin:auto }
+.panoramic .hud { justify-content:space-between }
+.panoramic .pet .nm { text-shadow:0 1px 3px #160c21,0 0 5px #160c21,0 0 9px #160c21 }
+.panoramic .view:not(#v-home) {
+  padding:clamp(84px,10dvh,130px) max(32px,calc((100vw - 880px)/2)) calc(14dvh + 36px);
+  background:linear-gradient(#160f2f99,#22173488 60%,#160f2f55);
+  --muted:#eadff8; --faint:#dac9e9;
+}
+.panoramic :is(#v-map,#v-awards,#v-wardrobe) { padding-inline:max(28px,calc((100vw - 680px)/2)) }
+.panoramic .view .sub { font-size:13px }
+.panoramic .view .title { font-size:clamp(54px,6dvh,84px) }
+.panoramic .garland { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px }
+.panoramic .garland .gl-wire { width:108% }
+.panoramic .pola .ph.dev .need { background:#fff3e5; color:#342136; padding:6px; border-radius:10px; margin:0 6px }
+.panoramic .viewer .deck { max-width:min(54dvh,520px) }
+.panoramic .deck .pola { max-width:none }
+.panoramic .vhint { color:white; background:#23152f; width:max-content; margin:auto; padding:6px 12px; border-radius:14px; bottom:25px }
+.viewer-close { position:absolute; top:max(18px,env(safe-area-inset-top)); right:20px; background:#291b39; color:white; z-index:6 }
+.panoramic.lowfx .sheet { background:#291c39; backdrop-filter:none; -webkit-backdrop-filter:none }
+@media(prefers-reduced-transparency:reduce){
+  .panoramic :is(.sheet,#tabs,.hgroup,.hudcap) { background:#281b38 }
+}
+@media(prefers-reduced-motion:reduce){
+  .panoramic :is(.sheet,#v-home .home,#world .moon,#world .rays) { transition:none }
+}
+@media(hover:hover) {
+  .panoramic :is(.sheet,.viewer) :is(button,[role=button]):enabled:hover,
+  .panoramic .sheet [role=button]:hover { translate:0 -1px; box-shadow:inset 0 0 0 1px #f4d296aa }
+  .panoramic :is(.sheet,.viewer) button:active { scale:.97 }
+}
+.panoramic #songSheet { bottom:auto; max-height:calc(100% - 40px); height:max-content }
+.panoramic .hudcap .hc,.panoramic .hgroup .hbtn,.panoramic #tabs :is(.tab,.dk) { color:#fff }
+.panoramic #tabs :is(.tab,.dk):not(#btnPlay):is(:hover,[aria-current=page]) { background:#514061 }
+.panoramic .hudcap::before,.panoramic .hgroup::before,.panoramic #tabs::before { opacity:.22 }
+body.day .panoramic #duo .pet .nm {
+  padding-inline:1em; white-space:nowrap; color:white; isolation:isolate;
+}
+body.day .panoramic #duo .pet .nm::before {
+  content:""; position:absolute; inset:-.48em -.08em; z-index:-1;
+  background:radial-gradient(ellipse at center,#261a38e6 34%,#261a38c4 53%,transparent 71%);
+  pointer-events:none;
+}
+.panoramic .view:not(#v-home) .title,.panoramic .view:not(#v-home) .sub { color:white }
+.panoramic .sheet .wit .n { color:#fff }
+.panoramic .sheet .wit .price { color:#ffe7ae }
+.sheet:not(.on) { visibility:hidden; transition:transform .65s var(--spring-soft),visibility 0s .65s }
+#levelPause { z-index:12 }
+#gPause { display:none }
+.panoramic #gPause { display:grid; font-weight:600 }
+#garea:focus { outline:none }
+.panoramic :focus-visible { outline:3px solid #ffe9a7; outline-offset:2px; box-shadow:0 0 0 5px #271731 }
+.panoramic .sheet :focus-visible { scroll-margin-block:96px 20px }
+.panoramic .sheet .shead :focus-visible { outline-offset:-4px }
+/* The night sky fills the window. Only the interactive lanes have a width limit. */
+.panoramic .gbar { gap:12px; padding:clamp(10px,1.8dvh,26px) 2vw; background:#150f27a8 }
+.panoramic .gbar .gt { font-size:clamp(34px,4.6dvh,64px); padding:4px 10px 0 }
+.panoramic .gbar .round { width:44px; height:44px; background:#392c4b; color:#fff }
+.panoramic .gstat .chip { font-size:clamp(13px,1.5dvh,19px); height:40px; padding:0 15px; background:#302540 }
+.panoramic .game .panel {
+  max-width:min(460px,90%); padding:24px 28px;
+  max-height:100%; overflow:auto; scrollbar-width:thin;
+  background:linear-gradient(160deg,#49355cfa,#241931fa); --muted:#f2e5fc; --faint:#e9d8fa;
+}
+.panoramic .game .panel p { font-size:clamp(12px,1.55dvh,16px) }
+.panoramic .game .panel h4 { font-size:clamp(40px,6dvh,60px) }
+.panoramic .game .panel .btn { font-size:14px; padding:0 16px }
+.panoramic .game :is(.ghint,.lvbanner) { font-size:clamp(12px,1.5dvh,17px); color:#fff; text-shadow:0 1px 5px #140b26 }
+.panoramic .game .sorter { max-width:min(820px,102dvh); margin:auto }
+.panoramic .game .garden { margin:auto; max-width:min(800px,100dvh) }
+.panoramic .game .garden .leaf { font-size:clamp(52px,10dvh,110px) }
+.panoramic .game .mconfirm { background:linear-gradient(#a33551,#771e39); opacity:1 }
+.panoramic .game .mconfirm:disabled { background:#312135; color:#f0ddee }
+.panoramic .game .mconfirm { bottom:86px; min-height:44px }
+.panoramic #garea[data-level="10"] canvas { cursor:crosshair }
+.panoramic #garea[data-level="8"] canvas { cursor:zoom-in }
+@media(max-height:680px){
+  .panoramic .game .panel { padding:14px 20px; border-radius:24px }
+  .panoramic .game .panel .big { font-size:32px }
+  .panoramic .game .panel h4 { font-size:35px }
+  .panoramic .game .panel p { margin:6px 0 12px }
+}
+
+/* The horizon meets the roof at 79.5%. Crop the extended silhouette uniformly. */
+.panoramic .ehills { bottom:20%; height:min(14vw,24dvh); overflow:hidden }
+.panoramic .emoon { left:78%; top:13%; margin:0; width:17dvh; height:17dvh }
+.panoramic .ecats { margin:0; translate:-50% 0; width:40dvh; bottom:15.5% }
+.panoramic .ecat { width:17.6dvh; height:22dvh; margin:0 -1.2dvh }
+.panoramic .epi.final .ecat.a { transform:translateX(4.4dvh) rotate(7deg) }
+.panoramic .epi.final .ecat.l { transform:translateX(-4.4dvh) rotate(-7deg) }
+.panoramic .eline { top:20%; width:52%; margin:auto }
+.panoramic .eline p { font-size:clamp(20px,3.55dvh,46px) }
+.panoramic .eline small,.panoramic .etap { font-size:clamp(11px,1.48dvh,20px) }
+.panoramic .eline small em { font-size:1.35em }
+.panoramic .etap { bottom:4.5%; color:#ded3ec }
+.panoramic .ecred { top:39% }
+.panoramic .ecred .btn { margin-top:1dvh }
+.panoramic .epi:focus { outline:none; box-shadow:none }
+
+/* Keep the daily prompt and meter legible when the controls recede. */
+.app.panoramic.gaze #homeControls { opacity:.91 }
+.panoramic #v-home #purr::before { opacity:.18 }
+.panoramic #dailyRequest .request-pill { background:linear-gradient(#3d2c50,#281c33); color:white }
+.panoramic #dailyRequestDone { background:#271b36; color:white; padding:6px 12px; border-radius:20px }
+.panoramic #v-album .pola.darkroom .ph.dev .need { color:#342136; text-shadow:none }
+.panoramic .game .ghint {
+  width:max-content; max-width:94%; margin:auto; padding:6px 12px;
+  background:#211a30da; border-radius:20px;
+}
+.panoramic #garea[data-level="10"] .ghint { top:auto; bottom:14px }
+/* A tiny duration on 'all' would defer inherited visibility past focus(). */
+@media(prefers-reduced-motion:reduce) {
+  .app :is(.sheet,.hud,#tabs,#homeControls),
+  .app :is(.sheet,.hud,#tabs,#homeControls) * { transition-property:none!important }
+}
+
+.sheet .transfer-btn { display:flex; width:100%; min-height:46px; margin:12px 0 }
+.sheet .transfer-btn[hidden],.sheet .transfer-summary[hidden] { display:none }
+.sheet .transfer-btn:disabled { opacity:.58; cursor:default }
+.sheet .transfer-summary,.sheet .transfer-status { white-space:pre-line; overflow-wrap:anywhere; line-height:1.75 }
+.sheet .transfer-summary { background:#23182e; color:#fff5e0; padding:16px; border-radius:17px }
+.sheet .transfer-status { margin-top:12px; color:#f3e7fb }
+.sheet .transfer-status:empty { display:none }
+.sheet .codein { user-select:text; -webkit-user-select:text }
+.recovery-error { position:fixed; z-index:999; inset:25vh 15%; padding:28px; border-radius:20px; color:white; background:#271d38 }
 </style>
 </head>
 <body>
@@ -2161,11 +2615,18 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
       <div class="clouds" id="clouds"></div>
       <div class="shoot" id="shoot"></div>
       <svg class="ridge far" viewBox="0 0 440 200" preserveAspectRatio="none">
-        <path fill="#6a4470" opacity=".42" d="M0 120 Q40 70 90 96 T190 74 T300 92 T380 62 T440 86 V200 H0Z"/>
-        <path fill="#4e3058" opacity=".55" d="M0 150 Q70 112 130 132 T250 118 T360 134 T440 116 V200 H0Z"/>
-      </svg>
+  <!-- One continuous outline per range. Keep the mobile Q/T segments between x=0 and 440. -->
+  <path fill="#6a4470" opacity=".42" d="M-740 128 Q-620 8 -486 80 T-290 63 Q-241 42 -173 94 Q-130 51 -86 106 Q-40 170 0 120
+    Q40 70 90 96 T190 74 T300 92 T380 62 T440 86
+    C458 140 514 110 536 92 S595 95 632 67 Q702 14 820 98 T1180 85 V200 H-740Z"/>
+  <path fill="#4e3058" opacity=".55" d="M-740 160 Q-610 86 -412 121 T-218 125 Q-173 82 -114 143 Q-70 188 0 150
+    Q70 112 130 132 T250 118 T360 134 T440 116
+    C455 82 500 104 546 134 S641 137 697 110 Q780 70 854 113 T1180 154 V200 H-740Z"/>
+</svg>
       <svg class="ridge mid" viewBox="0 0 440 200" preserveAspectRatio="none">
-        <path fill="#2f1d3c" opacity=".92" d="M0 150 L12 124 L22 150 L34 112 L48 150 L60 128 L72 152 L88 100 L104 152 L118 130 L132 154 L148 106 L166 154 L180 132 L194 156 L210 110 L228 156 L242 134 L258 156 L274 104 L292 156 L306 130 L322 156 L338 112 L356 156 L370 128 L384 156 L398 108 L414 156 L428 126 L440 140 V200 H0Z"/>
+        <path fill="#2f1d3c" opacity=".92" d="M-740 150 L-650 94 L-580 132 L-510 68 L-440 151 L-408 112 L-380 143 L-358 93 L-336 147 L-312 108 L-295 144 L-262 64 L-235 143 L-213 89 L-189 148 L-170 119 L-154 151 L-134 103 L-114 149 L-100 127 L-91 150 L-74 115 L-59 151 L-43 98 L-26 149 L-15 119 L0 150
+     L12 124 L22 150 L34 112 L48 150 L60 128 L72 152 L88 100 L104 152 L118 130 L132 154 L148 106 L166 154 L180 132 L194 156 L210 110 L228 156 L242 134 L258 156 L274 104 L292 156 L306 130 L322 156 L338 112 L356 156 L370 128 L384 156 L398 108 L414 156 L428 126 L440 140
+    L446 147 L465 92 L483 145 L497 114 L508 144 L531 71 L555 144 L568 110 L580 146 L599 93 L622 147 L644 112 L661 149 L691 80 L721 152 L751 105 L779 144 L806 82 L860 147 L936 65 L1010 154 L1102 88 L1180 146 V200 H-740Z"/>
       </svg>
       <div class="ground"></div>
       <svg class="ridge near" viewBox="0 0 440 130" preserveAspectRatio="xMidYMax meet">
@@ -2190,7 +2651,77 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
         </g>
         <g id="winEyes" class="wineyes"><circle cx="350.4" cy="77" r="1.5" fill="#e0a03a"/><circle cx="353.8" cy="77" r="1.5" fill="#e0a03a"/></g>
         <g stroke="#1a1024" stroke-width="1.6"><path d="M170 92 V74 M180 92 V74 M190 92 V74 M200 92 V74 M210 92 V74 M166 78 H214"/></g>
-      </svg>
+  <g class="wings">
+    <defs>
+      <radialGradient id="lanternLight">
+        <stop stop-color="#fff5c3" stop-opacity=".85"/>
+        <stop offset=".18" stop-color="#ffbf64" stop-opacity=".34"/>
+        <stop offset=".53" stop-color="#ff934b" stop-opacity=".1"/>
+        <stop offset="1" stop-color="#ff8744" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="pathLight" x2="0" y2="1">
+        <stop stop-color="#b48388" stop-opacity=".46"/>
+        <stop offset="1" stop-color="#67445e" stop-opacity="0"/>
+      </linearGradient>
+      <path id="gardenFir" d="M0 -92 Q-3 -74 -10 -60 L-6 -62 Q-9 -52 -16 -43 L-9 -46 Q-14 -34 -21 -28 L-13 -30 Q-18 -18 -27 -11 L-2 -15 V2 H2 V-15 L24 -10 Q16 -21 13 -30 L20 -27 Q12 -39 10 -46 L16 -42 Q10 -53 6 -62 L10 -59 Q4 -70 0 -92Z"/>
+      <g id="gardenRose">
+        <path d="M0 0q-4 -1 -4 -3q3 -1 4 2q-1 -5 1 -5q2 1 1 4q2 -3 4 -1q0 3 -4 3q2 2 0 3q-2 0 -2 -2q-2 2 -4 1q0 -2 4 -2" fill="#84425f"/>
+        <circle r="1.25" fill="#d58a81"/>
+      </g>
+      <path id="gardenVine" d="M0 0 q-6 -9 -12 -9q3 7 11 8q-8 0 -11 4q7 1 12 -3q7 2 11 -4q-5 -2 -11 4"/>
+      <path id="archPost" d="M-2 0V-39L0 -47L2 -39V0ZM-4 -38H4V-35H-4ZM-4 -5H4V2H-4Z"/>
+    </defs>
+    <!-- Shadows behind the stone arch and the bend of the path. -->
+    <g fill="#24152f">
+      <use href="#gardenFir" transform="translate(-248 92) scale(1.47)"/>
+      <use href="#gardenFir" transform="translate(-208 92) scale(.92)"/>
+      <use href="#gardenFir" transform="translate(-166 91) scale(.65)"/>
+      <use href="#gardenFir" transform="translate(-38 106) scale(.66)"/>
+      <use href="#gardenFir" transform="translate(474 92) scale(.57)"/>
+      <use href="#gardenFir" transform="translate(522 102) scale(1.06)"/>
+      <use href="#gardenFir" transform="translate(554 91) scale(.81)"/>
+      <use href="#gardenFir" transform="translate(606 95) scale(1.38)"/>
+    </g>
+    <g fill="#1a1024">
+      <path d="M-740 90 Q-526 42 -340 76 C-270 88 -250 62 -186 80 Q-122 116 .1 96 V130 H-740Z
+        M439.9 84 C487 76 518 110 578 93 S823 64 1180 100 V130 H439.9Z"/>
+      <use href="#gardenFir" transform="translate(-218 90) scale(1.25)"/>
+      <use href="#gardenFir" transform="translate(-60 108) scale(.47)"/>
+      <use href="#gardenFir" transform="translate(559 109) scale(1.32)"/>
+      <use href="#gardenFir" transform="translate(585 106) scale(.8)"/>
+      <path d="M-149 101V57a36 36 0 0 1 72 0v46h-3V57a33 33 0 0 0-66 0v44Z"/>
+      <use href="#archPost" x="-148" y="98"/><use href="#archPost" x="-78" y="102"/>
+      <path d="M-114 23l-2 -5l3 -7l3 7l-2 5Z"/>
+      <path d="M-200 87V44H-197V87ZM-204 87L-201 76H-196L-193 87Z"/>
+    </g>
+    <g fill="none" stroke="#1a1024" stroke-linecap="round">
+      <path stroke-width="1.6" d="M-141 99V57a28 28 0 1 1 56 0v46M-148 51H-141M-143 39L-137 43M-130 26L-126 32M-113 21V29M-96 26L-100 32M-83 39L-89 43M-85 51H-78"/>
+      <path stroke-width="1.5" d="M-149 96q17 -21 4 -37t8 -30q13 -10 15 0t-8 4m53 67q-14 -16 -3 -28t0 -29q-7 -8 -12 0t5 6
+        M-77 82Q-38 94 -4 86M-77 88Q-38 100 -4 92M-65 99v-18M-53 102v-18M-41 102v-18M-29 102v-18M-17 100v-18M-5 98v-17"/>
+      <path stroke-width="2.2" d="M-199 60Q-196 44 -180 45Q-170 46 -172 52Q-175 56 -178 52M-204 41Q-188 33 -172 39T-165 33M-175 39V48"/>
+    </g>
+    <g fill="#211329">
+      <use href="#gardenVine" x="-145" y="76"/><use href="#gardenVine" x="-148" y="54"/>
+      <use href="#gardenVine" x="-145" y="36"/><use href="#gardenVine" x="-131" y="27"/>
+      <use href="#gardenVine" x="-80" y="80"/><use href="#gardenVine" x="-79" y="71"/>
+      <use href="#gardenVine" x="-81" y="54"/><use href="#gardenVine" x="-89" y="32"/>
+      <path d="M-183 53L-175 46L-167 53L-169 65H-181Z M-183 64H-167L-175 70Z"/>
+    </g>
+    <use href="#gardenRose" x="-147" y="68"/><use href="#gardenRose" x="-140" y="34"/>
+    <use href="#gardenRose" x="-132" y="26"/><use href="#gardenRose" x="-79" y="76"/>
+    <use href="#gardenRose" x="-86" y="33"/>
+    <path d="M443 91Q475 87 491 95C519 111 441 104 495 130H561C455 102 538 116 498 94Q471 85 443 91" fill="url(#pathLight)"/>
+    <path d="M-180 54H-170L-171 63H-179Z" fill="#ffda91"/>
+    <circle class="lamp-aura" cx="-175" cy="58" r="52" fill="url(#lanternLight)"/>
+    <path d="M-177 54L-176 63M-173 54L-174 63" stroke="#9e553e" stroke-width=".7"/>
+    <g class="snowcap" fill="none" stroke="#eef2fb" stroke-width="2.4" stroke-linecap="round">
+      <path d="M-740 89.5 Q-526 41.5 -340 75.5 C-270 87.5 -250 61.5 -186 79.5 Q-122 115.5 0 95.5 M440 83.5 C487 75.5 518 109.5 578 92.5 S823 63.5 1180 99.5"/>
+      <path stroke-width="1.5" d="M-220 9l-7 12l5 -2 M-213 24l5 8 M-171 52l-5 8l5 -2
+        M-63 81l-4 7 M470 54l-5 8 M515 31l-8 12l6 -3 M528 49l6 10 M551 16l-8 13l6 -3 M568 35l7 10"/>
+      <path d="M-145 39a36 36 0 0 1 63 0M-182 52L-175 46L-168 52"/>
+    </g>
+  </g>
+</svg>
       <div class="fog"></div>
       <div class="motes" id="motes"></div>
       <div class="qsplit"></div><div class="qseam"></div>
@@ -2320,7 +2851,7 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
     <div id="sheetBody"></div>
   </div>
 
-  <div class="viewer" id="viewer"></div>
+  <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Просмотр снимка"></div>
   <div class="comic" id="comic" role="dialog" aria-modal="true" aria-label="Сцена"></div>
 
   <div class="island" id="toast" role="status"><div class="ic e" id="toastI">🏆</div><div class="tx"><small id="toastK">достижение</small><b id="toastT"></b><span id="toastS"></span></div></div>
@@ -2329,10 +2860,17 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
   <div class="game" id="game" role="dialog" aria-modal="true" aria-labelledby="gTitle">
     <div class="gbar">
       <button class="round" id="gClose" aria-label="Выйти из уровня"><svg class="ico"><use href="#i-x"/></svg></button>
+      <button class="round" id="gPause" aria-label="Пауза" aria-keyshortcuts="Escape"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
       <div class="gt" id="gTitle"></div>
       <div class="gstat" id="gStat"></div>
     </div>
-    <div class="garea" id="garea"></div>
+    <div class="garea" id="garea" tabindex="-1"></div>
+    <div id="levelPause" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <div class="panel"><h4 id="pauseTitle">Пауза</h4>
+        <div class="row-btns"><button class="btn" id="levelResume">Продолжить</button>
+        <button class="btn ghost" id="levelExit">Выйти</button></div>
+      </div>
+    </div>
     <div class="overlay" id="result">
       <div class="panel">
         <h4 id="rTitle"></h4>
@@ -2400,6 +2938,214 @@ const reduced = () => motionPreference.matches;
 
 /* ---------- состояние ---------- */
 const KEY = "alisa-diaries-v3";
+const SNAP_KEY = "alisa-diaries-snaps", SNAP_MAX = 9;
+// AD1/AD2 contain only S. AD3 is a versioned, checksummed UTF-8 envelope.
+// Missing stores are explicit nulls. A legacy import never clears photos or arena.
+const progress = (() => {
+  const keys = [KEY, SNAP_KEY, "night-arena-v1"];
+  const limit = 16 * 1024 * 1024;
+  const marker = "alisa-import-pending";
+  let locked = false;
+  const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
+  const count = v => Number.isSafeInteger(v) && v >= 0;
+  function check(valid, message="Данные копии повреждены или неполны") {
+    if (!valid) throw new Error(message);
+  }
+  function safeTree(o,depth=0){
+    check(depth < 28);
+    if (o && typeof o === "object"){
+      for (const [k,v] of Object.entries(o)){
+        check(!["__proto__","prototype","constructor"].includes(k));
+        safeTree(v,depth+1);
+      }
+    } else if (typeof o==="number") check(Number.isFinite(o));
+  }
+  function validateMain(o){
+    check(record(o) && count(o.drops) && record(o.stars));
+    for (const k of ["stars","legacy","runStars"]){
+      if (!(k in o)) continue;
+      check(record(o[k]) && Object.entries(o[k]).every(([n,v])=>/^([1-9]|1[01])$/.test(n) && count(v) && v<=3));
+    }
+    for (const k of ["pets","petA","petL","roses","season2Jar","seenPh","purr"]) {
+      if(k in o) check(count(o[k]));
+    }
+    for(const k of ["ach","owned","wear","wearA","wearL","egg","bought","diary","torn","setAt","stampSeen","guests","giftBox","answers","achSeen"]) {
+      if(k in o) check(record(o[k]));
+    }
+    if(o.diary) check(Object.values(o.diary).every(record));
+    if("looks" in o) check(Array.isArray(o.looks) && o.looks.every(x=>record(x)&&record(x.a)&&record(x.l)));
+    if(o.wd?.g) check(Array.isArray(o.wd.g) && o.wd.g.length<=6 && o.wd.g.every(g=>typeof g==="string" && g.length===5));
+    if(o.team) check(["damon","stefan","edward","jacob"].includes(o.team));
+    for (const k of ["sound","music","day","vibe","tilt","glass"]) {
+      if(k in o) check([true,false,1,0].includes(o[k]));
+    }
+  }
+  async function validateSnaps(snaps){
+    check(Array.isArray(snaps) && snaps.length<=SNAP_MAX);
+    for(const photo of snaps){
+      check(record(photo) && count(photo.t) && typeof photo.src==="string" &&
+        /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(photo.src));
+      const image = new Image();
+      image.src = photo.src;
+      try { await image.decode(); } catch { throw new Error("Не удалось прочитать снимок"); }
+      check(image.naturalWidth>0 && image.naturalHeight>0 && image.naturalWidth*image.naturalHeight<=16777216);
+    }
+  }
+  function validateArena(o){
+    check(record(o) && count(o.cups));
+    if("cat" in o) check(["alisa","lapula"].includes(o.cat));
+    for(const k of ["sfx","hap","how"]) if(k in o) check(typeof o[k]==="boolean");
+    if (!("rec" in o)) return;
+    check(record(o.rec));
+    for(const [mode,fields] of Object.entries({gems:["w","l","d"],surv:["best","wins"],waves:["best","wins"]})){
+      check(record(o.rec[mode]) && fields.every(f=>count(o.rec[mode][f])));
+    }
+  }
+  async function validate(records,legacy=false){
+    check(record(records) && Object.keys(records).length===(legacy?1:3));
+    check((legacy?[KEY]:keys).every(k=>Object.hasOwn(records,k)));
+    safeTree(records);
+    validateMain(records[KEY]);
+    if(!legacy){
+      if(records[SNAP_KEY]!==null) await validateSnaps(records[SNAP_KEY]);
+      if(records[keys[2]]!==null) validateArena(records[keys[2]]);
+    }
+    return records;
+  }
+  function snapshot(){
+    return Object.fromEntries(keys.map(k=>[k, localStorage.getItem(k)]));
+  }
+  const parseSnapshot = values => Object.fromEntries(keys.map(k=>[k,JSON.parse(values[k])]));
+  function capture(){
+    const data=parseSnapshot(snapshot());
+    data[KEY]=JSON.parse(JSON.stringify(S));
+    return data;
+  }
+  // CRC is for accidental truncation or changes during copying, not authentication.
+  function crc(bytes){
+    let c=0xffffffff;
+    for (const b of bytes){
+      c^=b;
+      for(let j=0;j<8;j++) c=(c>>>1)^((c&1)?0xedb88320:0);
+    }
+    return ((~c)>>>0).toString(16).padStart(8,"0");
+  }
+  async function encode(records=capture()){
+    await validate(records);
+    const bytes=new TextEncoder().encode(JSON.stringify({version:3,records}));
+    check(bytes.length<limit*.75-16,"Копия слишком большая");
+    let bin="";
+    for(let i=0;i<bytes.length;i+=32768) bin+=String.fromCharCode(...bytes.subarray(i,i+32768));
+    return "AD3:"+crc(bytes)+":"+btoa(bin);
+  }
+  async function gunzip(bytes){
+    check(typeof DecompressionStream==="function","Для кода AD2 нужен браузер с поддержкой gzip");
+    const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")).getReader();
+    const parts=[];
+    let size=0;
+    for(;;){
+      const {done,value}=await reader.read();
+      if(done) break;
+      size+=value.length;
+      if(size>limit){ await reader.cancel(); throw new Error("Копия слишком большая"); }
+      parts.push(value);
+    }
+    return new Uint8Array(await new Blob(parts).arrayBuffer());
+  }
+  async function parse(input){
+    check(typeof input==="string" && input.length<=limit,"Копия слишком большая");
+    const code=input.replace(/\s/g,"");
+    const m=/^AD([123]):(?:(\w{8}):)?([A-Za-z0-9+/]+={0,2})$/.exec(code);
+    check(m && (m[1]==="3")===!!m[2],"Проверьте, что код вставлен целиком");
+    let bytes=Uint8Array.from(atob(m[3]),c=>c.charCodeAt(0));
+    if(m[1]==="2") bytes=await gunzip(bytes);
+    if(m[1]==="3") check(m[2]===crc(bytes),"Контрольная сумма не совпала");
+    const o=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+    if(m[1]!=="3") return validate({[KEY]:o},true);
+    check(o?.version===3);
+    return validate(o.records);
+  }
+
+  // Store the exact pre-import strings outside localStorage's small quota.
+  // Wait for the durable transaction before touching any of the three keys.
+  function journal(value){
+    return new Promise((resolve,reject)=>{
+      const req=indexedDB.open("alisa-progress-backup",1);
+      req.onupgradeneeded=()=>req.result.createObjectStore("history");
+      req.onerror=req.onblocked=()=>reject(new Error("Резервное хранилище недоступно"));
+      req.onsuccess=()=>{
+        const db=req.result;
+        try {
+          const tx=db.transaction("history",value?"readwrite":"readonly",{durability:"strict"});
+          const store=tx.objectStore("history");
+          const op=value?store.put(value,"previous"):store.get("previous");
+          tx.oncomplete=()=>resolve(op.result);
+          tx.onabort=()=>reject(new Error("Не удалось сохранить резервную копию"));
+        } catch(e){ reject(e); }
+        finally { db.close(); }
+      };
+    });
+  }
+  function write(values){
+    // Release space before growing any key. Never call storeSnaps with trimming.
+    const changed=keys.filter(k=>Object.hasOwn(values,k)&&localStorage.getItem(k)!==values[k]);
+    for(const k of changed) localStorage.removeItem(k);
+    for(const k of changed) if(values[k]!==null) localStorage.setItem(k,values[k]);
+  }
+  async function previous(){
+    const entry=await journal();
+    check(entry,"Пока нет копии перед импортом");
+    return validate(parseSnapshot(entry.values));
+  }
+  async function replace(records){
+    const legacy=!Object.hasOwn(records,SNAP_KEY);
+    await validate(records,legacy);
+    check(!locked);
+    save();
+    const before=snapshot();
+    check(before[KEY]===JSON.stringify(S),"Сохранить текущий прогресс не удалось. Освободите место и повторите попытку");
+    const next=Object.fromEntries(Object.entries(records).map(([k,v])=>[k,v===null?null:JSON.stringify(v)]));
+    const token=crypto.randomUUID();
+    locked=true;
+    try {
+      await journal({token,values:before,at:Date.now()});
+      check(keys.every(k=>localStorage.getItem(k)===before[k]),"Прогресс изменился, повторите проверку");
+      localStorage.setItem(marker,token);
+      try {
+        write(next);
+        localStorage.removeItem(marker);
+      } catch {
+        write(before);
+        localStorage.removeItem(marker);
+        throw new Error("Не хватило места. Прежний прогресс восстановлен");
+      }
+    } catch (error) {
+      locked=!!localStorage.getItem(marker);
+      throw error;
+    }
+    // Keep saves blocked during pagehide so the outgoing game cannot undo the import.
+    location.reload();
+  }
+  // Complete rollback after process termination between two localStorage writes.
+  let pending;
+  try { pending=localStorage.getItem(marker); } catch { /* ephemeral browser */ }
+  if(pending){
+    locked=true;
+    journal().then(entry=>{
+      check(entry?.token===pending);
+      write(entry.values);
+      localStorage.removeItem(marker);
+      location.reload();
+    }).catch(()=>{
+      app.inert=true;
+      const msg=document.createElement("p");
+      msg.className="recovery-error";
+      msg.textContent="Перенос прерван. Освободите место и перезапустите игру для восстановления копии.";
+      document.body.append(msg);
+    });
+  }
+  return {encode,parse,validate,previous,replace,limit,get locked(){return locked;}};
+})();
 const DEF = {drops:0,pets:0,petA:0,petL:0,roses:0,stars:{},legacy:{},ach:{},owned:{},wear:{},bought:{},team:"damon",day:false,sound:true,music:true,vibe:true,bestShot:0,wearA:{},wearL:{},looks:[],egg:{},seenPh:0,torn:{},setAt:{},stampSeen:{},tilt:false,season1Done:false,season2Jar:0,soundPreset:"auto"};
 const fresh = () => JSON.parse(JSON.stringify(DEF));
 let S;
@@ -2407,6 +3153,7 @@ try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || "{}"));
 ["stars","ach","owned","wear","bought"].forEach(k => { if (typeof S[k] !== "object" || !S[k]) S[k] = {}; });
 let petSaveTimer = 0, lastSaveAt = -Infinity;
 function save(){
+  if(progress.locked) return;
   clearTimeout(petSaveTimer); petSaveTimer = 0; lastSaveAt = performance.now();
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
 function savePetProgress(){
@@ -4047,12 +4794,17 @@ function sulk(el, who){
 }
 
 /* ---------- листы ---------- */
-let sheetClose = null, openSh = null;
+let sheetClose = null, openSh = null, sheetOrigin = null;
 function liftDuo(on){ const d = $("#duo"); if (!d) return; d.style.setProperty("--lift", on ? -Math.round(d.offsetHeight*.2) + "px" : "0px"); }
 function showSheetEl(sh, medium){
+  if (!openSh) sheetOrigin = document.activeElement;
+  $("#stage").inert = true;
+  sh.inert = false;
+  sh.setAttribute("aria-modal","true");
   openSh = sh; liftDuo(sh.classList.contains("songsheet") || $("#sheetTitle").textContent === "Гардероб");
   sh.classList.toggle("medium", !!medium); app.classList.toggle("medium", !!medium); $("#scrim").classList.toggle("light", !!medium);
   sh.style.transform = ""; $("#scrim").classList.add("on"); sh.classList.add("on"); sh.scrollTop = 0; app.classList.add("sheet-on");
+  sh.querySelector(".shead button:last-child").focus({preventScroll:true});
   snd.sheet(true);
 }
 /* прокрученный текст шторки мягко растворяется у верхней кромки, а не режется по линии */
@@ -4063,13 +4815,16 @@ function openSheet(title, build, onClose, opts={}){
   const body = $("#sheetBody"); body.innerHTML = ""; build(body);
   showSheetEl(sh, opts.medium);
   sheetClose = onClose || null;
-  setTimeout(() => { try { $("#sheetDone").focus({preventScroll:true}); } catch(e){} }, 60);
+
 }
 function closeSheet(){
   const sh = openSh; if (!sh || !sh.classList.contains("on")) return;
   sh.style.transform = ""; $("#scrim").style.opacity = "";
   $("#scrim").classList.remove("on"); sh.classList.remove("on"); app.classList.remove("sheet-on", "medium"); liftDuo(false); snd.sheet(false);
   openSh = null; camTo(null, "");
+  sh.inert = true; $("#stage").inert = false;
+  const previous = sheetOrigin; sheetOrigin = null;
+  previous?.focus({preventScroll:true});
   sh.querySelector(".request-brief")?.remove();
   if (sheetClose){ const f = sheetClose; sheetClose = null; f(); }
 }
@@ -4078,7 +4833,7 @@ $("#scrim").onclick = closeSheet;
 /* лист смахивается вниз за полоску или заголовок */
 function sheetDrag(sh, zones){
   const scrim = $("#scrim"); let d = null;
-  const start = e => { if (e.target.closest("button")) return; d = {y:e.clientY, t:performance.now(), dy:0, v:0, h:sh.offsetHeight, hap:false}; sh.classList.add("drag"); try { e.currentTarget.setPointerCapture(e.pointerId); } catch(_){} };
+  const start = e => { if (gardenLayout.matches || e.target.closest("button")) return; d = {y:e.clientY, t:performance.now(), dy:0, v:0, h:sh.offsetHeight, hap:false}; sh.classList.add("drag"); try { e.currentTarget.setPointerCapture(e.pointerId); } catch(_){} };
   const move = e => {
     if (!d) return; const dy = e.clientY - d.y, now = performance.now();
     d.v = .7*d.v + .3*((dy - d.dy)/Math.max(1, now - d.t)); d.t = now; d.dy = dy;
@@ -4144,7 +4899,7 @@ function openSettings(){
         swEl(S.day, "Кольцо дневного света", v => { S.day = v; applyLook(); save(); }, !S.owned.ring)),
       li("#i-note:#ff9aa8", "Музыка", "шкатулка на фоне", swEl(S.music, "Музыка", v => { S.music = v; save(); if (v) Music.start(0); else Music.stop(); })),
       li("#i-note:#ffc48a", "Тембр шкатулки", "авто: днём челеста, ночью фетр", presetBtn()),
-      li("#i-speaker:#9fc3ff", "Звуки", null, swEl(S.sound, "Звуки", v => { S.sound = v; save(); if (!v) Music.stop(); else if (S.music) Music.start(0); })),
+      li("#i-speaker:#9fc3ff", "Звуки", null, swEl(S.sound, "Звуки", changeSound)),
       li("#i-vibe:#c9a7ff", "Вибрация", "на iPhone лёгкий щелчок", swEl(S.vibe, "Вибрация", v => { S.vibe = v; save(); })),
       li("#i-drop:#bfe0ff", "Упрощённые эффекты", "меньше стекла и блеска, меньше расход заряда. включай, если игра идёт рывками",
         swEl(glassOff(), "Упрощённые эффекты, экономия заряда", v => { S.glass = !v; save(); applyGlass(); })),
@@ -4191,82 +4946,175 @@ function openSettings(){
       }, null, {medium:true}), 380);
     });
     g3.appendChild(reset);
-    const g2 = group();
-    const bSave = li("#i-share:#9fd8c6", "Сохранить копию", "код со всем прогрессом, если Safari сотрёт данные");
-    asButton(bSave, () => { closeSheet(); setTimeout(openBackup, 380); });
-    const bLoad = li("#i-replay:#c9a7ff", "Восстановить из копии", "вставить код и вернуть прогресс");
-    asButton(bLoad, () => { closeSheet(); setTimeout(openRestore, 380); });
-    g2.append(bSave, bLoad);
+    const g2 = transferRows();
+    if(window.alisaWindows) body.append(para("F11 · Полный экран   /   Ctrl + Shift + M · Звук   /   Ctrl + , · Настройки   /   Esc · Пауза или возврат"));
     const cr = document.createElement("div"); cr.className = "credits";
     cr.innerHTML = "developed by : your bf<br>© all rights to alisa are yours; to lapulya, mine<br>with &lt;3";
-    body.append(g1, label("Команда"), crests, label("Копия прогресса"), g2, g3, cr);
+    body.append(g1, label("Команда"), crests, label("Перенос прогресса"), g2, g3, cr);
   });
 }
 
 /* ---------- копия прогресса ---------- */
-/* весь S одной строкой: AD2 — gzip + base64, AD1 — просто base64, если браузер не умеет сжимать. Снимки не входят: они хранятся отдельно и весят мегабайты */
-async function backupCode(){
-  const bytes = new TextEncoder().encode(JSON.stringify(S)); let out = bytes, pre = "AD1:";
-  if (typeof CompressionStream === "function"){ try { out = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer()); pre = "AD2:"; } catch(e){ out = bytes; pre = "AD1:"; } }
-  let bin = ""; for (let i = 0; i < out.length; i += 0x8000) bin += String.fromCharCode.apply(null, out.subarray(i, i + 0x8000));
-  return pre + btoa(bin);
-}
-async function readCode(code){
-  const m = String(code || "").replace(/\s+/g, "").match(/^AD([12]):([A-Za-z0-9+/]+=*)$/); if (!m) throw new Error("format");
-  let raw; try { raw = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0)); } catch(e){ throw new Error("format"); }
-  if (m[1] === "2"){ if (typeof DecompressionStream !== "function") throw new Error("old");
-    try { raw = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()); } catch(e){ throw new Error("format"); } }
-  let o; try { o = JSON.parse(new TextDecoder().decode(raw)); } catch(e){ throw new Error("format"); }
-  if (!o || typeof o !== "object" || Array.isArray(o) || typeof o.stars !== "object" || typeof o.drops !== "number") throw new Error("data");
-  return o;
+function transferRows(){
+  const rows=group();
+  function add(id,icon,title,sub,action){
+    const row=li(icon,title,sub);
+    row.id=id;
+    rows.append(asButton(row,action));
+  }
+  if (window.alisaWindows) {
+    add("findElectron","#i-cat:#ffe3a3","Перенести из старой версии Windows",
+      "Закройте прежнюю игру. Поиск прочитает копию профиля Electron и покажет её содержимое.",
+      ()=>openRestore("electron"));
+  }
+  add("exportProgress","#i-share:#9fd8c6","Сохранить копию","Дневники, снимки и Ночная арена в одном файле",openBackup);
+  add("importProgress","#i-replay:#c9a7ff","Восстановить из копии","Файл .alisa или код AD1, AD2, AD3",()=>openRestore());
+  add("undoImport","#i-replay:#ffe3a3","Вернуть прогресс до импорта","Проверить последнюю автоматическую копию",()=>openRestore("previous"));
+  return rows;
 }
 function codeSummary(o){
-  let st = 0; for (let n = 1; n <= 11; n++) st += Math.max((o.stars || {})[n] || 0, (o.legacy || {})[n] || 0);
-  const d = Object.keys(o.diary || {}).length;
-  return `${st} ${plural(st, "звезда", "звезды", "звёзд")}, ${o.drops} ${plural(o.drops, "капля", "капли", "капель")}, ${d} ${plural(d, "запись", "записи", "записей")} в дневнике`;
+  let stars=0;
+  for(let n=1;n<=11;n++) stars+=Math.max(o.stars[n]||0,o.legacy?.[n]||0);
+  return [stars+" "+plural(stars,"звезда","звезды","звёзд"),o.drops+" "+plural(o.drops,"капля","капли","капель")].join(" · ");
+}
+function transferSummary(data){
+  const main=data[KEY], days=Object.keys(main.diary||{}).length;
+  const detail=Object.hasOwn(data,SNAP_KEY)
+    ? "Снимков "+(data[SNAP_KEY]?.length||0)+" · Кубков "+(data["night-arena-v1"]?.cups||0)
+    : "Старый код сохранит текущие снимки и Арену";
+  return codeSummary(main)+"\nЗаписей в дневнике "+days+"\n"+detail;
+}
+function transferButton(id,text,action){
+  const button=document.createElement("button");
+  button.type="button"; button.id=id; button.textContent=text;
+  button.className="btn ghost transfer-btn";
+  button.onclick=action;
+  return button;
+}
+function transferStatus(){
+  const el=para(""); el.classList.add("transfer-status"); el.role="status";
+  return el;
 }
 function openBackup(){
-  let code = "";
-  openSheet("Копия прогресса", body => {
-    body.appendChild(para("В коде звёзды, капли, наряды, награды и дневник. Снимков из гардероба в нём нет, они слишком тяжёлые. Сохрани код в Заметки или отправь себе."));
-    const pv = document.createElement("div"); pv.className = "codebox"; pv.textContent = "готовлю код…"; body.appendChild(pv);
-    const row = document.createElement("div"); row.className = "row-btns"; row.style.margin = "12px 0 0";
-    const cp = document.createElement("button"); cp.className = "btn ghost"; cp.textContent = "Скопировать"; cp.disabled = true;
-    const sh = document.createElement("button"); sh.className = "btn"; sh.textContent = "Отправить"; sh.disabled = true;
-    row.append(cp); if (navigator.share) row.append(sh); body.appendChild(row);
-    const st = para(""); st.classList.add("codest"); st.setAttribute("aria-live", "polite"); body.appendChild(st);
-    backupCode().then(c => { code = c; pv.textContent = c.length > 150 ? c.slice(0, 150) + "…" : c; cp.disabled = sh.disabled = false; st.textContent = codeSummary(S); S.backupAt = Date.now(); save(); })
-      .catch(() => { pv.textContent = "не получилось собрать код"; });
-    cp.onclick = () => {
-      const done = () => { st.textContent = "скопировано. Теперь вставь в Заметки"; snd.toggle(true); haptic(8); };
-      const legacy = () => { const t = document.createElement("textarea"); t.value = code; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(t); t.select();
-        let ok = false; try { ok = document.execCommand("copy"); } catch(e){} t.remove(); ok ? done() : (st.textContent = "не скопировалось. Нажми «Отправить»"); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, legacy); else legacy();
-    };
-    sh.onclick = () => { navigator.share({title: "Дневники Алисы: копия", text: code}).then(() => { st.textContent = "отправлено"; haptic(8); }).catch(() => {}); };
-  }, null, {medium: true});
+  openSheet("Копия прогресса",body=>{
+    const status=transferStatus();
+    const summary=para("Готовим копию…");
+    let code;
+    const file=transferButton("saveFile","Сохранить файл",async()=>{
+      try{
+        if(window.alisaWindows) {
+          if(!await window.alisaWindows.savePackage(code)) return;
+        } else {
+          const a=document.createElement("a");
+          a.href=URL.createObjectURL(new Blob([code],{type:"text/plain"}));
+          a.download="AlisaDiaries.alisa"; a.click();
+          setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+        }
+        status.textContent=window.alisaWindows?"Копия сохранена":"Загрузка началась";
+        S.backupAt=Date.now(); save();
+      } catch(e){status.textContent=String(e);}
+    });
+    const copy=transferButton("copyCode","Скопировать код AD3",async()=>{
+      try {
+        await navigator.clipboard.writeText(code);
+        S.backupAt=Date.now(); save();
+        status.textContent="Код скопирован";
+      } catch {
+        const input=document.createElement("textarea");
+        input.className="codein"; input.readOnly=true; input.value=code;
+        input.setAttribute("aria-label","Код AD3"); copy.replaceWith(input); input.select();
+        status.textContent="Скопируйте выделенный код";
+      }
+    });
+    file.disabled=copy.disabled=true;
+    file.classList.remove("ghost");
+    summary.classList.add("transfer-summary");
+    body.append(summary,file,copy,status);
+    if(navigator.share && !window.alisaWindows){
+      const share=transferButton("shareCode","Поделиться",async()=>{
+        if(!code) return;
+        try {await navigator.share({title:"Дневники Алисы",text:code});}
+        catch(e){if(e.name!=="AbortError") status.textContent="Сохраните копию в файл";}
+      });
+      body.append(share);
+    }
+    progress.encode().then(async value=>{
+      code=value;
+      summary.textContent=transferSummary(await progress.parse(code))+"\nAD3 · "+Math.ceil(code.length/1024)+" КБ";
+      file.disabled=copy.disabled=false;
+    }).catch(()=>summary.textContent="Не удалось проверить данные. Текущий прогресс сохранён без изменений.");
+  });
 }
-function openRestore(){
-  openSheet("Восстановить", body => {
-    body.appendChild(para("Вставь код копии целиком. Прогресс на этом телефоне заменится тем, что в коде."));
-    const ta = document.createElement("textarea"); ta.className = "codein"; ta.rows = 3; ta.placeholder = "AD2:…";
-    ta.setAttribute("autocapitalize", "off"); ta.setAttribute("autocorrect", "off"); ta.spellcheck = false; ta.setAttribute("aria-label", "Код копии"); body.appendChild(ta);
-    const row = document.createElement("div"); row.className = "row-btns"; row.style.margin = "12px 0 0";
-    const ps = document.createElement("button"); ps.className = "btn ghost"; ps.textContent = "Вставить";
-    const go = document.createElement("button"); go.className = "btn"; go.textContent = "Проверить"; go.disabled = true;
-    if (navigator.clipboard && navigator.clipboard.readText) row.append(ps); row.append(go); body.appendChild(row);
-    const st = para(""); st.classList.add("codest"); st.setAttribute("aria-live", "polite"); body.appendChild(st);
-    let ready = null;
-    const reset = () => { ready = null; go.textContent = "Проверить"; go.classList.remove("sure"); go.disabled = !ta.value.trim(); st.textContent = ""; };
-    ta.addEventListener("input", reset);
-    ps.onclick = () => navigator.clipboard.readText().then(t => { ta.value = t; reset(); go.click(); }, () => { st.textContent = "буфер недоступен. Вставь долгим нажатием в поле"; });
-    go.onclick = async () => {
-      if (ready){ S = Object.assign(fresh(), ready); save(); snd.purchase(); haptic([10, 40, 10]); go.disabled = true; st.textContent = "готово, перезапускаю";
-        setTimeout(() => location.reload(), 700); return; }
-      try { ready = await readCode(ta.value); go.textContent = "Заменить"; go.classList.add("sure"); st.textContent = "в копии: " + codeSummary(ready); haptic(8); }
-      catch(e){ st.textContent = e.message === "old" ? "этот код сжат, а браузер не умеет его распаковать. Обнови iOS" : "код не подошёл. Проверь, что он вставлен целиком"; shake(ta, 4); snd.wrong(); }
-    };
-  }, null, {medium: true});
+function openRestore(source="code"){
+  const electron=source==="electron", previous=source==="previous";
+  openSheet(electron?"Перенос из Windows":previous?"До импорта":"Восстановить",body=>{
+    const status=transferStatus();
+    const preview=para("");
+    preview.classList.add("transfer-summary");
+    const confirm=transferButton("confirmProgress","Заменить прогресс",async()=>{
+      if(!ready || busy) return;
+      busy=true;
+      for(const field of body.querySelectorAll("button,textarea,input")) field.disabled=true;
+      status.textContent="Сохраняем резервную копию…";
+      try { await progress.replace(ready); }
+      catch(e){
+        status.textContent=e.message || "Импорт не выполнен";
+        busy=false;
+        for(const field of body.querySelectorAll("button,textarea,input")) field.disabled=false;
+      }
+    });
+    confirm.classList.remove("ghost");
+    let ready=null, request=0, busy=false;
+    function reset(){
+      request++; ready=null; confirm.hidden=true; preview.hidden=true;
+      status.textContent="";
+    }
+    async function inspect(load){
+      reset();
+      const ticket=request;
+      status.textContent="Проверяем данные…";
+      try {
+        const data=await load();
+        if(ticket!==request || !status.isConnected) return;
+        preview.textContent="Сейчас · "+codeSummary(S)+"\nВ копии · "+transferSummary(data);
+        preview.hidden=false;
+        const all=Object.hasOwn(data,SNAP_KEY);
+        status.textContent=(all?"Снимки и результаты Арены тоже будут заменены, даже если в копии их нет. ":"")+
+          "Игра сохранит текущий прогресс. Вернуть его можно в настройках.";
+        confirm.hidden=false; ready=data;
+        confirm.scrollIntoView({block:"nearest"});
+      }catch(e){
+        if(ticket===request) status.textContent=typeof e==="string"?e:
+          (e.constructor===Error?e.message:"Не удалось прочитать копию. Проверьте код или файл.");
+      }
+    }
+    reset();
+    if(electron){
+      body.append(para("Ищем сохранение в %APPDATA%\\AlisaDiaries. Старая папка останется без изменений."));
+    } else if(!previous){
+      const input=document.createElement("textarea");
+      input.className="codein"; input.rows=3; input.placeholder="AD3, AD2 или AD1";
+      input.setAttribute("aria-label","Код копии"); input.spellcheck=false; input.maxLength=progress.limit;
+      const picker=document.createElement("input");
+      picker.type="file"; picker.accept=".alisa,.txt"; picker.hidden=true;
+      picker.onchange=()=>{
+        const file=picker.files[0]; if(!file) return;
+        input.value=""; picker.value="";
+        inspect(async()=>{
+          if(file.size>progress.limit) throw new Error("Слишком большой файл");
+          return progress.parse(await file.text());
+        });
+      };
+      const check=transferButton("checkCode","Проверить код",()=>inspect(()=>progress.parse(input.value)));
+      check.disabled=true;
+      input.oninput=()=>{reset();check.disabled=!input.value.trim();};
+      body.append(transferButton("openFile","Выбрать файл .alisa",()=>picker.click()),picker,
+        para("Или вставьте код из старой версии игры. Коды AD1 и AD2 содержат только основной прогресс."),input,check);
+    }
+    body.append(preview,status,confirm);
+    if(electron) inspect(async()=>progress.validate(await window.alisaWindows.previewElectron()));
+    if(previous) inspect(progress.previous);
+  });
 }
 
 /* ---------- гардероб ---------- */
@@ -4328,9 +5176,17 @@ function wearGrid(box, mode){
   capText(); box.prepend(cap); cap.after(sets); paintSets();
 }
 function openWardrobe(){
-  if (S.splitWear){ showView("v-wardrobe"); return; }
+  if (S.splitWear && !gardenLayout.matches){ showView("v-wardrobe"); return; }
+  if (gardenLayout.matches && !$("#v-home").classList.contains("on")) showView("v-home");
   const q = S.event === "quarrel"; camTo(null, "s-wardrobe");
+  const split = !!S.splitWear, view = $("#v-wardrobe");
+  const parts = split ? [$("#wSeg"),$("#wItems"),view.querySelector(".lk"),$("#wLooks")] : [];
   openSheet("Гардероб", body => {
+    if (split){
+      body.append(...parts);
+      renderWardrobe();
+      return;
+    }
     body.appendChild(para(q ? "Пока они в ссоре, наряды у каждой свои. Выбери, кого наряжаешь." : "Наряды надеваются на обеих, чтобы никому не было обидно."));
     let segEl = null;
     if (q){
@@ -4342,7 +5198,7 @@ function openWardrobe(){
     const grid = document.createElement("div"); grid.className = "witems"; body.appendChild(grid);
     wearGrid(grid, q ? "split" : "shared");
     if (segEl) bindSeg(segEl, () => grid.querySelectorAll(".wit").forEach(x => x._paint()));
-  }, () => { app.classList.remove("wd"); const c = $("#sheetCam"); c && c.remove(); }, {medium:true});
+  }, () => { if (split) view.append(...parts); app.classList.remove("wd"); const c = $("#sheetCam"); c && c.remove(); }, {medium:true});
   app.classList.add("wd");
   if (!$("#sheetCam")){ $("#sheetDone").insertAdjacentHTML("beforebegin", '<button class="btn ghost" id="sheetCam" aria-label="Снимок для альбома"><svg class="ico"><use href="#i-camera"/></svg></button>');
     $("#sheetCam").onclick = () => takeSnap(); }
@@ -4734,7 +5590,7 @@ function scratchDevelop(f, ph, backs, onDone){
 function renderAlbum(){
   renderArenaMemory(); renderDiaryCard(); renderSnaps();
   const box = $("#polas"); box.innerHTML = ""; const have = totalStars();
-  const W = Math.round((box.clientWidth || 358)*1.08), Y0 = 6, SAG = 30;
+  const W = Math.round((gardenLayout.matches ? (box.clientWidth-18)/2 : box.clientWidth || 358)*1.08), Y0 = 6, SAG = 30;
   const wireY = t => (1-t)*(1-t)*Y0 + 2*(1-t)*t*(Y0 + SAG*2) + t*t*Y0;
   const unlockedNow = CONFIG.photos.filter(p => have >= p.need).length, fresh = [];
   for (let r=0; r<CONFIG.photos.length; r+=2){
@@ -4779,6 +5635,7 @@ function renderAlbum(){
 
 /* просмотр снимка: если снимков два, они лежат стопкой и перекладываются по касанию */
 function openViewer(ph){
+  const origin = document.activeElement;
   const v = $("#viewer"); v.innerHTML = "";
   const list = [ph].concat((ph.more || []).map(src => ({src, caption: "", nocap: true})));
   const deck = document.createElement("div"); deck.className = "deck";
@@ -4796,7 +5653,7 @@ function openViewer(ph){
   }
   if (list.length > 1){
     const dots = document.createElement("div"); dots.className = "vdots"; dots.innerHTML = list.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("");
-    const hint = document.createElement("div"); hint.className = "vhint"; hint.textContent = "коснись снимка";
+    const hint = document.createElement("div"); hint.className = "vhint"; hint.textContent = gardenLayout.matches ? "Щёлкни по снимку или нажми пробел" : "коснись снимка";
     v.append(dots, hint);
     let cur = 0, busy = false;
     deck.onclick = e => {
@@ -4812,8 +5669,14 @@ function openViewer(ph){
       setTimeout(() => busy = false, reduced() ? 50 : 620);
     };
   }
-  v.classList.add("on"); snd.sheet(true);
-  v.onclick = () => { v.classList.remove("on"); snd.sheet(false); };
+  const close = document.createElement("button");
+  close.className = "round viewer-close";
+  close.setAttribute("aria-label","Закрыть фото");
+  close.innerHTML = '<svg class="ico"><use href="#i-x"/></svg>';
+  v.append(close);
+  if (list.length>1){ deck.tabIndex=0; deck.setAttribute("role","button"); deck.setAttribute("aria-label","Следующий снимок"); }
+  v.classList.add("on"); snd.sheet(true); focusInside(v);
+  v.onclick = () => { v.classList.remove("on"); snd.sheet(false); origin?.focus({preventScroll:true}); };
 }
 
 /* ---------- награды: медали ---------- */
@@ -4932,12 +5795,29 @@ function initMini(){
   sh.innerHTML = '<div class="grabzone"><div class="grab"></div></div><div class="shead"><h3></h3><button class="btn" aria-label="Готово"><svg class="ico"><use href="#i-check"/></svg></button></div><div class="mbox" id="mbox"></div><div class="song-sheet"></div><p class="t">Шкатулка молчит, пока играет песня.</p>';
   sh.querySelector("h3").textContent = song.title; const sa = document.createElement("small"); sa.textContent = song.artist; sh.querySelector("h3").appendChild(sa);
   $("#sheet").after(sh);
+  if(window.alisaWindows){
+    const browser=transferButton("openTrack","Открыть трек в браузере",()=>window.alisaWindows.openTrack());
+    sh.querySelector(".song-sheet").after(browser);
+  }
   sh.querySelector(".shead button").onclick = closeSheet;
   sheetDrag(sh, [sh.querySelector(".grabzone"), sh.querySelector(".shead")]);
   mini.onclick = () => {
     if (!S.songSeen){ S.songSeen = 1; save(); mini.classList.remove("new"); }
     if (!S.salvJoke && S.event !== "quarrel"){ S.salvJoke = 1; save(); setTimeout(() => { if (!app.classList.contains("memory-concert")) setBubble("Сальваторе? это который Деймон?", "alisa"); }, 500); setTimeout(() => { if (!app.classList.contains("memory-concert")) setBubble("это песня. но Деймон тоже ничего", "lapula"); }, 3600); }
-    if (!songFrame){ songFrame = document.createElement("iframe"); songFrame.src = song.yandex; songFrame.allow = "clipboard-write; autoplay; encrypted-media"; songFrame.referrerPolicy = "origin"; songFrame.title = song.artist + " — " + song.title; sh.querySelector(".song-sheet").appendChild(songFrame); }
+    const loadTrack = () => {
+      if (songFrame) return;
+      sh.querySelector(".song-load")?.remove();
+      songFrame = document.createElement("iframe"); songFrame.src = song.yandex; songFrame.allow = "clipboard-write; autoplay; encrypted-media"; songFrame.referrerPolicy = "origin"; songFrame.title = song.artist + " — " + song.title; sh.querySelector(".song-sheet").appendChild(songFrame);
+    };
+    if (!gardenLayout.matches) loadTrack();
+    else if (!songFrame && !sh.querySelector(".song-load")){
+      const load = document.createElement("button");
+      load.className = "song-load";
+      load.innerHTML = "<b></b><span>▶ Загрузить плеер Яндекс Музыки</span>";
+      load.firstChild.textContent = song.title;
+      load.onclick = loadTrack;
+      sh.querySelector(".song-sheet").append(load);
+    }
     sheetClose = () => musicBox.close(); showSheetEl(sh, true); musicBox.open();
   };
 }
@@ -4964,6 +5844,7 @@ const musicBox = (() => {
       const step = Math.floor(ang/45); if (step !== drag.k){ drag.k = step; haptic(3); } turnMemory(d); });
     const up = e => { if (!drag || (e && e.pointerId !== drag.id)) return; drag = null; crank.classList.remove("held"); };
     ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => crank.addEventListener(t, up));
+    handleWheel(crank,d=>{wake(); vel=d*1.1; ang+=d*60; turnMemory(d*60);});
     crank.addEventListener("keydown", e => { const d = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1}[e.key]; if (!d) return; e.preventDefault(); wake(); vel = d > 0 ? 1.1 : -.8; ang += d*60; turnMemory(d*60); });
   }
   function wake(){ if (!Music.playing && S.music && S.sound && !app.classList.contains("listening")) Music.start(); }
@@ -5031,7 +5912,110 @@ function onScroll(v){
 }
 document.querySelectorAll(".view").forEach(v => v.addEventListener("scroll", () => onScroll(v), {passive:true}));
 /* куда смотрит камера: вкладка, а поверх неё открытый лист гардероба или лавки */
-function camTo(view, sheet){ if (view) camTo.view = view; if (sheet !== undefined) camTo.sheet = sheet; $("#world").dataset.cam = camTo.sheet || camTo.view || "v-home"; }
+function camTo(view, sheet){
+  if (view) camTo.view = view;
+  if (sheet !== undefined) camTo.sheet = sheet;
+  $("#world").dataset.cam = camTo.sheet || camTo.view || "v-home";
+}
+
+// Both layouts share the same live nodes, including smoke, window state and roof guests.
+const gardenLayout = matchMedia(window.alisaWindows ? "(min-width: 760px)" : "(min-width: 760px) and (orientation: landscape)");
+function frameGarden(){
+  const wide = gardenLayout.matches;
+  app.classList.toggle("panoramic", wide);
+  const dock = $("#dock"), tabs = $("#tabs");
+  if (wide) {
+    tabs.removeAttribute("role");
+    tabs.setAttribute("aria-label", "Сад и эпизоды");
+    tabs.querySelector('[data-v="v-album"]').before(dock);
+  } else {
+    tabs.setAttribute("role", "tablist");
+    tabs.removeAttribute("aria-label");
+    $("#dailyRequest").before(dock);
+  }
+  updateGardenNav();
+  moveInd();
+  for (const ridge of document.querySelectorAll("#world .ridge")){
+    const near = ridge.classList.contains("near");
+    const span = wide ? "-740 0 1920 " : "0 0 440 ";
+    ridge.setAttribute("viewBox", span + (near ? 130 : 200));
+    ridge.setAttribute("preserveAspectRatio", wide ? "xMidYMax slice" : near ? "xMidYMax meet" : "none");
+  }
+}
+function updateGardenNav(){
+  const wide = gardenLayout.matches;
+  for (const tab of $("#tabs").querySelectorAll(".tab")){
+    if (wide) tab.removeAttribute("role");
+    else tab.setAttribute("role", "tab");
+    const selected = document.getElementById(tab.dataset.v).classList.contains("on");
+    if (wide) tab.removeAttribute("aria-selected");
+    else tab.setAttribute("aria-selected", String(selected));
+    if (wide && selected && tab.id !== "tabWardrobe") tab.setAttribute("aria-current","page");
+    else tab.removeAttribute("aria-current");
+  }
+  if (wide && $("#v-wardrobe").classList.contains("on")) $("#btnWardrobe").setAttribute("aria-current","page");
+  else $("#btnWardrobe").removeAttribute("aria-current");
+}
+gardenLayout.addEventListener("change", frameGarden);
+frameGarden();
+
+// The pointer adds a small displacement to the same rig as drag and tilt.
+// Settle in real time, then stop requesting frames until the next movement.
+const gardenPan = {x:0, y:0};
+(function pointerCamera(){
+  const stage = $("#stage");
+  let tx = 0, ty = 0, last = 0, frame = 0;
+  const enabled = () => gardenLayout.matches && !reduced() && !app.classList.contains("lowfx");
+  function advance(now){
+    const weight = last ? 1 - Math.exp(-(now-last)/105) : .14;
+    last = now;
+    gardenPan.x += (tx - gardenPan.x)*weight;
+    gardenPan.y += (ty - gardenPan.y)*weight;
+    if (Math.hypot(tx - gardenPan.x, ty - gardenPan.y) < .05){
+      gardenPan.x = tx;
+      gardenPan.y = ty;
+      last = frame = 0;
+    } else frame = requestAnimationFrame(advance);
+    PAR.apply();
+  }
+  function aim(x, y){
+    tx = x;
+    ty = y;
+    if (!frame) frame = requestAnimationFrame(advance);
+  }
+  function center(){
+    if (!frame && !gardenPan.x && !gardenPan.y) return;
+    if (enabled()){
+      if (tx || ty) aim(0,0);
+    } else {
+      cancelAnimationFrame(frame);
+      frame = last = tx = ty = gardenPan.x = gardenPan.y = 0;
+      PAR.apply();
+    }
+  }
+  stage.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse" || e.buttons || !enabled() || !homeLive()) return;
+    aim(16*(1 - 2*e.clientX/innerWidth), 9*(1 - 2*e.clientY/innerHeight));
+  }, {passive:true});
+  stage.addEventListener("pointerleave", center);
+  window.addEventListener("blur", center);
+  gardenLayout.addEventListener("change", center);
+  motionPreference.addEventListener("change", center);
+  const stateChanges = new MutationObserver(() => {
+    if (!enabled() || !stage.classList.contains("home-on") || app.matches(".game-on,.sheet-on")) center();
+  });
+  for (const root of [app,stage]) stateChanges.observe(root, {attributes:true, attributeFilter:["class"]});
+})();
+
+// Keep the highlight local to the glass under the mouse.
+for (const glass of document.querySelectorAll("#tabs, .hudcap, .hgroup")){
+  glass.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse" || !gardenLayout.matches || reduced() || app.classList.contains("lowfx")) return;
+    const rect = glass.getBoundingClientRect();
+    glass.style.setProperty("--px", (e.clientX - rect.left) + "px");
+    glass.style.setProperty("--py", (e.clientY - rect.top) + "px");
+  }, {passive:true});
+}
 function showView(id){
   if (id !== "v-map" && showView.last && location.hash === ARENA_HASH){
     history.replaceState(history.state, "", location.pathname + location.search);
@@ -5040,9 +6024,8 @@ function showView(id){
   if (id === "v-home") paintDailyRequest();
   if (id === "v-wardrobe" && !S.splitWear) id = "v-home";
   const prevV = showView.last;
-  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.v === id));
-  moveInd();
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === id));
+  updateGardenNav(); moveInd();
   $("#stage").classList.toggle("home-on", id === "v-home"); camTo(id);
   { const ord = ["v-home", "v-wardrobe", "v-map", "v-album", "v-awards"], d = ord.indexOf(id) - ord.indexOf(showView.last || id); showView.last = id;
     $("#stage").style.setProperty("--vdir", reduced() ? 0 : Math.sign(d)); }
@@ -5062,7 +6045,7 @@ document.querySelectorAll(".tab").forEach(t => t.onclick = () => { showView(t.da
   const bar = $("#tabs"), ind = $("#tabInd"); let d = null;
   const tabs = () => [...document.querySelectorAll(".tab")].filter(t => !t.hidden);
   const nearest = cx => { let best = null, bd = 1e9; tabs().forEach(t => { const r = t.getBoundingClientRect(), dd = Math.abs(r.left + r.width/2 - cx); if (dd < bd){ bd = dd; best = t; } }); return best; };
-  bar.addEventListener("pointerdown", e => { d = {x:e.clientX, moved:false, over:null}; });
+  bar.addEventListener("pointerdown", e => { if (gardenLayout.matches) return; d = {x:e.clientX, moved:false, over:null}; });
   bar.addEventListener("pointermove", e => {
     if (!d) return;
     if (!d.moved){ if (Math.abs(e.clientX - d.x) < 10) return; d.moved = true; ind.classList.add("drag"); try { bar.setPointerCapture(e.pointerId); } catch(_){} unpress(); }
@@ -5091,7 +6074,7 @@ function comic(panels){
     d.innerHTML = `<div class="art">${p.art}</div>` + (p.cap ? '<div class="cap"></div>' : "") + (p.fx ? '<div class="fx" aria-hidden="true"></div>' : "");
     if (p.cap) d.querySelector(".cap").textContent = p.cap; if (p.fx) d.querySelector(".fx").textContent = p.fx; c.appendChild(d);
     setTimeout(() => { d.classList.add("in"); if (ensureRunning()) noise({type: "bandpass", freq: 900 + i*400, Q: 1, envOpts: {a: .002, d: .08, peak: .05}}); haptic(6); }, 80 + i*360); });
-  const hint = document.createElement("div"); hint.className = "ctap"; hint.textContent = "коснись, чтобы закрыть"; c.appendChild(hint);
+  const hint = document.createElement("div"); hint.className = "ctap"; hint.textContent = gardenLayout.matches ? "Нажми Esc, чтобы закрыть" : "коснись, чтобы закрыть"; c.appendChild(hint);
   c.querySelectorAll(".cat").forEach(x => x.setAttribute("aria-hidden", "true"));
   c.setAttribute("aria-label", panels.map(p => p.cap).filter(Boolean).join(". "));
   c.classList.add("on"); const close = () => { clearTimeout(c._t); c.classList.remove("on"); c.innerHTML = ""; }; c.onclick = close; c._t = setTimeout(close, 4600);
@@ -5150,7 +6133,7 @@ function quarrelPopup(){
   d.innerHTML = '<div class="panel"><span class="big e"></span><div class="ptag">Ивент · ссора</div><h4></h4><div class="qbody"></div><div class="row-btns qb"></div></div>';
   d.querySelector(".big").textContent = c.e; d.querySelector("h4").textContent = c.t;
   const body = d.querySelector(".qbody"), box = d.querySelector(".qb");
-  const close = () => { questOpen = false; snd.back(); if (reduced() || !d.animate) return d.remove(); d.style.pointerEvents = "none"; d.animate([{opacity:1}, {opacity:0}], {duration:260, fill:"forwards"}).onfinish = () => d.remove(); };
+  const close = d.dismiss = () => { d.inert = true; questOpen = false; snd.back(); if (reduced() || !d.animate) return d.remove(); d.style.pointerEvents = "none"; d.animate([{opacity:1}, {opacity:0}], {duration:260, fill:"forwards"}).onfinish = () => d.remove(); };
   const para = (t, cls) => { if (!t) return; const p = document.createElement("p"); if (cls) p.className = cls; p.textContent = t; body.appendChild(p); };
   const button = (label, fn, ghost) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (ghost ? " ghost" : ""); b.textContent = label; b.onclick = () => { snd.tap(); haptic(6); fn(); }; box.appendChild(b); return b; };
   const first = () => { body.innerHTML = ""; c.p.forEach(t => para(t)); para(c.x, "qx"); box.innerHTML = "";
@@ -5160,6 +6143,7 @@ function quarrelPopup(){
   const fix = () => { d.querySelector("h4").textContent = "Как все исправить"; d.querySelector(".big").textContent = "🧶";
     body.innerHTML = ""; questFix().forEach(t => para(t)); box.innerHTML = ""; button("Назад", first, true); };
   first();
+  d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true");
   app.appendChild(d);
   setTimeout(() => box.querySelector(".btn")?.focus(), 60);
 }
@@ -5204,7 +6188,7 @@ function egg(id){ S.egg = S.egg || {}; if (!S.egg[id]){ S.egg[id] = 1; note("egg
   const home = $("#v-home"), world = $("#world"), moon = $("#moon"), stage = $("#stage");
   let drag = null, dx = 0, dy = 0, vx = 0, vy = 0, spring = 0;
   /* смещение пишется на сцену: от него зависят небо, хребты, котики и лепестки, каждый со своим множителем. К пальцу добавляется наклон телефона */
-  const setPar = () => { stage.style.setProperty("--dx", (dx + PAR.x).toFixed(1)); stage.style.setProperty("--dy", (dy + PAR.y).toFixed(1)); };
+  const setPar = () => { stage.style.setProperty("--dx", (dx + PAR.x + gardenPan.x).toFixed(1)); stage.style.setProperty("--dy", (dy + PAR.y + gardenPan.y).toFixed(1)); };
   PAR.apply = setPar;
   const springBack = () => { cancelAnimationFrame(spring); let last = performance.now();
     const step = t => { const h = Math.min(.033, (t - last)/1000); last = t; vx += (-170*dx - 22*vx)*h; vy += (-170*dy - 22*vy)*h; dx += vx*h; dy += vy*h; setPar();
@@ -5594,6 +6578,7 @@ function moonDial(onDay){
   disc.addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id) return; const a = ang(e); let da = a - drag.a; if (da > 180) da -= 360; if (da < -180) da += 360; drag.a = a; off = clamp(off + da/DEG); paint(false); });
   const drop = e => { if (!drag || (e && e.pointerId !== drag.id)) return; drag = null; disc.classList.remove("held"); off = Math.round(off); paint(true); };
   ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => disc.addEventListener(t, drop));
+  handleWheel(disc,d=>{off=clamp(Math.round(off)+d); paint(true);});
   disc.addEventListener("keydown", e => { const st = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 7, PageDown: -7}[e.key]; if (e.key === "Home"){ off = 0; } else if (st) off = clamp(Math.round(off) + st); else return; e.preventDefault(); paint(true); });
   nowB.onclick = () => { off = 0; snd.tap(); paint(true); };
   day = NaN; paint(true);
@@ -5621,7 +6606,13 @@ addEventListener("visibilitychange", () => { if (document.hidden) stopConcert();
 app.addEventListener("pointerdown", () => { if (concertTimer) stopConcert(); }, {capture:true, passive:true});
 function openDiary(){
   const ks = Object.keys(S.diary || {}).sort().reverse(), firstK = ks[ks.length - 1];
-  S.diarySeen = Date.now(); save(); renderDiaryCard();
+  S.diarySeen = Date.now(); save();
+  // Preserve the actual button so Escape can return focus to it.
+  const book = $("#diaryG .desk-book");
+  if (book){
+    book.classList.remove("fresh");
+    book.setAttribute("aria-label",book.getAttribute("aria-label").replace(", есть новая запись",""));
+  }
   openSheet("Дневник Алисы", body => {
     const content = document.createElement("div");
     content.className = "diary-content";
@@ -5727,9 +6718,9 @@ function maybeGift(){
 }
 
 /* =================== ФОТОБУДКА =================== */
-const SNAP_KEY = "alisa-diaries-snaps", SNAP_MAX = 9;
 function loadSnaps(){ try { const a = JSON.parse(localStorage.getItem(SNAP_KEY) || "[]"); return Array.isArray(a) ? a.filter(x => x && typeof x.src === "string") : []; } catch(e){ return []; } }
 function storeSnaps(a, trim = true){
+  if(progress.locked) return false;
   if (!a.length){ try { localStorage.removeItem(SNAP_KEY); return true; } catch(e){ return false; } }
   while (a.length){
     try { localStorage.setItem(SNAP_KEY, JSON.stringify(a)); return true; } catch(e){
@@ -5820,6 +6811,11 @@ function openSnap(i){
   const w = document.createElement("div"); w.className = "snapview";
   w.innerHTML = '<img alt="Снимок котиков"><div class="row-btns"><button class="btn ghost" data-a="del"><svg class="ico"><use href="#i-trash"/></svg><span>Удалить</span></button><button class="btn" data-a="share"><svg class="ico"><use href="#i-share"/></svg><span>Сохранить</span></button></div>';
   w.querySelector("img").src = s.src; v.appendChild(w);
+  const close = document.createElement("button");
+  close.className = "round viewer-close";
+  close.setAttribute("aria-label","Закрыть фото");
+  close.innerHTML = '<svg class="ico"><use href="#i-x"/></svg>';
+  v.append(close);
   v.classList.add("on"); snd.sheet(true);
   w.onclick = ev => { ev.stopPropagation(); const b = ev.target.closest("button"); if (!b) return;
     if (b.dataset.a === "share"){ snd.tap(); shareSnap(s); return; }
@@ -6061,7 +7057,7 @@ function finale(ep, onDone){
 }
 function backCat(c, k){
   return `<svg class="ecat ${k}" viewBox="36 39 128 194" aria-hidden="true">
-    <g class="etail" transform="${k === "a" ? "" : "translate(200 0) scale(-1 1)"}">${sketchSVG("tail",c)}</g>
+    <g transform="${k === "a" ? "" : "translate(200 0) scale(-1 1)"}"><g class="etail">${sketchSVG("tail",c)}</g></g>
     ${sketchSVG("body",c)}
     <g class="ehead"><g transform="translate(100 139) scale(${catHeadWidth(k === "l")} ${k === "l" ? .89 : 1}) translate(-100 -139)">
     ${sketchSVG(k === "l" ? "lapEarL" : "earL",c)}${sketchSVG("earR",c)}${sketchSVG("face",c)}</g></g></svg>`;
@@ -6069,27 +7065,54 @@ function backCat(c, k){
 function playEpilogue(){
   if ($("#epi") || app.classList.contains("epi-rise")) return;
   S.epi = 1; S.season1Done = true; dayNote().epi = 1; hud(); save();
+  if (openSh) closeSheet();
   if (reduced()) return showEpilogue();
   /* интерфейс гаснет, камера за 0,9 с уходит вверх: холмы и дом опускаются за край, луна и звёзды приближаются */
-  if (openSh) closeSheet();
   app.classList.add("epi-rise"); camTo(null, "epi"); snd.sheet(true);
   setTimeout(showEpilogue, 760);
 }
 function showEpilogue(){
   if ($("#epi")) return;
   const ep = document.createElement("div"); ep.id = "epi"; ep.className = "epi"; ep.setAttribute("role", "dialog"); ep.setAttribute("aria-label", "Эпилог");
-  let stars = ""; for (let i = 0; i < 46; i++) stars += `<i style="left:${(Math.random()*100).toFixed(1)}%;top:${(Math.random()*58).toFixed(1)}%;animation-delay:${(Math.random()*4).toFixed(2)}s;opacity:${(.3 + Math.random()*.7).toFixed(2)}"></i>`;
+  let stars = ""; for (let i = 0; i < (gardenLayout.matches ? 146 : 46); i++) stars += `<i style="left:${(Math.random()*100).toFixed(1)}%;top:${(Math.random()*58).toFixed(1)}%;animation-delay:${(Math.random()*4).toFixed(2)}s;opacity:${(.3 + Math.random()*.7).toFixed(2)}"></i>`;
   ep.innerHTML = `<div class="esky">${stars}</div><div class="emoon"></div><div class="eshoot"></div>
-    <svg class="ehills" viewBox="0 0 440 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#2a1838" d="M0 70 Q60 40 120 62 T240 52 T360 64 T440 48 V120 H0Z"/><path fill="#1c1029" d="M0 92 L18 70 L30 92 L44 62 L58 92 L70 76 L84 92 L330 92 L344 66 L356 92 L372 58 L386 92 L400 74 L414 92 L440 80 V120 H0Z"/></svg>
+    <svg class="ehills" viewBox="0 0 440 120" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#2a1838" d="M-740 63 Q-672 16 -596 48 T-442 52 C-363 10 -332 24 -266 56 S-176 48 -121 70 Q-60 100 0 70 Q60 40 120 62 T240 52 T360 64 T440 48 C451 15 500 20 550 50 S664 84 730 46 S846 38 912 58 S1060 12 1180 52 V120 H-740Z"/>
+      <g fill="#21132f">
+        <path d="M-435 102 V66 L-415 45 L-395 66 V102 M-324 103 V70 L-308 56 L-292 70 V103 M-242 99 V68 L-226 53 L-218 61 V51 H-213 V65 L-209 68 V99 M-181 102 V78 L-169 65 L-157 78 V102 M532 105 V67 L552 44 L572 67 V105 M614 100 V77 L629 61 L645 77 V100 M698 94 V55 L714 39 L730 55 V94 M825 102 V69 L842 51 L859 69 V102"/>
+        <path fill="#eab986" opacity=".8" d="M-420 67h5v7h-5z M-311 73h4v6h-4z M-233 71h5v7h-5z M-222 71h5v7h-5z M-171 80h4v6h-4z M549 61h5v7h-5z M557 76h4v6h-4z M623 80h4v6h-4z M709 59h4v6h-4z M717 59h4v6h-4z M842 73h5v7h-5z"/>
+      </g>
+      <path fill="#1c1029" d="M-740 84 L-670 80 -646 44 -628 73 -607 32 -580 81 -515 85 -498 47 -478 80 -452 21 -430 82 -371 86 -352 47 -335 83 -309 91 -284 76 -267 33 -248 81 -202 90 -193 68 -181 92 -148 92 -131 65 -114 92 -96 54 -79 92 -70 76 -58 92 -39 48 -22 92 -10 78 0 92 L18 70 L30 92 L44 62 L58 92 L70 76 L84 92 L330 92 L344 66 L356 92 L372 58 L386 92 L400 74 L414 92 L440 80 451 51 469 84 484 63 495 88 510 42 530 88 575 94 591 65 604 92 648 91 667 49 683 84 731 78 750 28 771 78 790 44 813 88 866 86 887 40 908 88 944 64 960 82 1010 80 1040 36 1062 82 1112 55 1180 90 V120 H-740Z"/>
+    </svg>
     <div class="eroof"><i class="echim"></i></div><div class="ecats">${backCat(CONFIG.alisa, "a")}${backCat(CONFIG.lapula, "l")}</div>
     <div class="ecred"></div>
     <button class="round lg eclose" aria-label="Закрыть эпилог"><svg class="ico"><use href="#i-x"/></svg></button>
     <div class="etap">коснись, чтобы дальше</div>`;
+  const previous = document.activeElement;
   app.appendChild(ep);
+  const frameRoof = () => {
+    const wide = gardenLayout.matches, hills = ep.querySelector(".ehills");
+    hills.setAttribute("viewBox", wide ? "-740 0 1920 120" : "0 0 440 120");
+    hills.setAttribute("preserveAspectRatio", wide ? "xMidYMax slice" : "none");
+    ep.querySelector(".etap").textContent = wide ? "Щелчок или пробел, чтобы продолжить" : "коснись, чтобы дальше";
+  };
+  frameRoof();
+  gardenLayout.addEventListener("change",frameRoof);
+  ep.tabIndex=-1;
+  ep.focus({preventScroll:true});
+  ep.onkeydown = e => {
+    if (e.target===ep && ["Enter"," "].includes(e.key)){
+      e.preventDefault();
+      if (!e.repeat) ep.click();
+    }
+  };
   let si = -1, timer = 0, done = false, ePurr = null, phase = "poem", scene = null;
   const close = () => { if (done) return; done = true; clearTimeout(timer); ePurr && ePurr.stop(); snd.sheet(false);
     app.classList.remove("epi-rise"); camTo(null, "");                                   /* камера возвращается, пока сцена гаснет */
-    ep.classList.add("out"); setTimeout(() => ep.remove(), 900); };
+    gardenLayout.removeEventListener("change",frameRoof);
+    ep.classList.add("out"); ep.inert=true;
+    previous?.focus({preventScroll:true});
+    setTimeout(() => ep.remove(), 900); };
   ep.querySelector(".eclose").onclick = e => { e.stopPropagation(); close(); };
   /* титры по одной карточке под словами из сердечек и звёзд */
   let ci = -1;
@@ -6701,6 +7724,7 @@ function startLevel(L, fromEl){
   $("#gTitle").textContent = L.t; stat();
   $("#result").classList.remove("on");
   const area = resetGameArea(), tok = ++gameTok;
+  area.dataset.level = L.n;
   const open = () => {
     if (tok !== gameTok) return;
     game.classList.add("on"); setTimeout(() => { if (tok === gameTok && game.classList.contains("on")) app.classList.add("game-on"); }, 650);
@@ -6724,7 +7748,7 @@ function startLevel(L, fromEl){
   fromEl.style.visibility = "hidden";
   anim.onfinish = () => { open(); setTimeout(() => { z.style.display = "none"; fromEl.style.visibility = ""; }, 380); };
 }
-function stopLevel(){ if (cleanup){ try { cleanup(); } catch(e){} cleanup = null; } }
+function stopLevel(){ $("#garea").releaseLayout?.(); levelTime.reset(); if (cleanup){ try { cleanup(); } catch(e){} cleanup = null; } }
 function exitLevel(){
   stopLevel(); const game = $("#game"), tok = ++gameTok; app.classList.remove("game-on");
   const toHome = quarrelExit();
@@ -6752,16 +7776,17 @@ function stat(...fields){
 }
 
 function intro(area, L, text, onGo){
+  if (gardenLayout.matches) text=desktopRules[L.n-1] || text;
   const d = document.createElement("div"); d.className = "overlay on";
   d.innerHTML = '<div class="panel"><span class="big e"></span><div class="ptag"></div><h4></h4><p></p><div class="row-btns"><button class="btn go">Поехали</button></div></div>';
   d.querySelector(".big").textContent = L.e; d.querySelector(".ptag").textContent = "Эпизод " + L.n + " · " + L.tag; d.querySelector("h4").textContent = L.t; d.querySelector("p").textContent = text;
   { const pk = perkPills(L.n); if (pk) d.querySelector("p").after(pk); }
   area.appendChild(d);
   const go = d.querySelector(".go");
-  go.onclick = e => { e.stopPropagation(); onGo(); if (reduced() || !d.animate){ d.remove(); return; }
+  go.onclick = e => { e.stopPropagation(); d.inert=true; area.tabIndex=0; area.focus({preventScroll:true}); onGo(); if (reduced() || !d.animate){ d.remove(); return; }
     d.style.pointerEvents = "none"; d.querySelector(".panel").animate([{transform:"none", opacity:1}, {transform:"scale(.9) translateY(10px)", opacity:0}], {duration:260, easing:"cubic-bezier(.4,0,.6,1)", fill:"forwards"});
     d.animate([{opacity:1}, {opacity:0}], {duration:300, fill:"forwards"}).onfinish = () => d.remove(); };
-  setTimeout(() => go.focus(), 60);
+  go.focus({preventScroll:true});
 }
 
 function recordLevel(stars){
@@ -6816,10 +7841,10 @@ function finish(stars, text, recorded, bonus = 0, {onBonus, namedNext = false} =
   bonusButton.onclick = onBonus ? () => {
     if (!visibleResult()) return;
     bonusButton.onclick = null; bonusButton.hidden = true; panel.classList.remove("on");
-    onBonus();
+    $("#garea").focus({preventScroll:true}); onBonus();
   } : null;
   panel.classList.add("on");
-  if (namedNext) rN.focus({preventScroll:true});
+  focusInside(panel);
   if (stars > 0) snd.fanfare(); else snd.wrong();
   if (!namedNext) [...rs.children].forEach((s,i) => setTimeout(() => {
     if (!visibleResult()) return;
@@ -6883,9 +7908,24 @@ function drawCatCanvas(g, x, y, c, s=1, sx=1, sy=1){
 function setupCanvas(area){
   const cv = document.createElement("canvas"); cv.className = "c"; area.appendChild(cv);
   const g = cv.getContext("2d"); const st = {cv, g, W:0, H:0};
-  st.fit = () => { const dpr = Math.min(2, devicePixelRatio||1); st.W = area.clientWidth; st.H = area.clientHeight; if (cv.width === Math.floor(st.W*dpr) && cv.height === Math.floor(st.H*dpr) && st.dpr === dpr) return;
-    st.dpr = dpr; cv.width = st.W*dpr; cv.height = st.H*dpr; g.setTransform(dpr,0,0,dpr,0,0); };
-  st.fit(); addEventListener("resize", st.fit);
+  st.fit = () => {
+    const dpr = Math.min(2,devicePixelRatio||1), W = area.clientWidth, H = area.clientHeight;
+    if (!W || !H || (W===st.W && H===st.H && dpr===st.dpr)) return;
+    const old = {W:st.W,H:st.H};
+    let frozen;
+    if (old.W && levelTime.paused){
+      frozen=document.createElement("canvas");
+      frozen.width=cv.width; frozen.height=cv.height;
+      frozen.getContext("2d").drawImage(cv,0,0);
+    }
+    Object.assign(st,{W,H,dpr});
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+    g.setTransform(dpr,0,0,dpr,0,0);
+    if (frozen) g.drawImage(frozen,0,0,W,H);
+    if (old.W) st.layout?.(old);
+  };
+  st.fit();
+  watchField(area,st.fit);
   return st;
 }
 
@@ -6893,8 +7933,8 @@ function setupCanvas(area){
 /* баннер, который сам гаснет */
 function flashBanner(area, text, ms = 2300){
   const old = area.querySelector(".lvbanner"); if (old && old._h){ old._h.cancel(); old._h = null; }
-  const b = lvBanner(area, text); clearTimeout(b._t);
-  b._t = setTimeout(() => { if (b.isConnected) b._h = b.animate([{opacity:1}, {opacity:0}], {duration:450, fill:"forwards"}); }, ms);
+  const b = lvBanner(area, text); levelTime.cancel(b._t);
+  b._t = levelTime.delay(() => { if (b.isConnected) b._h = b.animate([{opacity:1}, {opacity:0}], {duration:450, fill:"forwards"}); }, ms);
   return b;
 }
 let goldFishSprite = null;
@@ -6922,6 +7962,17 @@ function lvlHunt(area, done){
   let capeUp = perk("cape", 1);
   const mintAt = [9.5 + Math.random()*2, 18 + Math.random()*2.5], goldAt = 24.5 + Math.random()*2.5; let mintN = 0, goldN = 0;
   const lap = {x: C.W + 50, tx: C.W + 50, on: false, gone: false, out: false, squash: 0, run: 0};
+  C.layout = old => {
+    const sx=C.W/old.W, sy=(C.H-20)/(old.H-20);
+    px*=sx; tx*=sx; lap.x*=sx; lap.tx*=sx;
+    for(const it of items){
+      it.x*=sx;
+      if (it.x0!=null) it.x0*=sx;
+      it.y=(it.y+20)*sy-20;
+    }
+    draw();
+  };
+  const fallScale = () => gardenLayout.matches ? (C.H-20)/620 : 1;
   const move = e => { const r = cv.getBoundingClientRect(); tx = Math.max(30, Math.min(C.W-30, e.clientX - r.left)); };
   cv.addEventListener("pointermove", move); cv.addEventListener("pointerdown", move);
   const kd = e => { keys[e.key] = true; }, ku = e => { keys[e.key] = false; };
@@ -6984,14 +8035,14 @@ function lvlHunt(area, done){
     if (!lap.out){
       let best = null, bt = 1e9;
       for (const it of items){ if (!(it.v > 0)) continue;
-        const tl = (cy - 30 - it.y) / (it.vy * ts); if (tl < -.05) continue;
+        const tl = (cy - 30 - it.y) / (it.vy * ts * fallScale()); if (tl < -.05) continue;
         if (Math.abs(it.x - lap.x) / 175 > tl + .12) continue;
         if (Math.abs(it.x - px) < 60) continue; /* то, что падает на Алису, она не трогает */
         if ((lap.x - px) * (it.x - px) < 0) continue; /* через Алису не пробежать */
         if (tl < bt){ bt = tl; best = it; } }
       if (best) lap.tx = Math.max(26, Math.min(C.W - 26, best.x));
     }
-    const d = lap.tx - lap.x, stp = 175 * dt * (lap.out ? 1.5 : 1);
+    const d = lap.tx - lap.x, stp = Math.max(175,C.W*.42) * dt * (lap.out ? 1.5 : 1);
     lap.x += Math.abs(d) < stp ? d : Math.sign(d) * stp; if (Math.abs(d) > 2) lap.run += dt * 16;
     /* две кошки не стоят друг в друге: Алиса отодвигает Лапулю, у стены та перебегает на другую сторону */
     if (!lap.out && Math.abs(lap.x - px) < 62){ let side = Math.sign(lap.x - px) || 1, nx = px + side*62;
@@ -7002,10 +8053,10 @@ function lvlHunt(area, done){
   }
   function frame(now){
     const dt = Math.min(.05, (now - last)/1000); last = now;
-    if (freeze > 0){ freeze -= dt; raf = requestAnimationFrame(frame); return; }
+    if (freeze > 0){ freeze -= dt; raf = levelTime.frame(frame); return; }
     clock += dt;
-    if (keys.ArrowLeft) tx = Math.max(30, tx - 420*dt);
-    if (keys.ArrowRight) tx = Math.min(C.W-30, tx + 420*dt);
+    if (keys.ArrowLeft) tx = Math.max(30, tx - Math.max(420,C.W*1.1)*dt);
+    if (keys.ArrowRight) tx = Math.min(C.W-30, tx + Math.max(420,C.W*1.1)*dt);
     const prev = px; px += (tx - px) * Math.min(1, dt*14);
     tilt += (((px - prev)/Math.max(dt,.001))*.0004 - tilt) * Math.min(1, dt*10); tilt = Math.max(-.25, Math.min(.25, tilt));
     if (squash > 0) squash = Math.max(0, squash - dt*4);
@@ -7031,7 +8082,7 @@ function lvlHunt(area, done){
     const cy = C.H - 40;
     lapThink(dt, ts, cy);
     items = items.filter(it => {
-      it.age += dt * ts; it.y += it.vy*dt*ts;
+      it.age += dt * ts; it.y += it.vy*dt*ts*fallScale();
       if (it.kind === "gold") it.x = Math.max(24, Math.min(C.W - 24, it.x0 + Math.sin(it.age*3.2) * Math.min(70, C.W*.18)));
       else if (mint > 0 && it.v > 0 && it.y > 40) it.x += (px - it.x) * Math.min(1, dt*2.6);
       if (it.y > cy - 50 && it.y < cy + 6 && Math.abs(it.x - px) < 38){
@@ -7072,17 +8123,17 @@ function lvlHunt(area, done){
       bonus.offer(st, lives <= 0 ? "Вербена победила. Набрано " + score + ". Чтобы получить первую звезду, доживи до конца раунда." : "Набрано " + score + "." + tail + (st < 3 ? " Три звезды с " + HUNT3 + "." : ""), () => {
         items = []; time = 10; spawn = 0; finale = blood = false; mint = slow = hurt = 0;
         area.classList.remove("bloodmoon");
-        upd(); raf = requestAnimationFrame(now => { last = now; frame(now); });
+        upd(); raf = levelTime.frame(now => { last = now; frame(now); });
       });
       return;
     }
-    raf = requestAnimationFrame(frame);
+    raf = levelTime.frame(frame);
   }
   draw();
   intro(area, LEVELS[0], "Веди Алису пальцем и лови лакомства: 🐟 +1, 🦐 +2, 🍣 +3. Вербена 🪻 отнимает сердце. Лови без пауз: с пятого подряд ×2, с десятого ×3. Мята 🌿 притягивает еду.", () => {
-    raf = requestAnimationFrame(t => { last = t; frame(t); });
+    raf = levelTime.frame(t => { last = t; frame(t); });
   });
-  return () => { cancelAnimationFrame(raf); removeEventListener("resize", C.fit); removeEventListener("keydown", kd); removeEventListener("keyup", ku); };
+  return () => { levelTime.cancel(raf); removeEventListener("keydown", kd); removeEventListener("keyup", ku); };
 }
 
 /* ---------- 2: кольцо (напёрстки) ---------- */
@@ -7108,15 +8159,23 @@ function lvlShell(area, done){
   const ringEl = wrap.querySelector(".sh-ring"), pawEl = wrap.querySelector(".sh-paw");
   let gobs = [], round = -1, found = 0, state = "idle", alive = true, tok = 0, W = 0, H = 0, gw = 80;
   const upd = () => stat("💍", found + "/" + SHELL_ROUNDS.length, "🍷", Math.max(1, round + 1) + "/" + SHELL_ROUNDS.length); upd();
-  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const wait = ms => new Promise(r => levelTime.delay(r, ms));
   const alivep = t => alive && t === tok;
   const slotX = (i, n) => { const gap = Math.min(gw*1.32, (W - 24)/n); return W/2 + (i - (n - 1)/2)*gap; };
   const baseY = () => H*.6;
   const place = (g, x, lift = 0) => { g.x = x; g.el.style.transform = `translate(${(x - gw/2).toFixed(1)}px,${(baseY() - gw*1.3 - lift).toFixed(1)}px)`; };
   function layout(){
-    W = wrap.clientWidth; H = wrap.clientHeight; gw = Math.max(66, Math.min(116, W/(gobs.length > 3 ? 4.5 : 3.5), H*.2));
+    W = wrap.clientWidth; H = wrap.clientHeight; gw = Math.max(66, Math.min(gardenLayout.matches ? 192 : 116, W/(gobs.length > 3 ? 4.5 : 3.5), H*.2));
     wrap.style.setProperty("--gw", gw + "px");
-    gobs.forEach(g => place(g, slotX(g.slot, gobs.length)));
+    gobs.forEach(g => {
+      place(g,slotX(g.slot,gobs.length),g.up ? gw*.62 : 0);
+      if (g.up && g.ring) showRing(g);
+      // A resize during a shuffle must never restore the old pixel endpoints.
+      if (g.motion){
+        if (levelTime.paused) g.motion.effect.setKeyframes([]);
+        else g.motion.finish();
+      }
+    });
   }
   function build(n){
     gobs.forEach(g => g.el.remove()); gobs = [];
@@ -7132,9 +8191,11 @@ function lvlShell(area, done){
   async function lift(g, up, ms = 320){
     const from = g.el.style.transform, x = g.x, y0 = baseY() - gw*1.3;
     if (up){ if (g.ring) showRing(g); clink(); }
-    const a = g.el.animate([{transform: from}, {transform: `translate(${(x - gw/2).toFixed(1)}px,${(y0 - (up ? gw*.62 : 0)).toFixed(1)}px) rotate(${up ? -6 : 0}deg)`}], {duration: reduced() ? 1 : ms, easing: up ? "cubic-bezier(.2,.9,.3,1.2)" : "cubic-bezier(.5,0,.8,.4)", fill: "forwards"});
-    await a.finished.catch(() => {}); g.el.style.transform = `translate(${(x - gw/2).toFixed(1)}px,${(y0 - (up ? gw*.62 : 0)).toFixed(1)}px) rotate(${up ? -6 : 0}deg)`; a.cancel();
-    if (!up){ place(g, x); hideRing(); }
+    g.up = up;
+    const a = g.motion = g.el.animate([{transform: from}, {transform: `translate(${(x - gw/2).toFixed(1)}px,${(y0 - (up ? gw*.62 : 0)).toFixed(1)}px) rotate(${up ? -6 : 0}deg)`}], {duration: reduced() ? 1 : ms, easing: up ? "cubic-bezier(.2,.9,.3,1.2)" : "cubic-bezier(.5,0,.8,.4)", fill: "forwards"});
+    await a.finished.catch(() => {}); a.cancel(); g.motion = null;
+    place(g,slotX(g.slot,gobs.length),up ? gw*.62 : 0);
+    if (!up) hideRing();
   }
   function showRing(g){ ringEl.style.width = (gw*.52) + "px"; ringEl.style.transform = `translate(${(g.x - gw*.26).toFixed(1)}px,${(baseY() - gw*.38).toFixed(1)}px)`; ringEl.classList.add("on"); }
   function hideRing(){ ringEl.classList.remove("on"); }
@@ -7145,8 +8206,9 @@ function lvlShell(area, done){
       return g.el.animate([{transform: `translate(${(from - gw/2).toFixed(1)}px,${y0}px)`}, {transform: `translate(${((from + to)/2 - gw/2).toFixed(1)}px,${(y0 + dy).toFixed(1)}px) scale(${front ? 1.07 : .93})`}, {transform: `translate(${(to - gw/2).toFixed(1)}px,${y0}px)`}],
         {duration: ms, easing: "ease-in-out", fill: "forwards"}); };
     const A = mk(a, xa, xb, arc*.55, true), B = mk(b, xb, xa, -arc, false);
+    a.motion=A; b.motion=B;
     [a.slot, b.slot] = [b.slot, a.slot];
-    return Promise.all([A.finished, B.finished]).catch(() => {}).then(() => { place(a, xb); place(b, xa); A.cancel(); B.cancel(); a.el.style.zIndex = b.el.style.zIndex = ""; });
+    return Promise.all([A.finished, B.finished]).catch(() => {}).then(() => { place(a, slotX(a.slot,n)); place(b, slotX(b.slot,n)); A.cancel(); B.cancel(); a.motion=b.motion=null; a.el.style.zIndex = b.el.style.zIndex = ""; });
   }
   const bySlot = s => gobs.find(g => g.slot === s);
   function pairs(n, dbl, last){
@@ -7184,7 +8246,7 @@ function lvlShell(area, done){
     }
     if (R.paw){ await wait(250); await pawSwap(t); if (!alivep(t)) return; }
     state = "pick"; wrap.classList.add("pick"); haptic(6);
-    if (round === SHELL_ROUNDS.length - 1 && perk("ring", 2)){ const rg = gobs.find(g => g.ring); if (rg){ rg.el.classList.add("ringhint"); setTimeout(() => rg.el.classList.remove("ringhint"), 950); } }
+    if (round === SHELL_ROUNDS.length - 1 && perk("ring", 2)){ const rg = gobs.find(g => g.ring); if (rg){ rg.el.classList.add("ringhint"); levelTime.delay(() => rg.el.classList.remove("ringhint"), 950); } }
     lvBanner(area, "Где кольцо?");
   }
   async function pick(g){
@@ -7202,13 +8264,13 @@ function lvlShell(area, done){
   function end(){
     alive = false; state = "end";
     const N = SHELL_ROUNDS.length, st = found >= N - 1 ? 3 : found >= 4 ? 2 : 1;
-    setTimeout(() => done(st, `Кольцо найдено ${found} из ${N}. Три звезды за ${N - 1} из ${N}.`), 500);
+    levelTime.delay(() => done(st, `Кольцо найдено ${found} из ${N}. Три звезды за ${N - 1} из ${N}.`), 500);
   }
-  addEventListener("resize", layout);
+  watchField(area,layout);
   area.__shell = {get gobs(){ return gobs; }, get state(){ return state; }, get round(){ return round; }, get found(){ return found; }};
   build(3);
   intro(area, LEVELS[1], "Деймон прячет кольцо дневного света под бокал и перемешивает. Следи глазами и тапни бокал, под которым кольцо. Семь раундов, дальше быстрее.", () => { playRound(); });
-  return () => { alive = false; tok++; removeEventListener("resize", layout); };
+  return () => { alive = false; tok++;  };
 }
 
 /* ---------- 3: астрал (тёмный дом) ---------- */
@@ -7239,6 +8301,14 @@ function lvlAstral(area, done){
   const NEED = 4, BEAMK = perk("mask", 3) ? 1.2 : 1, R0 = () => Math.min(W, H)*.3*BEAMK*(bonus.active ? .65 : 1);
   const upd = () => bonus.hud(time, "🐱", found + "/" + NEED); upd();
   function layout(){
+    if(W && H){
+      const sx=view.clientWidth/W, sy=view.clientHeight/H;
+      fx*=sx; fy*=sy; pan*=sx;
+      for(const mark of prints.children){
+        mark.style.left=parseFloat(mark.style.left)*sx+"px";
+        mark.style.top=parseFloat(mark.style.top)*sy+"px";
+      }
+    }
     W = view.clientWidth; H = view.clientHeight; RW = W*2.1; room.style.width = RW + "px";
     objs.forEach(o => { o.el.style.left = (o.x*RW - o.s/2) + "px"; o.el.style.top = (o.y*H - o.s/2) + "px"; });
     [ali, lap].forEach(c => c.spot >= 0 && setSpot(c, c.spot, true));
@@ -7267,33 +8337,44 @@ function lvlAstral(area, done){
   const light = e => { const r = view.getBoundingClientRect(); fx = e.clientX - r.left; fy = e.clientY - r.top; };
   view.addEventListener("pointerdown", e => { down = true; light(e); }); view.addEventListener("pointermove", light);
   const up = () => { down = false; }; addEventListener("pointerup", up); addEventListener("pointercancel", up);
+  fieldKey(area,key=>{
+    const d=Math.min(W,H)*.07;
+    if(key==="ArrowLeft") fx=Math.max(0,fx-d);
+    else if(key==="ArrowRight") fx=Math.min(W,fx+d);
+    else if(key==="ArrowUp") fy=Math.max(0,fy-d);
+    else if(key==="ArrowDown") fy=Math.min(H,fy+d);
+    else if(key==="Enter"||key===" "){
+      const r=view.getBoundingClientRect(), near=[ali,lap].sort((a,b)=>Math.hypot(a.x-pan-fx,a.y-fy)-Math.hypot(b.x-pan-fx,b.y-fy))[0];
+      if(lit(near)) near.el.dispatchEvent(new PointerEvent("pointerdown",{clientX:r.left+fx,clientY:r.top+fy}));
+    } else return false;
+  });
   const lit = c => Math.hypot(c.x - pan - fx, c.y + 6 - fy) < R0()*(dim > 0 ? .55 : .72);
   ali.el.addEventListener("pointerdown", e => { e.stopPropagation(); light(e); if (!alive || !lit(ali)) return;
     found++; upd(); snd.collect(true); haptic(20); const [x, y] = centerOf(ali.el); FX.burst(x, y, {emojis: ["✨", "💛"], n: 12, size: [12, 22], grav: 200});
     if (bonus.active){ bonus.gain(3); hide(ali, lap); litT = 0; return; }
     if (found >= NEED) return end(true);
     flashBanner(area, ["Нашлась. Прячется снова", "Ещё раз. Она уже убежала", "Почти всё"][Math.min(2, found - 1)], 1500);
-    if (found === 2){ surge = true; setTimeout(powerSurge, 700); } else hide(ali, lap);
+    if (found === 2){ surge = true; levelTime.delay(powerSurge, 700); } else hide(ali, lap);
     litT = 0; });
   lap.el.addEventListener("pointerdown", e => { e.stopPropagation(); light(e); if (!alive || !lit(lap) || lapCool > 0) return;
     if (bonus.active){ bonus.failed = true; end(false); return; }
-    lapCool = 1.2; time = Math.max(0, time - 3); upd(); snd.hmph(); haptic(14); shake(lap.el, 4); flashBanner(area, "Это Лапуля. У неё глаза янтарные. −3 с", 1700); setTimeout(() => alive && hide(lap, ali), 600); });
+    lapCool = 1.2; time = Math.max(0, time - 3); upd(); snd.hmph(); haptic(14); shake(lap.el, 4); flashBanner(area, "Это Лапуля. У неё глаза янтарные. −3 с", 1700); levelTime.delay(() => alive && hide(lap, ali), 600); });
   /* скачок напряжения: всё видно полсекунды, потом темнее, луч меньше, и Алиса в другой половине дома */
   function powerSurge(){
     if (!alive) return; surge = true; snd.thunder(); haptic([20, 40, 20]); view.classList.add("surge");
     flashBanner(area, "Свет мигнул. Фонарик садится", 2200);
-    setTimeout(() => { view.classList.remove("surge"); surge = false; dim = 9;
+    levelTime.delay(() => { view.classList.remove("surge"); surge = false; dim = 9;
       const far = ASTRAL_SPOTS.map((_, i) => i).filter(i => Math.abs(spotXY(i)[0] - (pan + W/2)) > RW*.35 && i !== lap.spot);
       const [ox, oy] = [ali.x, ali.y]; setSpot(ali, far.length ? far[Math.floor(Math.random()*far.length)] : freeSpot([ali.spot, lap.spot])); trail(ox, oy, ali.x, ali.y); }, 520);
   }
   function end(ok){
-    if (!alive) return; alive = false; cancelAnimationFrame(raf); purr && purr.stop(); purr = null;
+    if (!alive) return; alive = false; levelTime.cancel(raf); purr && purr.stop(); purr = null;
     if (bonus.active) return bonus.end();
     const st = !ok ? 0 : time >= 26 ? 3 : time >= 12 ? 2 : 1;
     bonus.offer(st, ok ? `Нашлась ${NEED} раза, осталось ${Math.ceil(time)} с. Три звезды с 26 с в запасе.` : "Алиса спряталась слишком хорошо. Попробуй ещё.", () => {
       alive = true; time = 10; dim = lapCool = litT = 0;
       hide(ali, lap); hide(lap, ali); purr = startPurr(.02); upd();
-      raf = requestAnimationFrame(now => { last = now; frame(now); });
+      raf = levelTime.frame(now => { last = now; frame(now); });
     });
   }
   function frame(now){
@@ -7315,18 +8396,18 @@ function lvlAstral(area, done){
     else { litT = Math.max(0, litT - dt*2); ali.el.classList.remove("seen"); }
     /* в темноте иногда блестят глаза: у Алисы жёлто-зелёные, у Лапули янтарные */
     if (Math.random() < dt*.42){ const c = Math.random() < .65 ? ali : lap, gx = c.x - pan; if (gx > 10 && gx < W - 10){ const gl = document.createElement("i"); gl.className = "aglint"; gl.style.setProperty("--ge", CONFIG[c === ali ? "alisa" : "lapula"].eyes);
-      gl.style.left = gx + "px"; gl.style.top = (c.y + 9) + "px"; gl.innerHTML = "<b></b><b></b>"; view.appendChild(gl); setTimeout(() => gl.remove(), 1300); } }
+      gl.style.left = gx + "px"; gl.style.top = (c.y + 9) + "px"; gl.innerHTML = "<b></b><b></b>"; view.appendChild(gl); levelTime.delay(() => gl.remove(), 1300); } }
     if (Math.floor(time*4) % 2 === 0) upd();
     if (time <= 0){ time = 0; upd(); return end(false); }
-    raf = requestAnimationFrame(frame);
+    raf = levelTime.frame(frame);
   }
   area.__astral = {ali, lap, get pan(){ return pan; }, get W(){ return W; }, get H(){ return H; }, get alive(){ return alive; }, get found(){ return found; }, aim(x, y){ fx = x; fy = y; }, view};
-  addEventListener("resize", layout); layout();
+  watchField(area,layout); layout();
   pan = 0; fx = W/2; fy = H*.55; hide(ali, lap, true); hide(lap, ali, true); prints.innerHTML = "";
   intro(area, LEVELS[2], "Свет погас. Где палец, там фонарик, у края экрана комната едет дальше. Ближе к Алисе луч теплеет и мурчание громче. Нашла — тапни. Долго светить нельзя: убежит. Глаза Лапули янтарные, её не трогай.", () => {
-    alive = true; purr = startPurr(.02); raf = requestAnimationFrame(t => { last = t; frame(t); });
+    alive = true; purr = startPurr(.02); raf = levelTime.frame(t => { last = t; frame(t); });
   });
-  return () => { alive = false; cancelAnimationFrame(raf); purr && purr.stop(); removeEventListener("resize", layout); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
+  return () => { alive = false; levelTime.cancel(raf); purr && purr.stop();  removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
 }
 
 /* ---------- 4: можно или нельзя (сортировка) ---------- */
@@ -7363,7 +8444,16 @@ function lvlRules(area, done){
   const phase = () => { const e = SORT_DUR - time; return e < 14 ? 0 : e < 30 ? 1 : e < 44 ? 2 : 3; };
   const fallMs = () => bonus.active ? 2.3 : [6.4, 4.8, 4.4, 3.4][phase()], maxFly = () => [1, 2, 2, 3][phase()], gapS = () => bonus.active ? .78 : [2.4, 1.7, 1.8, 1.15][phase()];
   function layout(){
-    W = wrap.clientWidth; H = wrap.clientHeight; const cw = Math.min(150, (W - 48)/2);
+    const oldW=W,oldH=H;
+    W = wrap.clientWidth; H = wrap.clientHeight;
+    if (oldW && oldH && (oldW!==W || oldH!==H)){
+      const sy=(H-125)/Math.max(1,oldH-125);
+      for(const it of items){
+        if(it.gone) continue;
+        it.x+= (W-oldW)/2; it.v*=sy; it.y=(it.y+80)*sy-80; draw(it);
+      }
+    }
+    const cw = Math.min(150, (W - 48)/2);
     wrap.style.setProperty("--cw", cw + "px");
     const yes = swapped ? 16 : W - 16 - cw, no = swapped ? W - 16 - cw : 16;
     chYes.style.transform = `translateX(${yes}px)`; chNo.style.transform = `translateX(${no}px)`;
@@ -7378,7 +8468,7 @@ function lvlRules(area, done){
   }
   const draw = it => { it.el.style.transform = `translate(${(it.x - 75).toFixed(1)}px,${it.y.toFixed(1)}px) rotate(${it.rot.toFixed(1)}deg)`; };
   const target = () => items.filter(i => !i.gone).sort((a, b) => b.y - a.y)[0];
-  function say(t){ why.textContent = t; restartClass(why, "on"); clearTimeout(whyT); whyT = setTimeout(() => why.classList.remove("on"), 1700); }
+  function say(t){ why.textContent = t; restartClass(why, "on"); levelTime.cancel(whyT); whyT = levelTime.delay(() => why.classList.remove("on"), 1700); }
   /* бросок: карточка летит в сундук по дуге */
   function toss(yes){
     if (!alive) return; const it = target(); if (!it) return;
@@ -7413,15 +8503,15 @@ function lvlRules(area, done){
   wrap.addEventListener("pointerdown", e => { if (e.target.closest(".so-chest")) return; sx = e.clientX; sy = e.clientY; });
   wrap.addEventListener("pointerup", e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 36){ const right = dx > 0; toss(swapped ? !right : right); } });
   const kd = e => { if (e.key === "ArrowLeft") toss(swapped); if (e.key === "ArrowRight") toss(!swapped); };
-  addEventListener("keydown", kd); addEventListener("resize", layout);
+  addEventListener("keydown", kd); watchField(area,layout);
   function end(){
-    if (!alive) return; alive = false; cancelAnimationFrame(raf);
+    if (!alive) return; alive = false; levelTime.cancel(raf);
     if (bonus.active) return bonus.end();
     const st = errs === 0 && right >= 12 ? 3 : errs <= 3 ? 2 : 1;
     bonus.offer(st, `Разложено верно ${right}, ошибок ${errs}. Три звезды без единой ошибки.`, () => {
       items.forEach(it => it.el.remove()); items = [];
       alive = true; time = 10; spawnT = 0; upd();
-      raf = requestAnimationFrame(now => { last = now; frame(now); });
+      raf = levelTime.frame(now => { last = now; frame(now); });
     });
   }
   function frame(now){
@@ -7439,14 +8529,14 @@ function lvlRules(area, done){
     if (bonus.active && (bonus.failed || time <= 0)) return end();
     if (time <= 0 && items.length === 0){ time = 0; upd(); return end(); }
     if (time <= -6){ return end(); }
-    raf = requestAnimationFrame(frame);
+    raf = levelTime.frame(frame);
   }
   area.__sort = {get items(){ return items; }, get swapped(){ return swapped; }, get alive(){ return alive; }, toss, get right(){ return right; }, get errs(){ return errs; }};
   layout();
   intro(area, LEVELS[3], "Правила вампирской жизни падают сверху. Смахни нижнюю карточку влево в «Нельзя» или вправо в «Можно», можно тапнуть по сундуку. Дальше быстрее, и Лапуля обязательно что-нибудь устроит.", () => {
-    alive = true; spawnT = .3; raf = requestAnimationFrame(t => { last = t; frame(t); });
+    alive = true; spawnT = .3; raf = levelTime.frame(t => { last = t; frame(t); });
   });
-  return () => { alive = false; cancelAnimationFrame(raf); clearTimeout(whyT); removeEventListener("keydown", kd); removeEventListener("resize", layout); };
+  return () => { alive = false; levelTime.cancel(raf); levelTime.cancel(whyT); removeEventListener("keydown", kd);  };
 }
 
 /* ---------- 5: лес Форкса ---------- */
@@ -7532,8 +8622,9 @@ function drawLog(g, x, G, w, h){
 function lvlForks(area, done){
   const TIARA = perk("tiara", 5);
   const C = setupCanvas(area), {cv, g} = C;
-  const hint = document.createElement("div"); hint.className = "ghint"; hint.textContent = "тап = прыжок"; area.appendChild(hint);
-  const CX = 80, GRAV = 2000, JUMP = -720, DUR = 30;
+  const hint = document.createElement("div"); hint.className = "ghint"; hint.textContent = gardenLayout.matches ? "Прыжок · пробел или щелчок" : "тап = прыжок"; area.appendChild(hint);
+  let CX = Math.max(80,C.W*.17);
+  const GRAV = 2000, JUMP = -720, DUR = 30;
   const bonus = extraRound(area, done, "Брёвна идут чаще. За рыбку — 1 капля.");
   let G = Math.round(C.H*.74), y = 0, vy = 0, onGround = true, logs = [], fish = [], drops = [], got = 0, lives = 3, time = DUR, inv = 0, sq = 0;
   let nextLog = 1.4, nextFish = .8, dist = 0, last = 0, raf, running = false, freeze = 0, clock = 0, runPh = 0, art = null, artKey = "";
@@ -7550,7 +8641,7 @@ function lvlForks(area, done){
     vy = JUMP; onGround = false; airJump = 1; snd.jump(); haptic(8); sq = -1; }
   const pd = e => { if (e.target.closest && e.target.closest(".overlay")) return; jump(); };
   area.addEventListener("pointerdown", pd);
-  const kd = e => { if (running && (e.code === "Space" || e.key === "ArrowUp")){ e.preventDefault(); jump(); } };
+  const kd = e => { if (running && !e.repeat && !e.target.closest?.("button") && (e.code === "Space" || e.key === "Enter" || e.key === "ArrowUp")){ e.preventDefault(); jump(); } };
   addEventListener("keydown", kd);
   /* небо, луна и виньетка неподвижны: их рисует CSS под холстом и над ним, холст их не перерисовывает */
   const sky = document.createElement("div"); sky.className = "fsky"; sky.innerHTML = "<i></i>"; area.insertBefore(sky, cv); cv.style.position = "relative";
@@ -7563,9 +8654,11 @@ function lvlForks(area, done){
     par = document.createElement("div"); par.className = "fpar"; sky.after(par);
     layers = [[art.clouds, .03, art.TW, 5], [art.ridge, .06, art.TW, 0], [art.far, .14, art.TW, 0], [art.mid, .32, art.TW, 0], [art.near, .58, art.TW, 0],
       [{c: art.ground, top: G - art.HR, h: C.H - G + art.HR}, 1, art.GT, 0]].map(([o, k, w, drift]) => {
-      const c = document.createElement("canvas"); c.width = o.c.width*2; c.height = o.c.height;
-      const x = c.getContext("2d"); x.drawImage(o.c, 0, 0); x.drawImage(o.c, o.c.width, 0);
-      c.style.cssText = `position:absolute;left:0;top:${o.top.toFixed(1)}px;width:${w*2}px;height:${o.h.toFixed(1)}px;will-change:transform`;
+      // Cover the viewport even just before the translation wraps to zero.
+      const copies = Math.ceil(C.W/w)+1;
+      const c = document.createElement("canvas"); c.width = o.c.width*copies; c.height = o.c.height;
+      const x = c.getContext("2d"); for(let i=0;i<copies;i++) x.drawImage(o.c, i*o.c.width, 0);
+      c.style.cssText = `position:absolute;left:0;top:${o.top.toFixed(1)}px;width:${w*copies}px;height:${o.h.toFixed(1)}px;will-change:transform`;
       par.appendChild(c); return {el: c, k, w, drift};
     });
   }
@@ -7608,7 +8701,7 @@ function lvlForks(area, done){
   }
   function frame(now){
     const dt = Math.min(.04, (now - last)/1000); last = now;
-    if (freeze > 0){ freeze -= dt; raf = requestAnimationFrame(frame); return; }
+    if (freeze > 0){ freeze -= dt; raf = levelTime.frame(frame); return; }
     time -= dt; const k = 1 - time/DUR, speed = 230 + 120*k; dist += speed*dt;
     const el = DUR - time;
     if (gust === 0 && el >= GUST0){ gust = 1; gl.classList.add("on"); snd.collect(true); haptic([10, 40, 10]); flashBanner(area, "Сумеречный просвет: золотые рыбки высоко, лови вторым прыжком", 2800); }
@@ -7644,18 +8737,26 @@ function lvlForks(area, done){
       const st = lives <= 0 ? 0 : got >= 10 ? 3 : got >= 6 ? 2 : 1;
       bonus.offer(st, lives <= 0 ? "Брёвна оказались сильнее. Попробуй ещё." : "Лапуля добежала и поймала рыбок: " + got + ". Три звезды с 10.", () => {
         logs = []; fish = []; time = 10; running = true; inv = 0; nextLog = .25; nextFish = 0;
-        upd(); raf = requestAnimationFrame(now => { last = now; frame(now); });
+        upd(); raf = levelTime.frame(now => { last = now; frame(now); });
       });
       return;
     }
-    raf = requestAnimationFrame(frame);
+    raf = levelTime.frame(frame);
   }
   draw();
+  C.layout = old=>{
+    const nextX=Math.max(80,C.W*.17), nextG=Math.round(C.H*.74);
+    const sx=(C.W-nextX)/(old.W-CX);
+    for(const it of [...logs,...fish]) it.x=nextX+(it.x-CX)*sx;
+    for(const it of fish) it.y+=nextG-G;
+    for(const d of drops){d.x*=C.W/old.W; d.y*=C.H/old.H;}
+    CX=nextX; G=nextG; artKey=""; draw();
+  };
   area.__run = () => ({logs, fish, y, CX, G, speed: 230 + 120*(1 - time/DUR), onGround, running, gust, got, lives, time});
   intro(area, LEVELS[4], "Лапуля бежит через лес Форкса. Тапни по экрану (или пробел), чтобы прыгнуть через бревно 🪵. В прыжке лови рыбок 🐟. Тапни ещё раз в воздухе: это второй прыжок. В середине забега тучи разойдутся и высоко пролетят три золотые рыбки, каждая за две. Продержись 30 секунд: после трёх ударов забег окончен.", () => {
-    running = true; snd.resetCombo(); raf = requestAnimationFrame(t => { last = t; frame(t); });
+    running = true; snd.resetCombo(); raf = levelTime.frame(t => { last = t; frame(t); });
   });
-  return () => { running = false; cancelAnimationFrame(raf); removeEventListener("resize", C.fit); removeEventListener("keydown", kd); };
+  return () => { running = false; levelTime.cancel(raf); removeEventListener("keydown", kd); };
 }
 
 /* ---------- 6: поляна ---------- */
@@ -7670,6 +8771,7 @@ function lvlGarden(area, done){
   const wrap = document.createElement("div"); wrap.className = "garden"; area.appendChild(wrap);
   const bushes = [];
   for (let i = 0; i < 9; i++){ const b = document.createElement("div"); b.className = "bush"; b.innerHTML = '<span class="leaf e">🌿</span>'; wrap.appendChild(b); bushes.push({el: b, item: null, i}); }
+  watchField(area,()=>thieves.forEach(th=>{if(!th.done) th.layout();}));
   const night = document.createElement("div"); night.className = "gnight"; wrap.appendChild(night);
   let picked = 0, lives = 3, time = GARDEN_DUR, alive = false, spawnT = 0, raf, last = 0, goldN = 0, thiefT = 0, thieves = [], moonA = 0, saidHold = false, saidThief = false, holding = null;
   const upd = () => bonus.hud(time, "🌹", picked, "❤️", Math.max(0, lives));
@@ -7691,29 +8793,33 @@ function lvlGarden(area, done){
     if (kind === "hold") it.insertAdjacentHTML("beforeend", '<svg class="hring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle class="v" cx="20" cy="20" r="17"/></svg><span class="hl">держи</span>');
     const life = {rose: (e >= 30 ? .95 : 1.45 - Math.min(.35, e*.012)), bat: 1.25, gold: .95, hold: 2.3}[kind]*1000;
     const obj = {el: it, kind, b};
-    obj.t = setTimeout(() => { if (b.item !== obj) return; b.item = null; if (kind !== "bat") snd.resetCombo(); it.classList.add(kind === "bat" ? "gone" : "wilt"); setTimeout(() => it.remove(), 380); }, life);
+    obj.t = levelTime.delay(() => { if (b.item !== obj) return; b.item = null; if (kind !== "bat") snd.resetCombo(); it.classList.add(kind === "bat" ? "gone" : "wilt"); levelTime.delay(() => it.remove(), 380); }, life);
+    it.addEventListener("keydown",ev=>{
+      if(!ev.repeat && ["Enter"," "].includes(ev.key)){ ev.preventDefault(); it.dispatchEvent(new PointerEvent("pointerdown")); }
+    });
+    it.addEventListener("keyup",release);
     it.addEventListener("pointerdown", ev => {
       ev.preventDefault(); ev.stopPropagation(); if (!alive || b.item !== obj) return;
       const [x, y] = centerOf(it);
       if (kind === "hold"){ startHold(obj, x, y); return; }
-      b.item = null; clearTimeout(obj.t);
+      b.item = null; levelTime.cancel(obj.t);
       if (kind === "bat"){
         if (bonus.active){ it.remove(); end(); return; }
         if (capeUp){ capeUp = false; snd.back(); haptic(14); flashBanner(area, "Плащ прикрыл от мыши", 1300); FX.burst(x, y, {emojis: ["🧛"], n: 3}); }
         else { lives--; snd.wrong(); snd.resetCombo(); haptic(40); shake(area, 9); FX.burst(x, y, {emojis: ["💢"], n: 3}); upd(); if (lives <= 0) end(); } }
       else if (kind === "gold"){ gain(3, x, y, "⭐"); snd.collect(true); }
       else gain(1, x, y);
-      it.classList.add("gone"); setTimeout(() => it.remove(), 260);
+      it.classList.add("gone"); levelTime.delay(() => it.remove(), 260);
     });
     b.item = obj; b.el.appendChild(it); return obj;
   }
   /* колючую розу держат, пока не заполнится кольцо; отпустила раньше — роза остаётся, можно ещё раз */
   function startHold(obj, x, y){
-    if (holding) return; const ring = obj.el.querySelector(".v"), t0 = performance.now(), NEED = HOLD_MS; holding = obj; obj.el.classList.add("held"); haptic(4);
+    if (holding) return; const ring = obj.el.querySelector(".v"), t0 = levelTime.now(), NEED = HOLD_MS; holding = obj; obj.el.classList.add("held"); haptic(4);
     const step = now => { if (holding !== obj) return; const k = Math.min(1, (now - t0)/NEED); ring.style.strokeDashoffset = (106.8*(1 - k)).toFixed(1);
-      if (k >= 1){ holding = null; if (obj.b.item !== obj) return; obj.b.item = null; clearTimeout(obj.t); gain(2, x, y); obj.el.classList.add("gone"); setTimeout(() => obj.el.remove(), 260); return; }
-      requestAnimationFrame(step); };
-    requestAnimationFrame(step);
+      if (k >= 1){ holding = null; if (obj.b.item !== obj) return; obj.b.item = null; levelTime.cancel(obj.t); gain(2, x, y); obj.el.classList.add("gone"); levelTime.delay(() => obj.el.remove(), 260); return; }
+      levelTime.frame(step); };
+    levelTime.frame(step);
   }
   const release = () => { if (!holding) return; const o = holding; holding = null; o.el.classList.remove("held"); const v = o.el.querySelector(".v"); if (v) v.style.strokeDashoffset = 106.8; };
   addEventListener("pointerup", release); addEventListener("pointercancel", release);
@@ -7721,32 +8827,40 @@ function lvlGarden(area, done){
   function thief(){
     const roses = bushes.filter(b => b.item && (b.item.kind === "rose" || b.item.kind === "gold")); if (!roses.length) return;
     const b = roses[Math.floor(Math.random()*roses.length)], ar = area.getBoundingClientRect(), br = b.item.el.getBoundingClientRect();
-    const fromL = Math.random() < .5, sx = fromL ? -50 : ar.width + 50, sy = 40 + Math.random()*60, tx = br.left - ar.left + br.width/2, ty = br.top - ar.top + br.height/2;
+    const fromL = Math.random() < .5, sy = 40 + Math.random()*60;
+    let width=ar.width,sx=fromL?-50:width+50,tx=br.left-ar.left+br.width/2,ty=br.top-ar.top+br.height/2;
     const t = document.createElement("button"); t.className = "thief e"; t.setAttribute("aria-label", "Мышь-воришка"); t.innerHTML = '🦇<span class="loot e">🌹</span>'; area.appendChild(t);
-    const th = {el: t, done: false}; thieves.push(th);
+    const th = {el:t,done:false,layout(){
+      const field=area.getBoundingClientRect(), bush=b.el.getBoundingClientRect();
+      width=field.width; sx=fromL?-50:width+50;
+      tx=bush.left-field.left+bush.width/2; ty=bush.top-field.top+bush.height*.7-39;
+    }}; thieves.push(th);
     const pos = (x, y) => { t.style.transform = `translate(${(x - 30).toFixed(1)}px,${(y - 30).toFixed(1)}px)`; };
     pos(sx, sy); if (!saidThief){ saidThief = true; flashBanner(area, "Мышь-воришка! Тапни, и роза твоя", 2000); }
-    const t0 = performance.now(), T1 = 1000, T2 = 1300; let grabbed = false;
+    const t0 = levelTime.now(), T1 = 1000, T2 = 1300; let grabbed = false;
     const fly = now => { if (th.done || !alive) return; const k = (now - t0)/T1;
       if (k < 1){ const e = k*k*(3 - 2*k); pos(sx + (tx - sx)*e, sy + (ty - sy)*e + Math.sin(k*12)*8); }
-      else { if (!grabbed){ grabbed = true; if (b.item && (b.item.kind === "rose" || b.item.kind === "gold")){ const o = b.item; b.item = null; clearTimeout(o.t); o.el.remove(); t.classList.add("has"); snd.chatter(); } }
+      else { if (!grabbed){ grabbed = true; if (b.item && (b.item.kind === "rose" || b.item.kind === "gold")){ const o = b.item; b.item = null; levelTime.cancel(o.t); o.el.remove(); t.classList.add("has"); snd.chatter(); } }
         const k2 = (now - t0 - T1)/T2; if (k2 >= 1){ th.done = true; t.remove(); if (t.classList.contains("has")) snd.resetCombo(); return; }
-        pos(tx + ((fromL ? ar.width + 60 : -60) - tx)*k2, ty - k2*160 + Math.sin(k2*14)*6); }
-      requestAnimationFrame(fly); };
-    requestAnimationFrame(fly);
+        pos(tx + ((fromL ? width + 60 : -60) - tx)*k2, ty - k2*160 + Math.sin(k2*14)*6); }
+      levelTime.frame(fly); };
+    levelTime.frame(fly);
+    t.addEventListener("click", ev => {
+      if (!ev.detail) t.dispatchEvent(new PointerEvent("pointerdown"));
+    });
     t.addEventListener("pointerdown", ev => { ev.preventDefault(); ev.stopPropagation(); if (th.done || !alive) return; th.done = true;
       const [x, y] = centerOf(t); gain(t.classList.contains("has") ? 2 : 1, x, y); snd.jump();
       t.animate([{opacity: 1, transform: t.style.transform}, {opacity: 0, transform: t.style.transform + " translateY(-60px) scale(.5)"}], {duration: 360, fill: "forwards"}).onfinish = () => t.remove(); });
   }
   function end(){
-    if (!alive) return; alive = false; cancelAnimationFrame(raf); save(); release();
-    bushes.forEach(b => { if (b.item){ clearTimeout(b.item.t); b.item.el.remove(); b.item = null; } }); thieves.forEach(t => { t.done = true; t.el.remove(); });
+    if (!alive) return; alive = false; levelTime.cancel(raf); save(); release();
+    bushes.forEach(b => { if (b.item){ levelTime.cancel(b.item.t); b.item.el.remove(); b.item = null; } }); thieves.forEach(t => { t.done = true; t.el.remove(); });
     wrap.classList.remove("night"); night.classList.remove("on");
     if (bonus.active) return bonus.end();
     const st = lives <= 0 ? 0 : picked >= GARDEN3 ? 3 : picked >= GARDEN2 ? 2 : 1;
     bonus.offer(st, lives <= 0 ? "Летучие мыши победили. Роз собрано: " + picked + "." : `Роз собрано: ${picked}. Три звезды с ${GARDEN3}.`, () => {
       alive = true; time = 10; spawnT = 0; thiefT = 1; thieves = [];
-      upd(); raf = requestAnimationFrame(now => { last = now; frame(now); });
+      upd(); raf = levelTime.frame(now => { last = now; frame(now); });
     });
   }
   function frame(now){
@@ -7780,13 +8894,23 @@ function lvlGarden(area, done){
     if (nt){ thiefT -= dt; if (thiefT <= 0){ thief(); thiefT = bonus.active ? 1.1 : 2.6 + Math.random()*1.2; } }
     if (Math.floor(time*10) % 5 === 0) upd();
     if (time <= 0){ time = 0; upd(); end(); return; }
-    raf = requestAnimationFrame(frame);
+    raf = levelTime.frame(frame);
   }
+  fieldKey(area,(key,e)=>{
+    if (e.repeat) return false;
+    if (key===" " || key==="Enter"){
+      thieves.find(th=>!th.done)?.el.click();
+      return;
+    }
+    if(!/^[1-9]$/.test(key)) return false;
+    bushes[Number(key)-1].item?.el.dispatchEvent(new PointerEvent("pointerdown"));
+  });
+  area.addEventListener("keyup",release);
   area.__garden = {bushes, get thieves(){ return thieves; }, get alive(){ return alive; }, get picked(){ return picked; }, get lives(){ return lives; }};
   intro(area, LEVELS[5], "Тапай по розам 🌹, пока не завяли. Спящих мышей 🦇 не трогай, они отнимают сердце. Колючие розы нужно подержать, золотая стоит трёх. Ночью прилетают воришки: тапни, и они отдадут розу. 40 секунд.", () => {
-    alive = true; snd.resetCombo(); thiefT = 1; raf = requestAnimationFrame(t => { last = t; frame(t); });
+    alive = true; snd.resetCombo(); thiefT = 1; raf = levelTime.frame(t => { last = t; frame(t); });
   });
-  return () => { alive = false; cancelAnimationFrame(raf); release(); bushes.forEach(b => b.item && clearTimeout(b.item.t)); thieves.forEach(t => { t.done = true; }); removeEventListener("pointerup", release); removeEventListener("pointercancel", release); };
+  return () => { alive = false; levelTime.cancel(raf); release(); bushes.forEach(b => b.item && levelTime.cancel(b.item.t)); thieves.forEach(t => { t.done = true; }); removeEventListener("pointerup", release); removeEventListener("pointercancel", release); };
 }
 
 /* ================= ОБЩЕЕ ДЛЯ НОВЫХ УРОВНЕЙ ================= */
@@ -7918,11 +9042,11 @@ function lvlSun(area, done){
   upd();
   const setT = e => { const r = cv.getBoundingClientRect(); const k = Math.max(0, Math.min(1, (e.clientX - r.left)/r.width)); target = AMAX - k*(AMAX - AMIN); };
   const pd = e => { if (e.target.closest && e.target.closest(".overlay")) return; setT(e); };
-  const pm = e => { if (e.pointerType === "mouse" && !e.buttons) return; setT(e); };
+  const pm = e => { if (alive) setT(e); };
   cv.addEventListener("pointerdown", pd); cv.addEventListener("pointermove", pm);
   const kd = e => { if (e.key === "ArrowLeft") target = Math.min(AMAX, a + 40*D2R); if (e.key === "ArrowRight") target = Math.max(AMIN, a - 40*D2R); };
   addEventListener("keydown", kd);
-  const hint = document.createElement("div"); hint.className = "ghint"; hint.textContent = "веди пальцем: солнце катится следом"; area.appendChild(hint);
+  const hint = document.createElement("div"); hint.className = "ghint"; hint.textContent = gardenLayout.matches ? "Веди курсор или нажимай ← и →" : "веди пальцем: солнце катится следом"; area.appendChild(hint);
 
   // фон: холмы и ряд деревьев (детерминированно)
   const hill = (x, k) => 34 + 22*Math.sin(x*.006 + k) + 12*Math.sin(x*.017 + k*2.3) + 6*Math.sin(x*.041 + k);
@@ -8077,7 +9201,7 @@ function lvlSun(area, done){
     if (flash > 0) flash = Math.max(0, flash - dt);
   }
   let updT = 0;
-  function frame(now){ try { frameBody(now); } catch(err){ console.warn(err); if (!ended) raf = requestAnimationFrame(frame); } }
+  function frame(now){ try { frameBody(now); } catch(err){ console.warn(err); if (!ended) raf = levelTime.frame(frame); } }
   function frameBody(now){
     const dt = Math.min(.04, (now - last)/1000); last = now;
     if (alive){
@@ -8096,27 +9220,27 @@ function lvlSun(area, done){
       if (x >= END) return end(true);
     }
     draw(dt);
-    raf = requestAnimationFrame(frame);
+    raf = levelTime.frame(frame);
   }
   function end(ok){
     if (ended) return; ended = true; alive = false; hissL.stop(); upd(); exposed = false; draw();
-    if (!ok){ shake(area, 9); return setTimeout(() => done(0, "Солнце оказалось сильнее. Лапуля вернулась под дерево."), 500); }
+    if (!ok){ shake(area, 9); return levelTime.delay(() => done(0, "Солнце оказалось сильнее. Лапуля вернулась под дерево."), 500); }
     flash = 1; snd.collect(true);
     const st = expT <= 1.2 ? 3 : expT <= 3.5 ? 2 : 1;
     const secs = expT.toFixed(1).replace(".", ",");
-    setTimeout(() => done(st, "Лапуля дошла до дома Сальваторе. На солнце: " + secs + " с. Три звезды до 1,2 с."), 700);
+    levelTime.delay(() => done(st, "Лапуля дошла до дома Сальваторе. На солнце: " + secs + " с. Три звезды до 1,2 с."), 700);
   }
   const drawPreview = () => { if (!alive && !ended) draw(); };
   drawPreview();
-  addEventListener("resize", drawPreview);
+  C.layout = () => {geo(); draw();};
   area.__sun = { shadedAt, cloudCover, SPEED, START, END, AMIN, AMAX, OMEGA, get a(){ return a; }, get t(){ return t; }, get alive(){ return alive; }, setTarget(v){ target = Math.max(AMIN, Math.min(AMAX, v)); }, get expT(){ return expT; } };
   intro(area, LEVELS[6], "У Лапули нет кольца дневного света, а ей нужно дойти до дома Сальваторе. Солнце ведёшь ты: где палец, туда оно и катится, только медленно. Тени длинные, когда солнце низко, и падают в сторону от него. Держи Лапулю в тени: склепы, деревья, надгробия.", () => {
     alive = true; hissL = hissLoop(); hint.animate([{opacity:1}, {opacity:0}], {duration:900, delay:3500, fill:"forwards"});
-    raf = requestAnimationFrame(tt => { last = tt; frame(tt); });
+    raf = levelTime.frame(tt => { last = tt; frame(tt); });
   });
   // В заставке сцена неподвижна. Следующий кадр запустит intro при входе в уровень.
 
-  return () => { alive = false; ended = true; cancelAnimationFrame(raf); hissL.stop(); removeEventListener("resize", drawPreview); removeEventListener("resize", C.fit); removeEventListener("keydown", kd); };
+  return () => { alive = false; ended = true; levelTime.cancel(raf); hissL.stop();  removeEventListener("keydown", kd); };
 }
 
 /* ---------- 8: маскарад (слушай сердца) ---------- */
@@ -8127,7 +9251,7 @@ function lvlMask(area, done){
   const sc = document.createElement("canvas"), sg = sc.getContext("2d");
   const fitSc = () => { const dpr = Math.min(2, devicePixelRatio||1); sc.width = Math.round(C.W*dpr); sc.height = Math.round(C.H*dpr); sg.setTransform(dpr,0,0,dpr,0,0); bg = null; };
   let bg = null;
-  const origFit = C.fit; C.fit = () => { origFit(); fitSc(); }; removeEventListener("resize", origFit); addEventListener("resize", C.fit); fitSc();
+  fitSc();
   const ROUNDS = [
     {q:"Раунд 1 из 3 · у кого нет пульса", n:6, kind:"vamp", bpm:[60,68,76,86,96]},
     {q:"Раунд 2 из 3 · кто-то лжёт, сердце колотится", n:7, kind:"liar", bpm:[54,60,66,72,78,84]},
@@ -8139,25 +9263,44 @@ function lvlMask(area, done){
   let round = -1, guests = [], mistakes = 0, sel = null, rTime = 50, hintShown = false, alive = false, ended = false, t = 0, last = 0, raf, busy = false;
   let lens = {on:false, x:0, y:0, tx:0, ty:0, k:0, pulse:0}, heard = null, trace = {id:null, beats:[]}, ghost = null;
   const upd = () => stat("✖️", mistakes + "/2", "⏱️", Math.ceil(Math.max(0, rTime)));
+  function seatGuests(){
+    const back=Math.ceil(guests.length/2), W=C.W, H=C.H;
+    const wide=gardenLayout.matches;
+    const scale=wide ? Math.min(W/680,(H-144)/365,2.4) : 1;
+    guests.forEach((gu,i)=>{
+      const rear=i<back, count=rear?back:guests.length-back, idx=rear?i:i-back;
+      const margin=wide ? W*(rear?.17:.21) : rear?34:48;
+      const span=W-2*margin;
+      const stagger=wide ? (rear?-1:1)*W*.038 : rear?0:span/(count*2.2)*(idx%2?1:-1)*.2;
+      gu.x=margin+span*(count===1?.5:idx/(count-1))+stagger;
+      gu.y=wide ? (H-140)*(rear?.28:.5) : H*(rear?.33:.53);
+      gu.s=scale*(rear?.74:1);
+    });
+  }
+  C.layout=old=>{
+    fitSc(); seatGuests();
+    lens.x*=C.W/old.W; lens.y*=C.H/old.H;
+    lens.tx*=C.W/old.W; lens.ty*=C.H/old.H;
+    if (lens.on && !pdn && guests[keyboardGuest]){
+      lens.tx=guests[keyboardGuest].x; lens.ty=guests[keyboardGuest].y;
+    }
+    if(pdn){pdn.x*=C.W/old.W;pdn.y*=C.H/old.H;pdn.moved=Infinity;}
+  };
   function build(R){
     const n = R.n, bpms = shuffle(R.bpm).slice(0, R.kind === "pair" ? n - 2 : n - 1);
     if (R.kind === "vamp") bpms.push(0); if (R.kind === "liar") bpms.push(130); if (R.kind === "pair") bpms.push(72, 72);
     const order = shuffle(bpms.map((b, i) => ({b, special: i >= bpms.length - (R.kind === "pair" ? 2 : 1)})));
-    const back = Math.ceil(n/2), front = n - back, W = C.W, H = C.H;
     const pairPhase = Math.random()*.8;
-    guests = order.map((o, i) => {
-      const isBack = i < back, idx = isBack ? i : i - back, cnt = isBack ? back : front;
-      const s = isBack ? .74 : 1, m = isBack ? 34 : 48;
-      const x = m + (W - 2*m)*(cnt === 1 ? .5 : idx/(cnt - 1)) + (isBack ? 0 : (W - 2*m)/(cnt*2.2)*(idx % 2 ? 1 : -1)*.2);
-      const y = isBack ? H*.33 : H*.53;
-      return {x, y, s, bpm:o.b, special:o.special, phase: o.special && R.kind === "pair" ? pairPhase : Math.random(), seed: Math.random()*6, cloth: CLOTH[Math.floor(Math.random()*CLOTH.length)],
+    guests = order.map((o,i) => {
+      return {bpm:o.b, special:o.special, phase: o.special && R.kind === "pair" ? pairPhase : Math.random(), seed: Math.random()*6, cloth: CLOTH[Math.floor(Math.random()*CLOTH.length)],
         mask: MASKC[Math.floor(Math.random()*MASKC.length)], hair: Math.floor(Math.random()*4), gown: Math.random() < .5, glint:0, hb:0, known:false, listen:0, sel:false, state:"", lastBeat:-1, id:i};
     });
-    guests.sort((p, q) => p.y - q.y);
+    seatGuests();
     sel = null; heard = null; trace = {id:null, beats:[]}; ghost = null; rTime = 50; hintShown = false;
   }
   function nextRound(){
     round++; if (round >= ROUNDS.length) return win();
+    keyboardGuest=-1; lens.on=false; area.focus({preventScroll:true});
     build(ROUNDS[round]); lvBanner(area, ROUNDS[round].q); upd(); busy = false; paintConfirm(); confirmBtn.hidden = false;
   }
   function drawBg(){
@@ -8270,7 +9413,7 @@ function lvlMask(area, done){
       g.beginPath(); g.arc(lx, ly, r + 1, -Math.PI/2, -Math.PI/2 + 6.283*kq); g.stroke(); g.shadowBlur = 0; }
     if (lens.pulse > 0){ const pr = r + (1 - lens.pulse)*26; g.strokeStyle = `rgba(255,120,140,${lens.pulse*.7})`; g.lineWidth = 2; g.beginPath(); g.arc(lx, ly, pr, 0, 7); g.stroke(); }
   }
-  function frame(now){ try { frameBody(now); } catch(err){ console.warn(err); if (!ended) raf = requestAnimationFrame(frame); } }
+  function frame(now){ try { frameBody(now); } catch(err){ console.warn(err); if (!ended) raf = levelTime.frame(frame); } }
   function frameBody(now){
     const dt = Math.min(.05, (now - last)/1000); last = now; t += dt;
     if (alive && !busy){ rTime -= dt; if (rTime <= 0){ rTime = 0; timeout(); } }
@@ -8310,15 +9453,15 @@ function lvlMask(area, done){
       drawLens();
     }
     updT -= dt; if (updT <= 0){ upd(); updT = .25; }
-    if (!ended) raf = requestAnimationFrame(frame);
+    if (!ended) raf = levelTime.frame(frame);
   }
   let updT = 0;
   const loc = e => { const r = cv.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
   let pdn = null;
-  cv.addEventListener("pointerdown", e => { if (!alive) return; const p = loc(e); pdn = {x:p.x, y:p.y, t:performance.now(), moved:0};
-    lens.on = true; lens.tx = p.x; lens.ty = p.y - 74; if (lens.k < .1){ lens.x = lens.tx; lens.y = lens.ty; } try { cv.setPointerCapture(e.pointerId); } catch(_){} duckMusic(true); });
-  cv.addEventListener("pointermove", e => { if (!pdn) return; const p = loc(e); pdn.moved = Math.max(pdn.moved, Math.hypot(p.x - pdn.x, p.y - pdn.y)); lens.tx = p.x; lens.ty = p.y - 74; });
-  const up = e => { if (!pdn) return; const p = loc(e), dt = performance.now() - pdn.t; const tap = pdn.moved < 14 && dt < 340; pdn = null; lens.on = false; duckMusic(false); if (tap) choose(p.x, p.y); };
+  cv.addEventListener("pointerdown", e => { if (!alive) return; const p = loc(e); pdn = {x:p.x, y:p.y, t:levelTime.now(), moved:0};
+    lens.on = true; lens.tx = p.x; lens.ty = p.y - (e.pointerType==="touch"?74:0); if (lens.k < .1){ lens.x = lens.tx; lens.y = lens.ty; } try { cv.setPointerCapture(e.pointerId); } catch(_){} duckMusic(true); });
+  cv.addEventListener("pointermove", e => { if (!pdn) return; const p = loc(e); pdn.moved = Math.max(pdn.moved, Math.hypot(p.x - pdn.x, p.y - pdn.y)); lens.tx = p.x; lens.ty = p.y - (e.pointerType==="touch"?74:0); });
+  const up = e => { if (!pdn) return; const p = loc(e), dt = levelTime.now() - pdn.t; const tap = pdn.moved < 14 && dt < 340; pdn = null; lens.on = false; duckMusic(false); if (tap) choose(p.x, p.y); };
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", () => { pdn = null; lens.on = false; duckMusic(false); });
   function hit(px, py){
     for (let i = guests.length - 1; i >= 0; i--){ const gu = guests[i], s = gu.s; if (gu.state === "out") continue;
@@ -8337,6 +9480,7 @@ function lvlMask(area, done){
   }
   confirmBtn.onclick = () => {
     if (!alive || busy) return; const picked = guests.filter(x => x.sel); if (picked.length !== need()) return;
+    area.focus({preventScroll:true});
     if (picked.every(x => x.special)){ picked.forEach(x => x.sel = false); correct(picked); }
     else { picked.forEach(x => { x.sel = false; if (!x.special) x.state = "out"; }); wrong(picked.find(x => !x.special)); }
     paintConfirm();
@@ -8345,7 +9489,7 @@ function lvlMask(area, done){
     busy = true; list.forEach(gu => gu.state = "ok"); sel = null; snd.collect(true); haptic(20); paintConfirm();
     const r0 = cv.getBoundingClientRect();
     list.forEach(gu => FX.burst(r0.left + gu.x, r0.top + gu.y, {emojis: ROUNDS[round].kind === "pair" ? ["🌹","✨"] : ROUNDS[round].kind === "vamp" ? ["🦇","✨"] : ["✨"], n:10, size:[14,24], grav:160}));
-    setTimeout(nextRound, 1500);
+    levelTime.delay(nextRound, 1500);
   }
   function wrong(gu){
     mistakes++; gu.state = "out"; snd.wrong(); haptic(40); shake(area, 6); upd();
@@ -8355,21 +9499,35 @@ function lvlMask(area, done){
   function timeout(){
     mistakes++; upd(); busy = true; guests.forEach(gu => { gu.sel = false; if (gu.special){ gu.state = "ok"; gu.known = true; } }); snd.wrong(); paintConfirm();
     lvBanner(area, "Время вышло. Вот они");
-    if (mistakes >= 3) return setTimeout(fail, 900);
-    setTimeout(nextRound, 1800);
+    if (mistakes >= 3) return levelTime.delay(fail, 900);
+    levelTime.delay(nextRound, 1800);
   }
-  function fail(){ if (ended) return; alive = false; ended = true; cancelAnimationFrame(raf); setTimeout(() => done(0, "Три ошибки. Вампир ушёл с бала незамеченным."), 500); }
-  function win(){ if (ended) return; alive = false; ended = true; cancelAnimationFrame(raf);
+  function fail(){ if (ended) return; alive = false; ended = true; levelTime.cancel(raf); levelTime.delay(() => done(0, "Три ошибки. Вампир ушёл с бала незамеченным."), 500); }
+  function win(){ if (ended) return; alive = false; ended = true; levelTime.cancel(raf);
     const st = mistakes === 0 ? 3 : mistakes === 1 ? 2 : 1;
     done(st, mistakes ? "Ошибок: " + mistakes + ". Три звезды без ошибок." : "Ни одной ошибки. Ты слышишь сердца.");
   }
+  let keyboardGuest=-1;
+  fieldKey(area,key=>{
+    if(!alive || busy) return false;
+    const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-Math.ceil(guests.length/2),ArrowDown:Math.ceil(guests.length/2)}[key];
+    if(d){
+      keyboardGuest=keyboardGuest<0?0:(keyboardGuest+guests.length+d)%guests.length;
+      const gu=guests[keyboardGuest];
+      lens.on=true; lens.tx=gu.x; lens.ty=gu.y;
+    } else if((key===" " || key==="Enter") && keyboardGuest>=0){
+      const gu=guests[keyboardGuest];
+      choose(gu.x,gu.y);
+      if(!confirmBtn.disabled) confirmBtn.focus({preventScroll:true});
+    } else return false;
+  });
   area.__mask = { get guests(){ return guests; }, get round(){ return round; }, get alive(){ return alive; }, get busy(){ return busy; }, get kind(){ return ROUNDS[round] && ROUNDS[round].kind; }, confirmBtn };
   build(ROUNDS[0]); round = -1;
-  raf = requestAnimationFrame(tt => { last = tt; frame(tt); });
+  raf = levelTime.frame(tt => { last = tt; frame(tt); });
   intro(area, LEVELS[7], "Бал-маскарад. Зажми палец и веди по гостям: над пальцем лупа, и слышно сердце того, кто под ней. Над каждым, кого послушала, загорается сердечко и бьётся так же, как его сердце. Потом тапни нужного гостя и нажми кнопку внизу. Три раунда, ошибиться можно дважды.", () => {
     alive = true; nextRound();
   });
-  return () => { alive = false; ended = true; cancelAnimationFrame(raf); duckMusic(false); removeEventListener("resize", C.fit); };
+  return () => { alive = false; ended = true; levelTime.cancel(raf); duckMusic(false); };
 }
 
 /* ---------- 9: длинная выдержка (рисуй светом) ---------- */
@@ -8384,7 +9542,32 @@ function lvlShot(area, done){
   ];
   let guidePath, trailPath;
   let F, S0, shot = -1, phase = "idle", pt = 0, open = false, trail = [], lights = [], scores = [], last = 0, raf, ended = false, prevPos = [], openT = 0, flash = 0, cd = 0;
-  const frameRect = () => ({x:16, y:12, w:C.W - 32, h:C.H - 12 - 108});
+  const frameRect = (size=C) => {
+    const h=Math.max(1,size.H-120), w=Math.min(size.W-32,h*1.35);
+    return {x:(size.W-w)/2,y:12,w,h};
+  };
+  // Move the guide, already exposed trail and the remaining light paths together.
+  // Keep the same indices and exposure time, even in the middle of a shot.
+  C.layout=old=>{
+    const f=frameRect(), before=frameRect(old);
+    const scale=Math.min(f.w,f.h)/Math.min(before.w,before.h);
+    const x=v=>C.W/2+(v-old.W/2)*scale;
+    const y=v=>f.y+f.h/2+(v-before.y-before.h/2)*scale;
+    const project=p=>{p[0]=x(p[0]);p[1]=y(p[1]);};
+    setStencil(Math.max(0,shot));
+    for(const light of lights){
+      light.x=x(light.x); light.y=y(light.y);
+      light.tail.forEach(project);
+      for(const point of light.path){point.x=x(point.x);point.y=y(point.y);}
+    }
+    prevPos.forEach(project);
+    trailPath=new Path2D();
+    trail.forEach((p,i)=>{
+      project(p);
+      if(!i || trail[i-1].li!==p.li) trailPath.moveTo(...p);
+      else trailPath.lineTo(...p);
+    });
+  };
   function stencil(kind){
     const f = frameRect(), size = Math.min(f.w, f.h)*.66, cx = f.x + f.w/2, cy = f.y + f.h*.5;
     const T = ([u, v]) => [cx + u*size/2, cy - v*size/2];
@@ -8447,9 +9630,9 @@ function lvlShot(area, done){
   const inFrame = (x, y) => { const f = frameRect(); return x >= f.x && x <= f.x + f.w && y >= f.y && y <= f.y + f.h; };
   function setOpen(v){
     if (phase !== "run" || v === open) return; open = v; shutterSnd(v); haptic(v ? 12 : 6); if (v) openT = 0;
-    clearInterval(setOpen.iv); if (v) setOpen.iv = setInterval(() => { if (!open || phase !== "run" || ended || !cv.isConnected) return clearInterval(setOpen.iv);
+    levelTime.cancel(setOpen.iv); if (v) setOpen.iv = levelTime.delay(function tick(){ if (!open || phase !== "run" || ended || !cv.isConnected) return levelTime.cancel(setOpen.iv);
       /* огонёк на контуре: хрустальный тик, тон растёт по мере того, как рисунок заполняется. Мимо контура: сухой стрекот плёнки, пора отпускать */
-      if (lightOn()){ const k = Math.max(...lights.map(l => l.idx/Math.max(1, l.path.length))); snd.tick(.1 + .9*Math.min(1, k)); haptic(3); } else snd.ratchet(.15); }, 160);
+      if (lightOn()){ const k = Math.max(...lights.map(l => l.idx/Math.max(1, l.path.length))); snd.tick(.1 + .9*Math.min(1, k)); haptic(3); } else snd.ratchet(.15); setOpen.iv=levelTime.delay(tick,160); }, 160);
     lights.forEach((l, i) => prevPos[i] = [l.x, l.y]);
   }
   function score(){
@@ -8473,15 +9656,15 @@ function lvlShot(area, done){
       slots[i].animate([{transform:"translateY(-40px) scale(1.25) rotate(-6deg)", opacity:0}, {transform:"none", opacity:1}], {duration:800, easing: getComputedStyle(document.documentElement).getPropertyValue("--spring-pop").trim() || "ease-out"}); }
   }
   function finishShot(){
-    phase = "done"; clearInterval(setOpen.iv); if (open) open = false;
-    const m = score(); scores.push(m); flash = .7; snd.camClick(); haptic([14, 45, 10]); setTimeout(() => snd.collect(m > .7), 430);
+    phase = "done"; levelTime.cancel(setOpen.iv); if (open) open = false;
+    const m = score(); scores.push(m); flash = .7; snd.camClick(); haptic([14, 45, 10]); levelTime.delay(() => snd.collect(m > .7), 430);
     if (!reduced()){ const fl = document.createElement("div"); fl.className = "flash"; area.appendChild(fl); fl.animate([{opacity: 0}, {opacity: .5, offset: .12}, {opacity: 0}], {duration: 460, easing: "ease-out"}).onfinish = () => fl.remove(); }
     if (Math.round(m*100) > (S.bestShot || 0)){ S.bestShot = Math.round(m*100); save(); }
     develop(shot, m);
-    setTimeout(() => { if (ended) return; if (shot < 2) setupShot(shot + 1); else end(); }, 1700);
+    levelTime.delay(() => { if (ended) return; if (shot < 2) setupShot(shot + 1); else end(); }, 1700);
   }
   function end(){
-    ended = true; cancelAnimationFrame(raf);
+    ended = true; levelTime.cancel(raf);
     const avg = scores.reduce((a, b) => a + b, 0)/scores.length;
     const st = avg >= .74 ? 3 : avg >= .56 ? 2 : avg >= .36 ? 1 : 0;
     done(st, "Совпадение: " + scores.map(v => Math.round(v*100) + "%").join(", ") + ". Три звезды от 74% в среднем.");
@@ -8543,7 +9726,7 @@ function lvlShot(area, done){
     if (flash > 0){ g.fillStyle = `rgba(255,255,255,${flash*.85})`; g.fillRect(0, 0, C.W, C.H); }
   }
   let lastCd = 4;
-  function frame(now){ try { frameBody(now); } catch(err){ console.warn(err); if (!ended) raf = requestAnimationFrame(frame); } }
+  function frame(now){ try { frameBody(now); } catch(err){ console.warn(err); if (!ended) raf = levelTime.frame(frame); } }
   function frameBody(now){
     const dt = Math.min(.05, (now - last)/1000); last = now; pt += dt; flash = Math.max(0, flash - dt*3);
     if (phase === "ready"){ cd -= dt*1.35; const c = Math.ceil(cd); if (c !== lastCd && c > 0){ lastCd = c; if (ensureRunning()) fmBell({f: 1318.5, dur:.25, peak:.08, send:.2}); }
@@ -8569,34 +9752,28 @@ function lvlShot(area, done){
       if (lights.every(l => l.idx >= l.path.length)) finishShot();
     }
     drawScene(); drawGuide(); drawTrail(); drawLights(); drawFinder();
-    if (!ended) raf = requestAnimationFrame(frame);
+    if (!ended) raf = levelTime.frame(frame);
   }
   const press = e => { if (e.target.closest && e.target.closest(".overlay")) return; setOpen(true); };
   const release = () => setOpen(false);
   cv.addEventListener("pointerdown", press); addEventListener("pointerup", release); addEventListener("pointercancel", release);
-  const kd = e => { if (e.code === "Space"){ e.preventDefault(); setOpen(true); } }, ku = e => { if (e.code === "Space") setOpen(false); };
+  const kd = e => { if (e.target.closest?.("button")) return; if (e.code === "Space" || e.key === "Enter"){ e.preventDefault(); setOpen(true); } }, ku = e => { if (e.code === "Space" || e.key === "Enter") setOpen(false); };
   addEventListener("keydown", kd); addEventListener("keyup", ku);
   const upd = () => stat("📷", Math.max(1, shot + 1) + "/3");
   upd();
   area.__shot = { get on(){ return lightOn(); }, get phase(){ return phase; }, get shot(){ return shot; }, get scores(){ return scores; } };
   setStencil(0);
-  raf = requestAnimationFrame(tt => { last = tt; frame(tt); });
+  raf = levelTime.frame(tt => { last = tt; frame(tt); });
   intro(area, LEVELS[8], "Ночная съёмка на длинной выдержке. По кадру летит огонёк. Пока держишь палец, затвор открыт и огонёк рисует. Нужно, чтобы след лёг на пунктир. Когда огонёк уходит с контура, отпускай. Три кадра, в последнем огоньков два.", () => {
     setupShot(0); upd();
   });
-  return () => { ended = true; cancelAnimationFrame(raf); clearInterval(setOpen.iv); removeEventListener("resize", C.fit); removeEventListener("pointerup", release); removeEventListener("pointercancel", release); removeEventListener("keydown", kd); removeEventListener("keyup", ku); };
+  return () => { ended = true; levelTime.cancel(raf); levelTime.cancel(setOpen.iv); removeEventListener("pointerup", release); removeEventListener("pointercancel", release); removeEventListener("keydown", kd); removeEventListener("keyup", ku); };
 }
 
 
 /* ---------- 10: лазерная точка (ивент «Ссора», начало) ---------- */
 function lvlLaser(area, done){
   const C = setupCanvas(area), {cv, g} = C;
-  // Высота игрового поля может обновиться уже после события resize (например, при смене 100dvh).
-  const resize = typeof ResizeObserver === "function" ? new ResizeObserver(([entry]) => {
-    const {width, height} = entry.contentRect;
-    if (Math.round(width) !== C.W || Math.round(height) !== C.H) C.fit();
-  }) : null;
-  resize?.observe(area);
   const DUR = 40, PH = [6, 20, 30], GOLD_AT = [13, 25, 35];
   let goldIndex = 0, goldUntil = 0, lead = 0;
   let t = 0, last = 0, raf, alive = false, ended = false, A = 0, Lp = 0, phase = 0, updT = 0;
@@ -8626,13 +9803,31 @@ function lvlLaser(area, done){
     f.beginPath(); f.ellipse(rx, ry, rr*.5, rr*.38, 0, 0, 7); f.stroke();
     const v = f.createRadialGradient(C.W/2, C.H/2, Math.min(C.W, C.H)*.3, C.W/2, C.H/2, Math.max(C.W, C.H)*.75); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.55)"); f.fillStyle = v; f.fillRect(0, 0, C.W, C.H);
   }
-  const loc = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top - 56]; };
+  const loc = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top - (e.pointerType==="touch"?56:0)]; };
   let finger = null;
+  C.layout=old=>{
+    const sx=C.W/old.W, sy=C.H/old.H;
+    for(const o of [cats.a,cats.l,dot]){o.x*=sx; o.y*=sy; bound(o);}
+    dot.px=dot.x; dot.py=dot.y;
+    if(finger){finger[0]*=sx;finger[1]*=sy;}
+    draw();
+  };
+  fieldKey(area,key=>{
+    const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[key];
+    if(!d && key!==" " && key!=="Enter") return false;
+    if(!d && finger){finger=null;dot.on=false;return;}
+    if(!finger) finger=[C.W/2,C.H/2];
+    dot.on=true;
+    if(d){
+      finger[0]=Math.max(M,Math.min(C.W-M,finger[0]+d[0]*C.W*.028));
+      finger[1]=Math.max(40+M,Math.min(C.H-M,finger[1]+d[1]*C.H*.04));
+    }
+  });
   cv.addEventListener("pointerdown", e => { if (!alive) return; finger = loc(e); dot.on = true; dot.x = finger[0]; dot.y = finger[1]; dot.px = dot.x; dot.py = dot.y; try { cv.setPointerCapture(e.pointerId); } catch(_){} });
   cv.addEventListener("pointermove", e => { if (finger) finger = loc(e); });
   const up = () => { finger = null; dot.on = false; };
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
-  const hint = document.createElement("div"); hint.className = "ghint"; hint.textContent = "точка горит над пальцем. Алиса ловит убегающую"; area.appendChild(hint);
+  const hint = document.createElement("div"); hint.className = "ghint"; hint.textContent = gardenLayout.matches ? "Веди точку мышью с зажатой кнопкой или стрелками" : "точка горит над пальцем. Алиса ловит убегающую"; area.appendChild(hint);
   const upd = () => stat("⏱️", Math.ceil(Math.max(0, DUR - t)));
   upd();
   const vis = () => dot.on && dot.off <= 0;
@@ -8722,7 +9917,7 @@ function lvlLaser(area, done){
     g.textBaseline = "alphabetic"; g.textAlign = "left";
     if (phase === 3){ g.font = "600 11px Unbounded, sans-serif"; g.fillStyle = "#f5c84c"; g.textAlign = "center"; g.fillText("×2", cx, y0 + 26); g.textAlign = "left"; }
   }
-  function frame(now){ try { frameBody(now); } catch(err){ console.warn(err); if (!ended) raf = requestAnimationFrame(frame); } }
+  function frame(now){ try { frameBody(now); } catch(err){ console.warn(err); if (!ended) raf = levelTime.frame(frame); } }
   function frameBody(now){
     const dt = Math.min(.04, (now - last)/1000); last = now;
     if (alive){
@@ -8773,20 +9968,20 @@ function lvlLaser(area, done){
       if (t >= DUR) return end();
     }
     draw();
-    if (!ended) raf = requestAnimationFrame(frame);
+    if (!ended) raf = levelTime.frame(frame);
   }
   function end(){
-    if (ended) return; ended = true; alive = false; cancelAnimationFrame(raf); upd(); draw();
+    if (ended) return; ended = true; alive = false; levelTime.cancel(raf); upd(); draw();
     const st = A >= 8 && A - Lp >= 4 ? 3 : A > Lp ? 2 : 1;
     const txt = A > Lp ? `Алиса забрала почти всё: ${A} против ${Lp}. Лапуля обиделась.` : A === Lp ? `Ничья ${A} : ${Lp}. Обе уверены, что победили.` : `Лапуля отыгралась: ${Lp} против ${A}. Алиса обиделась.`;
-    setTimeout(() => done(st, txt + " Три звезды: у Алисы от 8 и отрыв от Лапули не меньше 4."), 500);
+    levelTime.delay(() => done(st, txt + " Три звезды: у Алисы от 8 и отрыв от Лапули не меньше 4."), 500);
   }
   area.__laser = { cats, dot, C, get t(){ return t; }, get phase(){ return phase; }, get alive(){ return alive; }, get score(){ return [A, Lp]; } };
-  raf = requestAnimationFrame(tt => { last = tt; frame(tt); });
+  raf = levelTime.frame(tt => { last = tt; frame(tt); });
   intro(area, LEVELS[9], "Одна лазерная точка, две кошки. Держи палец на полу: точка горит чуть выше него. Алиса ловит точку, когда та убегает и ей есть за чем бежать. Лапуля охотится на замершую точку и хватает лапой, если провести слишком близко. Играешь за Алису.", () => {
     alive = true; lvBanner(area, "Лапуля спит. Покажи Алисе точку"); hint.animate([{opacity:1}, {opacity:0}], {duration:900, delay:5000, fill:"forwards"});
   });
-  return () => { alive = false; ended = true; cancelAnimationFrame(raf); resize?.disconnect(); removeEventListener("resize", C.fit); };
+  return () => { alive = false; ended = true; levelTime.cancel(raf); };
 }
 
 /* ---------- 11: гроза (ивент «Ссора», примирение) ---------- */
@@ -8802,7 +9997,7 @@ function lvlStorm(area, done){
   const cat = (c, side, key) => ({c, side, key, name: c.name, x: 0, tx: 0, look: 0, puff: 0, warm: 0});
   const L = cat(CONFIG.alisa, -1, "alisa"), R = cat(CONFIG.lapula, 1, "lapula");
   let seatY = 0, sofaL = 0, sofaR = 0;
-  const geo = () => { seatY = Math.round(C.H*.6); sofaL = 14; sofaR = C.W - 14; };
+  const geo = () => { seatY = Math.round(C.H*.6); sofaL = Math.max(14,(C.W-Math.min(1040,C.H*1.38))/2); sofaR = C.W-sofaL; };
   const spot = k => { const a0 = sofaL + 62, b0 = sofaR - 62, a1 = C.W/2 - 37, b1 = C.W/2 + 37; return [a0 + (a1 - a0)*k, b0 + (b1 - b0)*k]; };
   geo(); { const [a, b] = spot(0); L.x = L.tx = a; R.x = R.tx = b; }
   const rain = Array.from({length: 46}, () => ({x: Math.random(), y: Math.random(), v: .6 + Math.random()*.6}));
@@ -8827,12 +10022,60 @@ function lvlStorm(area, done){
   const halves = [{x: 0, y: 0, w: 70, h: 88, rot: -9, c: L, id: null, ox: 0, oy: 0}, {x: 0, y: 0, w: 70, h: 88, rot: 8, c: R, id: null, ox: 0, oy: 0}];
   const placeHalves = () => { halves[0].x = C.W*.12; halves[0].y = C.H*.74; halves[1].x = C.W*.88 - 70; halves[1].y = C.H*.71; };
   let joinT = null;
+  C.layout=old=>{
+    const before=spot(0), previousY=seatY;
+    geo();
+    const after=spot(0), sx=(after[1]-after[0])/(before[1]-before[0]);
+    const mapX=x=>after[0]+(x-before[0])*sx;
+    const target=spot(succ/NEED);
+    [L,R].forEach((cat,i)=>{cat.x=mapX(cat.x); cat.tx=target[i];});
+    if(th){
+      th.tx=mapX(th.tx); th.ty+=seatY-previousY;
+      th.fx=mapX(th.fx); th.fy+=seatY-previousY;
+      th.v=0; th.lt=levelTime.now(); th.rebase=true;
+    }
+    if(stage!=="thread"){
+      for(const h of halves){
+        h.x=Math.max(4,Math.min(C.W-h.w-4,(h.x+h.w/2)*C.W/old.W-h.w/2));
+        h.y=Math.max(4,Math.min(C.H-h.h-6,(h.y+h.h/2)*C.H/old.H-h.h/2));
+        h.id=null;
+      }
+      holdBoth=0;
+      if(joinT){
+        joinT.ax=C.W/2-70; joinT.bx=C.W/2;
+        joinT.y=Math.min(C.H-94,joinT.y*C.H/old.H);
+        if(stage==="cover"){
+          halves[0].x=joinT.ax; halves[1].x=joinT.bx;
+          halves.forEach(h=>h.y=joinT.y);
+        }
+      }
+    }
+    draw();
+  };
+  fieldKey(area,key=>{
+    if(!alive) return false;
+    if(stage==="thread"){
+      if(!th && (key===" "||key==="Enter")){
+        const [x,y]=chest(src());
+        th={id:-1,fx:x,fy:y,tx:x,ty:y,v:0,lt:levelTime.now(),prog:0,step:0,warn:0};
+      } else if(th?.id===-1 && (key==="ArrowLeft"||key==="ArrowRight")){
+        th.fx=Math.max(0,Math.min(C.W,th.fx+(key==="ArrowLeft"?-1:1)*26));
+      } else return false;
+    } else if(stage==="photo"){
+      const delta={ArrowLeft:[-14,0],ArrowRight:[14,0],ArrowUp:[0,-14],ArrowDown:[0,14]}[key];
+      if(!delta) return false;
+      const h=halves[0];
+      h.x=Math.max(4,Math.min(C.W-h.w-4,h.x+delta[0]));
+      h.y=Math.max(C.H*.3,Math.min(C.H-h.h-6,h.y+delta[1]));
+      checkJoin();
+    } else return false;
+  });
   cv.addEventListener("pointerdown", e => {
     if (!alive) return; const [x, y] = loc(e);
     if (stage === "thread"){
       if (th) return; const s = src(), [cx, cy] = chest(s);
       if (Math.hypot(x - cx, y - cy) > 72){ s.warm = 1; return; }
-      th = {id: e.pointerId, fx: x, fy: y, tx: cx, ty: cy, v: 0, lt: performance.now(), prog: 0, step: 0, warn: 0}; try { cv.setPointerCapture(e.pointerId); } catch(_){}
+      th = {id: e.pointerId, fx: x, fy: y, tx: cx, ty: cy, v: 0, lt: levelTime.now(), prog: 0, step: 0, warn: 0}; try { cv.setPointerCapture(e.pointerId); } catch(_){}
       haptic(6); if (ensureRunning()) fmBell({f: 523.25, dur: .4, peak: .05, send: .3});
     } else if (stage === "photo"){
       const h = halves.find(q => q.id === null && x > q.x - 16 && x < q.x + q.w + 16 && y > q.y - 16 && y < q.y + q.h + 16); if (!h) return;
@@ -8842,8 +10085,8 @@ function lvlStorm(area, done){
   cv.addEventListener("pointermove", e => {
     if (!alive) return; const [x, y] = loc(e);
     if (th && e.pointerId === th.id){
-      const now = performance.now(), dt = Math.max(.008, (now - th.lt)/1000), vv = Math.hypot(x - th.fx, y - th.fy)/dt; th.lt = now;
-      th.v = th.v*.6 + vv*.4; th.fx = x; th.fy = y;
+      const now = levelTime.now(), dt = Math.max(.008, (now - th.lt)/1000), vv = Math.hypot(x - th.fx, y - th.fy)/dt; th.lt = now;
+      th.v = th.rebase ? 0 : th.v*.6 + vv*.4; th.rebase=false; th.fx = x; th.fy = y;
       const lim = dark > 0 ? VDARK : VMAX;
       if (th.v > lim*.78 && !th.warn){ th.warn = 1; haptic(3); } else if (th.v < lim*.55) th.warn = 0;
       if (th.v > lim) snapThread();
@@ -8869,7 +10112,7 @@ function lvlStorm(area, done){
     from = 1 - from;
     if (succ === 1) phase(1);
     if (succ === 2) thunderAt = t + 1.6;
-    if (succ >= NEED){ stage = "photo"; phase(2); placeHalves(); setTimeout(() => { if (!ended) lvBanner(area, "Снимок порван пополам. Сведи половинки"); }, 600); }
+    if (succ >= NEED){ stage = "photo"; phase(2); placeHalves(); levelTime.delay(() => { if (!ended) lvBanner(area, "Снимок порван пополам. Сведи половинки"); }, 600); }
     else lvBanner(area, "Дошла. Теперь от " + GEN[src().key]);
   }
   /* поворот: гром гасит свет на 4,5 с, нить еле видна, рвётся легче */
@@ -8890,8 +10133,8 @@ function lvlStorm(area, done){
     stage = "cover"; flash = .7; plaid = 0; const r0 = cv.getBoundingClientRect();
     FX.burst(r0.left + C.W/2, r0.top + joinT.y + 44, {emojis: ["💞", "✨"], n: 14, size: [14, 24], grav: -40, life: [1, 1.6]});
     const p1 = startPurr(.2); setTimeout(() => p1 && p1.stop(), 2600);
-    setTimeout(() => { if (!ended) lvBanner(area, "Помирились. Плед общий"); }, 300);
-    setTimeout(finishStorm, 2300);
+    levelTime.delay(() => { if (!ended) lvBanner(area, "Помирились. Плед общий"); }, 300);
+    levelTime.delay(finishStorm, 2300);
   }
   function drawCat(c){
     const look = c.look > 0, dir = look ? -c.side : c.side, s = 1 + c.puff*.12, x = c.x, y = seatY;
@@ -8968,7 +10211,7 @@ function lvlStorm(area, done){
     if (dark > 0){ g.fillStyle = `rgba(4,3,10,${(.62*(1 - flick)*Math.min(1, dark)).toFixed(3)})`; g.fillRect(0, 0, W, H); }
     if (flash > 0){ g.fillStyle = `rgba(230,236,255,${flash*.5})`; g.fillRect(0, 0, W, H); }
   }
-  function frame(now){ try { frameBody(now); } catch(err){ console.warn(err); if (!ended) raf = requestAnimationFrame(frame); } }
+  function frame(now){ try { frameBody(now); } catch(err){ console.warn(err); if (!ended) raf = levelTime.frame(frame); } }
   function frameBody(now){
     const dt = Math.min(.04, (now - last)/1000); last = now;
     rain.forEach(r => { r.y += r.v*dt*1.6; if (r.y > 1){ r.y = -.1; r.x = Math.random(); } });
@@ -8991,21 +10234,21 @@ function lvlStorm(area, done){
       updT -= dt; if (updT <= 0){ upd(); updT = .3; }
     }
     draw();
-    if (!ended) raf = requestAnimationFrame(frame);
+    if (!ended) raf = levelTime.frame(frame);
   }
   function restore(){ rainStop(); musicMuffle(muffleBase, .8); bar.remove(); }
   function finishStorm(){
-    if (ended) return; ended = true; alive = false; cancelAnimationFrame(raf); restore();
+    if (ended) return; ended = true; alive = false; levelTime.cancel(raf); restore();
     const secs = Math.round(t), st = snaps <= 1 && t <= 80 ? 3 : snaps <= 3 ? 2 : 1;
     done(st, `Помирились за ${secs} с, нить порвалась ${snaps} ${plural(snaps, "раз", "раза", "раз")}. Три звезды: не больше одного обрыва и до 80 с.`);
   }
   area.__storm = { L, R, halves, get seatY(){ return seatY; }, get stage(){ return stage; }, get succ(){ return succ; }, get snaps(){ return snaps; }, get alive(){ return alive; }, get t(){ return t; },
     get src(){ return chest(src()); }, get dst(){ return chest(dst()); }, get thread(){ return th; }, get dark(){ return dark; } };
-  raf = requestAnimationFrame(tt => { last = tt; frame(tt); });
+  raf = levelTime.frame(tt => { last = tt; frame(tt); });
   intro(area, LEVELS[10], "Гроза. Алиса и Лапуля дуются по краям дивана. Зажми палец на той, что светится, и медленно веди тёплую нить к другой. Дёрнешь резко, и нить порвётся. В конце сведи половинки снимка.", () => {
     alive = true; rainStart(); musicMuffle(1, .6); lvBanner(area, "Веди нить от Алисы. Медленно");
   });
-  return () => { alive = false; ended = true; cancelAnimationFrame(raf); removeEventListener("resize", C.fit); restore(); };
+  return () => { alive = false; ended = true; levelTime.cancel(raf); restore(); };
 }
 
 /* =================== ЗАПУСК =================== */
@@ -9164,12 +10407,221 @@ $("#btnStart").onclick = () => {
   setTimeout(() => rainSound(app.classList.contains("rainy")), 900);
   setTimeout(() => { timeLines(); eventFx(); queueGift(5200); }, 1300);
 };
-addEventListener("keydown", e => {
-  if (e.key !== "Escape") return;
-  if ($("#viewer").classList.contains("on")) $("#viewer").click();
-  else if (openSh) closeSheet();
-  else if ($("#game").classList.contains("on")) exitLevel();
+// Only episode callbacks use this clock. Garden, dialogs and audio teardown run in real time.
+const levelTime = (() => {
+  const jobs = new Map();
+  let next = 0, pausedAt = null, offset = 0, animations = [];
+  const now = () => (pausedAt ?? performance.now()) - offset;
+  function cancel(id){
+    const job = jobs.get(id);
+    if (!job) return;
+    if (job.frame) cancelAnimationFrame(job.handle);
+    else clearTimeout(job.handle);
+    jobs.delete(id);
+  }
+  function arm(id,job){
+    if (pausedAt !== null) return;
+    const fire = stamp => {
+      if (!jobs.has(id) || pausedAt !== null) return;
+      jobs.delete(id);
+      if (job.frame) job.fn(stamp-offset);
+      else job.fn();
+    };
+    job.handle = job.frame ? requestAnimationFrame(fire) : setTimeout(fire,Math.max(0,job.due-now()));
+  }
+  function schedule(fn,ms){
+    const id = ++next, job = {fn,frame:ms===undefined,due:now()+(ms||0)};
+    jobs.set(id,job);
+    arm(id,job);
+    return id;
+  }
+  function pause(){
+    pausedAt = performance.now();
+    for (const job of jobs.values()){
+      if (job.frame) cancelAnimationFrame(job.handle);
+      else clearTimeout(job.handle);
+    }
+    animations = $("#garea").getAnimations({subtree:true}).filter(a=>a.playState==="running");
+    animations.forEach(a=>a.pause());
+  }
+  function resume(){
+    offset += performance.now()-pausedAt;
+    pausedAt = null;
+    animations.forEach(a=>{if(a.playState==="paused") a.play();});
+    animations = [];
+    for (const [id,job] of jobs) arm(id,job);
+  }
+  function reset(){
+    for (const id of jobs.keys()) cancel(id);
+    animations = [];
+    pausedAt = null;
+    offset = 0;
+    $("#levelPause").classList.remove("on");
+    $("#garea").inert = false;
+    $("#game .gbar").inert = false;
+  }
+  return {now,frame:fn=>schedule(fn),delay:schedule,cancel,pause,resume,reset,
+    get paused(){return pausedAt!==null;}};
+})();
+
+function pauseLevel(on){
+  if (on === levelTime.paused || !$("#game").classList.contains("on") || $("#result").classList.contains("on")) return;
+  if (on) levelTime.pause();
+  else levelTime.resume();
+  $("#levelPause").classList.toggle("on",on);
+  $("#garea").inert = on;
+  $("#game .gbar").inert = on;
+  (on ? $("#levelResume") : $("#garea")).focus({preventScroll:true});
+}
+$("#levelResume").onclick = () => pauseLevel(false);
+$("#levelExit").onclick = exitLevel;
+$("#gPause").onclick = () => pauseLevel(true);
+
+function topDialog(){
+  return document.querySelector("#comic.on,#epi:not(.out),.qpop.on:not([inert])") ||
+    document.querySelector("#viewer.on") || openSh ||
+    document.querySelector("#levelPause.on") || document.querySelector("#game.on #result.on") ||
+    document.querySelector("#game.on #garea .overlay.on:not([inert])") ||
+    document.querySelector("#game.on,#splash:not(.off)");
+}
+function focusables(root){
+  return [...root.querySelectorAll('button:not(:disabled),a[href],input,select,textarea,iframe,[tabindex]')]
+    .filter(e=>e.tabIndex>=0 && !e.disabled && !e.closest('[inert],[hidden]') && e.getClientRects().length && getComputedStyle(e).visibility==="visible");
+}
+function focusInside(root,back=false){
+  const list=focusables(root);
+  if (!list.length) root.tabIndex=-1;
+  (list[back?list.length-1:0]||root).focus({preventScroll:true});
+}
+document.addEventListener("focusin",e=>{
+  const root=topDialog();
+  if (root && !root.contains(e.target)) focusInside(root);
 });
+function handleWheel(node,step){
+  let sum=0;
+  node.addEventListener("wheel",e=>{
+    if (!gardenLayout.matches || e.ctrlKey || !e.deltaY) return;
+    e.preventDefault();
+    sum+=e.deltaY*(e.deltaMode?24:1);
+    if (Math.abs(sum)>=32){step(Math.sign(sum));sum=0;}
+  },{passive:false});
+}
+function changeSound(v){
+  S.sound=v; save();
+  if (!v) Music.stop();
+  else if (S.music) Music.start(0);
+}
+addEventListener("keydown", e=>{
+  const root=topDialog(), key=e.key;
+  if (key==="Tab" && root){
+    const nodes=focusables(root), i=nodes.indexOf(document.activeElement);
+    if(i<0 || (e.shiftKey?i===0:i===nodes.length-1)){
+      e.preventDefault();
+      focusInside(root,e.shiftKey);
+    }
+    return;
+  }
+  if(key==="Escape" && root){
+    e.preventDefault(); e.stopImmediatePropagation();
+    if(e.repeat) return;
+    if(root.matches("#viewer,#comic")) root.click();
+    else if(root.matches("#epi")) root.querySelector(".eclose").click();
+    else if(root.matches(".qpop")) root.dismiss();
+    else if(root===openSh) closeSheet();
+    else if(root.id==="result") exitLevel();
+    else if(root.closest("#game")) pauseLevel(!levelTime.paused);
+    return;
+  }
+  if (e.target.closest("input,textarea,select,[contenteditable=true]")) return;
+  if (gardenLayout.matches && (e.metaKey||e.ctrlKey) && e.shiftKey && e.code==="KeyM" && !root){
+    e.preventDefault();
+    if(!e.repeat) changeSound(!S.sound);
+    return;
+  }
+  if(e.ctrlKey||e.altKey||e.metaKey) return;
+  if(root && root!==$("#game")){
+    if (root.id==="viewer" && ["ArrowRight","Enter"," "].includes(key) && !e.target.closest("button")){
+      e.preventDefault(); root.querySelector(".deck")?.click();
+    }
+    // Do not leak controls or gameplay shortcuts through an overlay.
+    if(root.closest("#game") && key!=="Tab") e.stopPropagation();
+  }
+  if(!root && gardenLayout.matches && /^[1-5]$/.test(key)){
+    e.preventDefault();
+    const id=["v-home","v-wardrobe","v-map","v-album","v-awards"][Number(key)-1];
+    if(id==="v-wardrobe") openWardrobe(); else showView(id);
+  }
+},true);
+document.addEventListener("keydown",e=>{
+  if(e.defaultPrevented || !["Enter"," "].includes(e.key)) return;
+  const item=e.target.closest('[role="button"],.pola[tabindex]');
+  if(item && !e.target.closest("button,input,textarea,a")){e.preventDefault();item.click();}
+});
+
+// A change to the HUD, font loading or a window resize can all change the playfield.
+function watchField(area,layout){
+  const dimensions=()=>[area.clientWidth,area.clientHeight,devicePixelRatio,gardenLayout.matches].join("/");
+  let previous=dimensions();
+  function update(){
+    if (!area.isConnected || !area.clientWidth || !area.clientHeight) return;
+    const next=dimensions();
+    if (next===previous) return;
+    previous=next;
+    layout();
+  }
+  const observer = new ResizeObserver(update);
+  observer.observe(area);
+  addEventListener("resize",update);
+  area.releaseLayout = () => {
+    observer.disconnect();
+    removeEventListener("resize",update);
+    delete area.releaseLayout;
+  };
+}
+function fieldKey(area,fn){
+  area.addEventListener("keydown",e=>{
+    if (e.target!==area || e.ctrlKey || e.metaKey || e.altKey || levelTime.paused) return;
+    if (fn(e.key,e)!==false) e.preventDefault();
+  });
+}
+
+const desktopRules = [
+  "Веди Алису мышью или стрелками. Рыбка даёт одно очко, креветка два, суши три. Вербена отнимает сердце, мята притягивает еду. С пятого лакомства подряд очки удваиваются, с десятого утраиваются.",
+  "Деймон прячет кольцо под бокалом. Следи за ним и щёлкни по нужному бокалу или выбери его клавишей Tab и нажми Enter. С каждым из семи раундов темп растёт.",
+  "Веди фонарик мышью или стрелками. У края экрана комната сдвигается. Когда луч потеплеет и мурчание станет громче, щёлкни по Алисе или нажми Enter. Поторапливайся, пока она не убежала. У Лапули янтарные глаза.",
+  "Отправляй нижнюю карточку в сундук щелчком мыши или стрелками. Слева «Нельзя», справа «Можно». Следи за Лапулей, она любит менять правила.",
+  "Перепрыгивай брёвна щелчком мыши или пробелом. Нажми ещё раз в воздухе для двойного прыжка. Лови рыбок, золотые стоят двух обычных. Продержись 30 секунд и не потеряй все три сердца.",
+  "Собирай розы мышью или клавишами 1–9 по рядам. Колючую розу нужно удержать, золотая стоит трёх. Берегись спящих мышей. Щёлкни по воришке или нажми пробел, чтобы вернуть розу. У тебя 40 секунд.",
+  "Веди солнце мышью или стрелками. Чем оно ниже, тем длиннее тени. Помоги Лапуле дойти до дома Сальваторе в тени склепов, деревьев и надгробий.",
+  "Удерживай кнопку мыши и води лупой по гостям или переходи между ними стрелками. Прислушайся к сердцебиению. Выбери гостя щелчком или пробелом и подтверди ответ кнопкой внизу. За три раунда можно ошибиться дважды.",
+  "Удерживай кнопку мыши или пробел, пока огонёк идёт по пунктиру. Отпускай, когда он отклоняется. Сделай три снимка. В последнем кадре будет два огонька.",
+  "Удерживай кнопку мыши и веди лазер по полу. На клавиатуре управляй стрелками, пробел включает и гасит точку. Уводи точку от Лапули, чтобы Алиса поймала её в погоне.",
+  "Начни со светящейся кошки и медленно протяни нить к другой, удерживая кнопку мыши. Можно нажать пробел и вести нить стрелками. В конце соедини половинки снимка."
+];
+
+if (window.alisaWindows) {
+  $("#btnSettings").title="Настройки (Ctrl + ,)";
+  $("#btnSettings").setAttribute("aria-keyshortcuts","Control+,");
+  addEventListener("alisa:mute",()=>{
+    changeSound(!S.sound);
+    const toggle=openSh?.querySelector('[role=switch][aria-label="Звуки"]');
+    toggle?.setAttribute("aria-checked",String(S.sound));
+  });
+  addEventListener("alisa:settings",()=>{
+    const root=topDialog();
+    if (root===openSh && openSh) {
+      const wasSettings=!!openSh.querySelector("#exportProgress");
+      closeSheet();
+      if(!wasSettings) openSettings();
+      return;
+    }
+    if (root?.closest("#game")) {
+      if(root.id==="result") return;
+      pauseLevel(true);
+    } else if(root && root.id!=="splash") return;
+    openSettings();
+  });
+}
 renderAll();
 if (location.hash === ARENA_HASH){
   $("#splash").remove();

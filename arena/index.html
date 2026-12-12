@@ -1291,10 +1291,24 @@ cv.addEventListener("touchstart", e => { if (G && !G.over) e.preventDefault(); }
 cv.addEventListener("touchmove", e => e.preventDefault(), {passive: false});
 cv.addEventListener("contextmenu", e => e.preventDefault());
 /* клавиатура и мышь для проверки на компьютере */
-addEventListener("keydown", e => { IN.keys[e.code] = true; if (!G || G.over) return;
-  if (e.code === "Space") tryFire(tapFire);
+addEventListener("keydown", e => {
+  if (!G) return;
+  if (e.code === "Escape" && !e.repeat && !G.over){ e.preventDefault(); togglePause(!G.paused); return; }
+  if (G.paused || G.over){
+    if (e.key === "Tab"){
+      const buttons = [...document.querySelectorAll(".ovl.on button:not(:disabled)")].filter(b => b.offsetWidth);
+      if (buttons.length){
+        e.preventDefault();
+        const i = buttons.indexOf(document.activeElement);
+        buttons[(i + (e.shiftKey ? -1 : 1) + buttons.length) % buttons.length].focus();
+      }
+    }
+    return;
+  }
+  IN.keys[e.code] = true;
+  if (e.code === "Space"){ e.preventDefault(); tryFire(tapFire); }
   if (e.code === "KeyE" && IN.mouse){ const w = toWorld(IN.mouse); castSuper(G.me, angTo(G.me, w), dist(G.me, w)); }
-  if (e.code === "Escape") togglePause(true); });
+});
 addEventListener("keyup", e => { IN.keys[e.code] = false; });
 cv.addEventListener("mousemove", e => { IN.mouse = {x: e.clientX, y: e.clientY}; });
 const toWorld = p => ({x: (p.x - G.cam.ox)/SC, y: (p.y - G.cam.oy)/SC});
@@ -1392,7 +1406,21 @@ function endMatch(r, place){
     $("#again").focus({preventScroll: true});
   }, 1300);
 }
-function togglePause(on){ if (!G || G.over) return; G.paused = on; if (on) dropInputs(); $("#pauseOv").classList.toggle("on", on); }
+function togglePause(on){
+  if (!G || G.over || on === G.paused) return;
+  G.paused = on;
+  $("#pauseOv").classList.toggle("on", on);
+  if (on){
+    dropInputs();
+    cancelAnimationFrame(frameId);
+    frameId = 0;
+    $("#resume").focus({preventScroll:true});
+  } else {
+    $("#resume").blur();
+    last = performance.now();
+    if (!frameId) frameId = requestAnimationFrame(frame);
+  }
+}
 $("#pauseBtn").addEventListener("click", () => { snd.tap(); togglePause(true); });
 $("#resume").addEventListener("click", () => { snd.tap(); togglePause(false); });
 $("#quit").addEventListener("click", () => { snd.tap(); $("#pauseOv").classList.remove("on"); G.paused = false; endMatch(G.mode === "surv" ? "place" : "lose", G.fighters.filter(f => !f.dead).length); });
@@ -1408,6 +1436,8 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) retu
 /* =================== ЦИКЛ =================== */
 let last = performance.now(), hudT = 0, frameId = 0;
 function frame(now){
+  frameId = 0;
+  if (!G || G.paused) return;
   const dt = Math.min(1/30, (now - last)/1000); last = now; const t = now/1000;
   if (G && !G.paused){
     if (!G.over){
@@ -1420,8 +1450,8 @@ function frame(now){
     }
     stepFx(dt);
   }
-  if (G) render(t);
-  frameId = requestAnimationFrame(frame);
+  render(t);
+  if (!G.paused && !G.over) frameId = requestAnimationFrame(frame);
 }
 
 /* =================== МЕНЮ =================== */
@@ -1494,6 +1524,31 @@ document.addEventListener("pointerdown", e => { const b = e.target.closest(".cat
 ["pointerup", "pointercancel", "pointerleave"].forEach(ev => document.addEventListener(ev, () => document.querySelectorAll(".press").forEach(b => b.classList.remove("press")), {passive: true}));
 showMenu();
 const qm = location.search.match(/[?&]mode=(\w+)/); if (qm && MODES[qm[1]]) startMatch(qm[1]);
+
+if (window.alisaWindows) {
+  $("#sndBtn").title="Звук арены (Ctrl + Shift + M)";
+  addEventListener("alisa:mute",()=>$("#sndBtn").click());
+  const options=document.createElement("dialog");
+  options.className="card arena-options";
+  options.innerHTML='<h2>Настройки арены</h2><div class="btns"><button class="btn ghost"></button><button class="btn">Готово</button></div>';
+  document.body.append(options);
+  const [toggle,done]=options.querySelectorAll("button");
+  const paintSound=()=>{toggle.textContent=S.sfx?"Звук включён":"Звук выключен";};
+  toggle.onclick=()=>{$("#sndBtn").click();paintSound();};
+  done.onclick=()=>options.close();
+  addEventListener("alisa:mute",paintSound);
+  addEventListener("alisa:settings",()=>{
+    if(options.open) return options.close();
+    if(G && !G.over && !G.paused) togglePause(true);
+    paintSound(); options.showModal();
+  });
+  addEventListener("keydown",e=>{
+    if(options.open) e.stopImmediatePropagation();
+    else if(e.key==="Escape" && $("#howOv").classList.contains("on")){
+      e.preventDefault(); e.stopImmediatePropagation(); $("#howOv").classList.remove("on");
+    }
+  },true);
+}
 
 // Только по ссылке ?fps=1. Частота вызовов requestAnimationFrame за последнюю секунду.
 if (new URLSearchParams(location.search).get("fps") === "1"){

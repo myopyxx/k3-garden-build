@@ -1,0 +1,191 @@
+/* Right-hand inspector. The scrim handles outside clicks without tinting the garden. */
+.app.panoramic {
+  --inspector:clamp(380px,30vw,420px);
+  --reserve:calc(var(--inspector) + 32px);
+  --surface:linear-gradient(155deg,#49355cfa,#241931f7 65%,#211731f7);
+}
+.panoramic.sheet-on .stage { transform:none; border-radius:0 }
+.panoramic #scrim { background:transparent }
+.panoramic .sheet {
+  --muted:#e4d7f0; --faint:#d6c6e4;
+  inset:20px 20px 20px auto;
+  width:var(--inspector);
+  height:auto;
+  max-height:none;
+  padding:0 18px 22px;
+  border-radius:28px;
+  background:linear-gradient(145deg,#493457e8,#2d203dea 46%,#20172eef);
+  color:#fff9fc;
+  backdrop-filter:blur(24px) saturate(190%) brightness(1.04);
+  -webkit-backdrop-filter:blur(24px) saturate(190%) brightness(1.04);
+  box-shadow:inset 0 1px .5px #fffA,inset 0 0 0 1px #ffedff38,inset 0 -2px 2px #dbafe328,0 16px 46px #0e061947;
+  transform:translateX(calc(100% + 50px));
+  transition:transform .55s var(--spring-soft),visibility 0s .55s;
+  visibility:hidden;
+  overscroll-behavior:contain;
+  mask:none;
+}
+.panoramic .sheet.on { visibility:visible; transform:none; transition-delay:0s }
+.panoramic .sheet .grabzone { display:none }
+.panoramic .sheet .shead {
+  position:sticky; top:0; z-index:8;
+  margin:0 -17px 16px; padding:16px 17px 14px;
+  background:linear-gradient(175deg,#493458,#392847);
+  box-shadow:0 1px #fff2;
+  border-radius:28px 28px 0 0;
+  touch-action:pan-y;
+}
+.panoramic .sheet .shead h3 { font-size:38px; min-width:0; overflow-wrap:anywhere }
+.panoramic .sheet .shead button { flex:none; background:#271a36; box-shadow:inset 0 0 0 1px #ffffff38 }
+.panoramic .sheet .shead button:last-child { background:linear-gradient(#a33551,#771e39) }
+.panoramic .sheet :is(.lg,.group,.seg,.btn) { backdrop-filter:none; -webkit-backdrop-filter:none }
+.panoramic .sheet :is(.witems,.looks) { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.panoramic .sheet p.t { font-size:12px; line-height:1.55 }
+.panoramic .sheet .wit { border-radius:18px; background:#2618348f }
+.panoramic .sheet .wit.on { background:#71364f }
+.panoramic .sheet .glabel { font-size:11px }
+.panoramic .sheet .witems { gap:8px }
+.panoramic .sheet .song-sheet { overflow:hidden }
+.panoramic .sheet .song-load {
+  width:100%; min-height:128px; display:grid; place-content:center; gap:9px;
+  border-radius:19px; background:radial-gradient(circle at 30% 0,#824160,transparent 70%),#352342;
+  font:500 13px var(--ui); color:white;
+}
+.song-load b { font:400 32px var(--script) }
+.panoramic .song-sheet iframe { width:100% }
+.panoramic #v-home .home { transition:translate .62s var(--spring-cam) }
+.panoramic.sheet-on #v-home .home { translate:calc(var(--reserve) / -2) 0 }
+.panoramic.sheet-on #world[data-cam] { --cx:calc(var(--reserve) * -.4); --cz:0; --sz:0 }
+.panoramic.sheet-on #world :is(.moon,.rays) { translate:calc(var(--reserve) * -.85) 0 }
+.panoramic.sheet-on :is(#tabs,#homeControls,.hgroup,#bslot) { visibility:hidden }
+.panoramic :is(.hudcap,.hgroup) { background:var(--surface); color:#fff }
+.panoramic #tabs { background:var(--surface) }
+.panoramic #tabs #btnPlay { background:linear-gradient(#a4314e,#801a33) }
+.panoramic #tabs :is(.dk,.tab):hover { filter:none }
+.panoramic #tabs :is(.dk,.tab):hover::before { opacity:.35 }
+.panoramic #tabs #btnPlay:hover { filter:none; box-shadow:inset 0 0 0 1px #ffe4ab,0 3px 14px #f9918833 }
+.panoramic :is(.bubble,.ctitle:not(:empty),#v-home #purr) { color:#fff; background:var(--surface) }
+.panoramic .ctitle:not(:empty) { flex:0 1 auto; padding:0 18px; border-radius:24px; margin:auto }
+.panoramic .hud { justify-content:space-between }
+.panoramic .pet .nm { text-shadow:0 1px 3px #160c21,0 0 5px #160c21,0 0 9px #160c21 }
+.panoramic .view:not(#v-home) {
+  padding:clamp(84px,10dvh,130px) max(32px,calc((100vw - 880px)/2)) calc(14dvh + 36px);
+  background:linear-gradient(#160f2f99,#22173488 60%,#160f2f55);
+  --muted:#eadff8; --faint:#dac9e9;
+}
+.panoramic :is(#v-map,#v-awards,#v-wardrobe) { padding-inline:max(28px,calc((100vw - 680px)/2)) }
+.panoramic .view .sub { font-size:13px }
+.panoramic .view .title { font-size:clamp(54px,6dvh,84px) }
+.panoramic .garland { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px }
+.panoramic .garland .gl-wire { width:108% }
+.panoramic .pola .ph.dev .need { background:#fff3e5; color:#342136; padding:6px; border-radius:10px; margin:0 6px }
+.panoramic .viewer .deck { max-width:min(54dvh,520px) }
+.panoramic .deck .pola { max-width:none }
+.panoramic .vhint { color:white; background:#23152f; width:max-content; margin:auto; padding:6px 12px; border-radius:14px; bottom:25px }
+.viewer-close { position:absolute; top:max(18px,env(safe-area-inset-top)); right:20px; background:#291b39; color:white; z-index:6 }
+.panoramic.lowfx .sheet { background:#291c39; backdrop-filter:none; -webkit-backdrop-filter:none }
+@media(prefers-reduced-transparency:reduce){
+  .panoramic :is(.sheet,#tabs,.hgroup,.hudcap) { background:#281b38 }
+}
+@media(prefers-reduced-motion:reduce){
+  .panoramic :is(.sheet,#v-home .home,#world .moon,#world .rays) { transition:none }
+}
+@media(hover:hover) {
+  .panoramic :is(.sheet,.viewer) :is(button,[role=button]):enabled:hover,
+  .panoramic .sheet [role=button]:hover { translate:0 -1px; box-shadow:inset 0 0 0 1px #f4d296aa }
+  .panoramic :is(.sheet,.viewer) button:active { scale:.97 }
+}
+.panoramic #songSheet { bottom:auto; max-height:calc(100% - 40px); height:max-content }
+.panoramic .hudcap .hc,.panoramic .hgroup .hbtn,.panoramic #tabs :is(.tab,.dk) { color:#fff }
+.panoramic #tabs :is(.tab,.dk):not(#btnPlay):is(:hover,[aria-current=page]) { background:#514061 }
+.panoramic .hudcap::before,.panoramic .hgroup::before,.panoramic #tabs::before { opacity:.22 }
+body.day .panoramic #duo .pet .nm {
+  padding-inline:1em; white-space:nowrap; color:white; isolation:isolate;
+}
+body.day .panoramic #duo .pet .nm::before {
+  content:""; position:absolute; inset:-.48em -.08em; z-index:-1;
+  background:radial-gradient(ellipse at center,#261a38e6 34%,#261a38c4 53%,transparent 71%);
+  pointer-events:none;
+}
+.panoramic .view:not(#v-home) .title,.panoramic .view:not(#v-home) .sub { color:white }
+.panoramic .sheet .wit .n { color:#fff }
+.panoramic .sheet .wit .price { color:#ffe7ae }
+.sheet:not(.on) { visibility:hidden; transition:transform .65s var(--spring-soft),visibility 0s .65s }
+#levelPause { z-index:12 }
+#gPause { display:none }
+.panoramic #gPause { display:grid; font-weight:600 }
+#garea:focus { outline:none }
+.panoramic :focus-visible { outline:3px solid #ffe9a7; outline-offset:2px; box-shadow:0 0 0 5px #271731 }
+.panoramic .sheet :focus-visible { scroll-margin-block:96px 20px }
+.panoramic .sheet .shead :focus-visible { outline-offset:-4px }
+/* The night sky fills the window. Only the interactive lanes have a width limit. */
+.panoramic .gbar { gap:12px; padding:clamp(10px,1.8dvh,26px) 2vw; background:#150f27a8 }
+.panoramic .gbar .gt { font-size:clamp(34px,4.6dvh,64px); padding:4px 10px 0 }
+.panoramic .gbar .round { width:44px; height:44px; background:#392c4b; color:#fff }
+.panoramic .gstat .chip { font-size:clamp(13px,1.5dvh,19px); height:40px; padding:0 15px; background:#302540 }
+.panoramic .game .panel {
+  max-width:min(460px,90%); padding:24px 28px;
+  max-height:100%; overflow:auto; scrollbar-width:thin;
+  background:linear-gradient(160deg,#49355cfa,#241931fa); --muted:#f2e5fc; --faint:#e9d8fa;
+}
+.panoramic .game .panel p { font-size:clamp(12px,1.55dvh,16px) }
+.panoramic .game .panel h4 { font-size:clamp(40px,6dvh,60px) }
+.panoramic .game .panel .btn { font-size:14px; padding:0 16px }
+.panoramic .game :is(.ghint,.lvbanner) { font-size:clamp(12px,1.5dvh,17px); color:#fff; text-shadow:0 1px 5px #140b26 }
+.panoramic .game .sorter { max-width:min(820px,102dvh); margin:auto }
+.panoramic .game .garden { margin:auto; max-width:min(800px,100dvh) }
+.panoramic .game .garden .leaf { font-size:clamp(52px,10dvh,110px) }
+.panoramic .game .mconfirm { background:linear-gradient(#a33551,#771e39); opacity:1 }
+.panoramic .game .mconfirm:disabled { background:#312135; color:#f0ddee }
+.panoramic .game .mconfirm { bottom:86px; min-height:44px }
+.panoramic #garea[data-level="10"] canvas { cursor:crosshair }
+.panoramic #garea[data-level="8"] canvas { cursor:zoom-in }
+@media(max-height:680px){
+  .panoramic .game .panel { padding:14px 20px; border-radius:24px }
+  .panoramic .game .panel .big { font-size:32px }
+  .panoramic .game .panel h4 { font-size:35px }
+  .panoramic .game .panel p { margin:6px 0 12px }
+}
+
+/* The horizon meets the roof at 79.5%. Crop the extended silhouette uniformly. */
+.panoramic .ehills { bottom:20%; height:min(14vw,24dvh); overflow:hidden }
+.panoramic .emoon { left:78%; top:13%; margin:0; width:17dvh; height:17dvh }
+.panoramic .ecats { margin:0; translate:-50% 0; width:40dvh; bottom:15.5% }
+.panoramic .ecat { width:17.6dvh; height:22dvh; margin:0 -1.2dvh }
+.panoramic .epi.final .ecat.a { transform:translateX(4.4dvh) rotate(7deg) }
+.panoramic .epi.final .ecat.l { transform:translateX(-4.4dvh) rotate(-7deg) }
+.panoramic .eline { top:20%; width:52%; margin:auto }
+.panoramic .eline p { font-size:clamp(20px,3.55dvh,46px) }
+.panoramic .eline small,.panoramic .etap { font-size:clamp(11px,1.48dvh,20px) }
+.panoramic .eline small em { font-size:1.35em }
+.panoramic .etap { bottom:4.5%; color:#ded3ec }
+.panoramic .ecred { top:39% }
+.panoramic .ecred .btn { margin-top:1dvh }
+.panoramic .epi:focus { outline:none; box-shadow:none }
+
+/* Keep the daily prompt and meter legible when the controls recede. */
+.app.panoramic.gaze #homeControls { opacity:.91 }
+.panoramic #v-home #purr::before { opacity:.18 }
+.panoramic #dailyRequest .request-pill { background:linear-gradient(#3d2c50,#281c33); color:white }
+.panoramic #dailyRequestDone { background:#271b36; color:white; padding:6px 12px; border-radius:20px }
+.panoramic #v-album .pola.darkroom .ph.dev .need { color:#342136; text-shadow:none }
+.panoramic .game .ghint {
+  width:max-content; max-width:94%; margin:auto; padding:6px 12px;
+  background:#211a30da; border-radius:20px;
+}
+.panoramic #garea[data-level="10"] .ghint { top:auto; bottom:14px }
+/* A tiny duration on 'all' would defer inherited visibility past focus(). */
+@media(prefers-reduced-motion:reduce) {
+  .app :is(.sheet,.hud,#tabs,#homeControls),
+  .app :is(.sheet,.hud,#tabs,#homeControls) * { transition-property:none!important }
+}
+
+.sheet .transfer-btn { display:flex; width:100%; min-height:46px; margin:12px 0 }
+.sheet .transfer-btn[hidden],.sheet .transfer-summary[hidden] { display:none }
+.sheet .transfer-btn:disabled { opacity:.58; cursor:default }
+.sheet .transfer-summary,.sheet .transfer-status { white-space:pre-line; overflow-wrap:anywhere; line-height:1.75 }
+.sheet .transfer-summary { background:#23182e; color:#fff5e0; padding:16px; border-radius:17px }
+.sheet .transfer-status { margin-top:12px; color:#f3e7fb }
+.sheet .transfer-status:empty { display:none }
+.sheet .codein { user-select:text; -webkit-user-select:text }
+.recovery-error { position:fixed; z-index:999; inset:25vh 15%; padding:28px; border-radius:20px; color:white; background:#271d38 }

@@ -1,0 +1,73 @@
+name: Windows Tauri x64
+
+on:
+  push:
+    branches: [feature/desktop-web-core]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-x64-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      PYTHONUTF8: '1'
+      CARGO_TERM_COLOR: always
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_TEST_DEBUG: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Configure stable Rust MSVC
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy --target x86_64-pc-windows-msvc
+          rustup default stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            src-tauri/target
+          key: windows-msvc-${{ hashFiles('src-tauri/Cargo.lock', 'src-tauri/Cargo.toml') }}
+      - run: npm ci
+      - name: Lint, build Web Core and bundle offline assets
+        run: npm run prepare:desktop
+      - run: npx playwright install chromium
+      - name: Test Windows layout, input, CSP and save migration in Chromium
+        run: npm run test:desktop
+      - name: Check Windows target and embedded resources
+        working-directory: src-tauri
+        run: cargo check --locked --target x86_64-pc-windows-msvc --features tauri/custom-protocol
+      - name: Check Rust formatting
+        working-directory: src-tauri
+        run: cargo fmt --check
+      - name: Lint Windows code
+        working-directory: src-tauri
+        run: cargo clippy --locked --target x86_64-pc-windows-msvc --all-targets -- -D warnings
+      - name: Test display recovery and read-only Electron migration
+        working-directory: src-tauri
+        run: cargo test --locked --target x86_64-pc-windows-msvc
+      - name: Build NSIS and WiX installers
+        run: npm run dist:win
+      - name: Test native startup and single instance, verify installers
+        run: ./desktop/check-windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AlisaDiaries-Windows-x64
+          path: dist/windows/
+          if-no-files-found: error
+          retention-days: 30
