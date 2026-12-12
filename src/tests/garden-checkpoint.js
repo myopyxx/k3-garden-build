@@ -95,7 +95,7 @@ async function exerciseGarden(p){
   }
 }
 
-async function capture(browser, width, height, day) {
+async function openGarden(browser, width, height, day) {
   const mobile = width === 390;
   const p = await browser.newPage({viewport:{width,height}, isMobile:mobile, hasTouch:mobile, timezoneId:"UTC"});
   const errors = [];
@@ -127,6 +127,12 @@ async function capture(browser, width, height, day) {
   await p.waitForSelector("#splash",{state:"detached"});
   await p.evaluate(() => document.fonts.ready);
   await p.waitForTimeout(1550);
+  return {p, errors};
+}
+module.exports = {openGarden};
+async function capture(browser, width, height, day) {
+  const mobile = width === 390;
+  const {p,errors} = await openGarden(browser,width,height,day);
   const boxes = await p.evaluate(() => Object.fromEntries(
     ["#duo","#dock","#tabs",".house","#moon","#purr"].map(s => {
       const r = document.querySelector(s).getBoundingClientRect();
@@ -148,7 +154,7 @@ async function capture(browser, width, height, day) {
   assert.deepEqual(errors, []);
   await p.close();
 }
-(async () => {
+if (require.main === module) (async () => {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
   try {
     for (const [w,h] of [[390,844],[1280,720],[1920,1080]]) {

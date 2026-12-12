@@ -52,7 +52,7 @@
       <use href="#gardenFir" transform="translate(606 95) scale(1.38)"/>
     </g>
     <g fill="#1a1024">
-      <path d="M-740 90 Q-526 42 -340 76 T-186 80 Q-122 116 .1 96 V130 H-740Z
+      <path d="M-740 90 Q-526 42 -340 76 C-270 88 -250 62 -186 80 Q-122 116 .1 96 V130 H-740Z
         M439.9 84 C487 76 518 110 578 93 S823 64 1180 100 V130 H439.9Z"/>
       <use href="#gardenFir" transform="translate(-218 90) scale(1.25)"/>
       <use href="#gardenFir" transform="translate(-60 108) scale(.47)"/>
@@ -84,7 +84,9 @@
     <circle class="lamp-aura" cx="-175" cy="58" r="52" fill="url(#lanternLight)"/>
     <path d="M-177 54L-176 63M-173 54L-174 63" stroke="#9e553e" stroke-width=".7"/>
     <g class="snowcap" fill="none" stroke="#eef2fb" stroke-width="2.4" stroke-linecap="round">
-      <path d="M-740 89.5 Q-526 41.5 -340 75.5 T-186 79.5 Q-122 115.5 0 95.5 M440 83.5 C487 75.5 518 109.5 578 92.5 S823 63.5 1180 99.5"/>
+      <path d="M-740 89.5 Q-526 41.5 -340 75.5 C-270 87.5 -250 61.5 -186 79.5 Q-122 115.5 0 95.5 M440 83.5 C487 75.5 518 109.5 578 92.5 S823 63.5 1180 99.5"/>
+      <path stroke-width="1.5" d="M-220 9l-7 12l5 -2 M-213 24l5 8 M-171 52l-5 8l5 -2
+        M-63 81l-4 7 M470 54l-5 8 M515 31l-8 12l6 -3 M528 49l6 10 M551 16l-8 13l6 -3 M568 35l7 10"/>
       <path d="M-145 39a36 36 0 0 1 63 0M-182 52L-175 46L-168 52"/>
     </g>
   </g>
