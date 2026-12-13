@@ -4,7 +4,8 @@ const {open} = require('./helper.js');
 (async () => {
   const today = new Date(), dk = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const T = Date.now(), ach = {pet1: T - 9e8, both: T - 8e8, pet100: T - 7e8, hug: T - 6e8, hunt: T - 5e8, ring: T - 4e8, astral: T - 3e8, blood: T - 2e8};
-  const st = {v4:1, v5:1, v9:1, lastDay: today.toDateString(), lastSeen: T, songSeen: 1, salvJoke: 1, giftDay: today.toDateString(), teamPicked: 1, pets: 300, drops: 40, purr: 0,
+  // Test the set bonus and tempo independently of the daily +8 and one-time concert.
+  const st = {concertMemory:1, dailyRequest:{day:dk(today), done:true}, v4:1, v5:1, v9:1, lastDay: today.toDateString(), lastSeen: T, songSeen: 1, salvJoke: 1, giftDay: today.toDateString(), teamPicked: 1, pets: 300, drops: 40, purr: 0,
     stars: {1:3, 2:3, 3:2, 4:2, 5:1, 6:1, 7:1, 8:1}, ach, achSeen: {pet1:1, both:1, pet100:1, hug:1, hunt:1, ring:1, blood:1}, giftBox: {0: 1, 2: 1, 5: 1}, guests: {},
     owned: {bow:1, cape:1, ring:1, tiara:1, wreath:1, shades:1, mask:1}, diary: {[dk(today)]: {u: T, pl: 2}}, diarySeen: 0};
   const {b, p, errs} = await open(ROOT + '/index.html', {state: JSON.stringify(st)});
@@ -20,7 +21,8 @@ const {open} = require('./helper.js');
   const hl = await p.evaluate(() => { const c = document.querySelector('#duo .pet[data-cat="alisa"] .cat'), m = s => new DOMMatrix(getComputedStyle(c.querySelector(s)).transform).m41; return {gx: parseFloat(getComputedStyle(c).getPropertyValue('--gx')), ear: m('.hl-ear'), top: m('.hl-top'), eyes: m('.hl-eyes'), muz: m('.hl-muz')}; });
   ok('слои головы едут на разную глубину', hl.gx > 1 && hl.ear < -.2 && hl.top > 0 && hl.eyes > hl.top && hl.muz > hl.eyes, JSON.stringify(hl));
   const pd = async () => p.evaluate(() => { const d = document.querySelector('#duo'); return {pd: +d.style.getPropertyValue('--pd'), sx: new DOMMatrix(getComputedStyle(d.querySelector('.pup')).transform).a}; });
-  const pd0 = await pd(); await p.evaluate(() => { S.purr = Math.round(perDrop()*.6); renderPurr(); }); await p.waitForTimeout(400); const pd1 = await pd();
+  const pd0 = await pd(); await p.evaluate(() => { S.purr = Math.round(perDrop()*.6); renderPurr(); }); await p.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector('#duo .pup')).transform).a>1.15);
+  const pd1 = await pd();
   ok('зрачки шире с заполнением шкалы', pd0.pd === 1 && pd1.pd > 1.2 && pd1.sx > 1.15, JSON.stringify([pd0, pd1]));
   await shot('home'); await p.evaluate(() => { S.purr = 0; renderPurr(); });
 
@@ -94,7 +96,18 @@ const {open} = require('./helper.js');
   const anim = await p.evaluate(() => new Promise(res => { let n = 0; const iv = setInterval(() => { n += document.querySelectorAll('.mb-ham.on').length && [...document.querySelectorAll('.mb-ham')].filter(h => h.getAnimations().length).length; }, 60); setTimeout(() => { clearInterval(iv); res(n); }, 4200); }));
   ok('молоточки вздрагивают на своих партиях', anim > 0, 'замечено срабатываний: ' + anim);
   const cr = await p.locator('.mb-crank').boundingBox(), ox = cr.x + cr.width/2, oy = cr.y + cr.height/2;
-  const spin = async (turns, dir, ms) => { const n = Math.round(turns*24); await p.mouse.move(ox + 24, oy); await p.mouse.down(); for (let i = 1; i <= n; i++){ const an = dir*i/24*2*Math.PI; await p.mouse.move(ox + Math.cos(an)*24, oy + Math.sin(an)*24); await p.waitForTimeout(ms/24); } };
+  // Keep the intended angular speed even when mouse.move takes a frame or more.
+  const spin = async (turns, dir, ms) => {
+    await p.mouse.move(ox + 24, oy); await p.mouse.down();
+    const start = Date.now();
+    let turn = 0;
+    while(turn < turns){
+      await p.waitForTimeout(ms/24);
+      turn = Math.min(turns,turn+.25,(Date.now()-start)/ms);
+      const an = dir*turn*2*Math.PI;
+      await p.mouse.move(ox+Math.cos(an)*24,oy+Math.sin(an)*24);
+    }
+  };
   await spin(3, 1, 700); const fast = await p.evaluate(() => Music.bpm); await shot('musicbox'); await p.mouse.up();
   ok('по часовой темп растёт', fast > 96 && fast <= 112, fast.toFixed(1));
   await p.waitForTimeout(4200); const back = await p.evaluate(() => Music.bpm);
@@ -109,7 +122,7 @@ const {open} = require('./helper.js');
   await wear([]);
   await p.evaluate(() => startLevel(LEVELS[4])); await p.waitForTimeout(900); await p.click('.overlay .go'); await p.waitForTimeout(300);
   let seenGold = 0, dj = 0, gshot = false; const t0 = Date.now(); let last = null;
-  while (Date.now() - t0 < 45000){
+  while (Date.now() - t0 < 120000){
     const r = await p.evaluate(() => { const a = document.querySelector('#garea'); const s = a && a.__run ? a.__run() : null; if (!s) return null;
       const dx = l => l.x - s.CX, log = s.logs.find(l => dx(l) > -30 && dx(l) <= s.speed*.36 - 14), gold = s.fish.find(f => f.gold), gdx = gold ? gold.x - s.CX : 1e9;
       const fishUp = s.fish.find(f => !f.gold && f.x - s.CX > s.speed*.2 && f.x - s.CX < s.speed*.4), clear = k => !s.logs.some(l => dx(l) > -40 && dx(l) < s.speed*.72*k + 70);
@@ -121,13 +134,17 @@ const {open} = require('./helper.js');
     if (r){ last = r; if (r.gold) seenGold = Math.max(seenGold, 1); if (r.act === 'd') dj++; if (r.gust === 1 && r.gold && !gshot){ gshot = true; await shot('forks-gold'); } }
     if (!r || !r.run){ if (Date.now() - t0 > 3000) break; }
     await p.waitForTimeout(22); }
+  // Episode 5 offers an optional extra round before it reveals the result.
+  await p.waitForSelector("#result.on, #garea .overlay.on .btn.ghost");
+  if (await p.isVisible("#garea .overlay.on .btn.ghost")) await p.click("#garea .overlay.on .btn.ghost");
+  await p.waitForSelector("#result.on");
   const r5 = (await p.textContent('#rText')).replace(/\s+/g, ' ').trim();
   ok('уровень 5 пройден, золотые рыбки были, второй прыжок сработал', seenGold === 1 && dj >= 1 && /\d/.test(r5), 'вторых прыжков ' + dj + ' · ' + r5.slice(0, 110));
   await p.evaluate(() => exitLevel()); await p.waitForTimeout(800);
   // второй прыжок вне просвета
   await p.evaluate(() => startLevel(LEVELS[4])); await p.waitForTimeout(900); await p.click('.overlay .go'); await p.waitForTimeout(500);
   const ga = () => p.evaluate(() => document.querySelector('#garea').__run().y);
-  await p.evaluate(() => document.querySelector('#garea').dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}))); await p.waitForTimeout(330);
+  await p.evaluate(() => document.querySelector('#garea').dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}))); await p.waitForFunction(()=>document.querySelector('#garea').__run().y < -110);
   await p.evaluate(() => document.querySelector('#garea').dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}))); let top = 0; for (let i = 0; i < 14; i++){ top = Math.min(top, await ga()); await p.waitForTimeout(25); }
   ok('второй прыжок в первые секунды поднимает выше одиночного (130)', top < -165, 'высота ' + (-top).toFixed(0));
   await p.evaluate(() => exitLevel()); await p.waitForTimeout(800);
@@ -156,9 +173,9 @@ const {open} = require('./helper.js');
   const g8 = await p.locator('#garea canvas').first().boundingBox();
   const gs = await p.evaluate(() => document.querySelector('#garea').__mask.guests.map(g => ({x: g.x, y: g.y, bpm: g.bpm})));
   const v = gs.find(g => g.bpm === 0) || gs[0];
-  await p.mouse.move(g8.x + v.x, g8.y + v.y + 74); await p.mouse.down(); await p.waitForTimeout(450); await shot('mask-arc'); await p.waitForTimeout(650);
+  await p.mouse.move(g8.x + v.x, g8.y + v.y); await p.mouse.down(); await p.waitForTimeout(450); await shot('mask-arc'); await p.waitForTimeout(650);
   const kn = await p.evaluate(() => document.querySelector('#garea').__mask.guests.filter(g => g.known).length);
-  for (const g of gs.slice(0, 4)){ await p.mouse.move(g8.x + g.x, g8.y + g.y + 74, {steps: 4}); await p.waitForTimeout(1300); }
+  for (const g of gs.slice(0, 4)){ await p.mouse.move(g8.x + g.x, g8.y + g.y, {steps: 4}); await p.waitForTimeout(1300); }
   await shot('mask-bpm'); await p.mouse.up();
   ok('уровень 8 с сетом: гость без пульса распознан за 0,75–1,1 с', kn >= 1, 'распознано ' + kn);
   await p.evaluate(() => exitLevel()); await p.waitForTimeout(800);

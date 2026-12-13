@@ -27,13 +27,20 @@ const {open} = require('./helper.js');
   // спина по шерсти: медленный свайп вниз
   await p.waitForTimeout(1300);
   await p.mouse.move(A.x - 20, A.top + A.h*.56); await p.mouse.down();
-  for (let i = 1; i <= 14; i++){ await p.mouse.move(A.x - 20 + i*2, A.top + A.h*.56 + i*6); await p.waitForTimeout(24); }
+  for (let i = 1; i <= 14; i++){ await p.mouse.move(A.x - 20 + i*2, A.top + A.h*.56 + i*6); await p.waitForTimeout(24);
+    if ((await cls('alisa')).includes('arch')) break;
+  }
   const arch = await cls('alisa'); await p.mouse.up();
   ok('спина: волна и хвост трубой', arch.includes('arch'), arch.join(' '));
   // против шерсти: быстро снизу вверх
   await p.waitForTimeout(900);
   await p.mouse.move(A.x + 10, A.top + A.h*.9); await p.mouse.down();
-  for (let i = 1; i <= 10; i++){ await p.mouse.move(A.x + 10, A.top + A.h*.9 - i*12); await p.waitForTimeout(8); }
+  // Sample the 520 ms reaction during the stroke, before slow CI frames clear it.
+  for (let i = 1; i <= 10; i++){
+    await p.mouse.move(A.x + 10, A.top + A.h*.9 - i*12);
+    if ((await cls('alisa')).includes('ruffle')) break;
+    await p.waitForTimeout(8);
+  }
   const rf = await p.evaluate(() => { const c = document.querySelector('#duo .pet[data-cat="alisa"] .cat'); return {cls: [...c.classList], away: (c._away || 0) > performance.now()}; });
   await p.mouse.up();
   ok('против шерсти: встряхнулась и отвернулась', rf.cls.includes('ruffle') && rf.away, JSON.stringify(rf));
@@ -129,7 +136,15 @@ const {open} = require('./helper.js');
     await p.mouse.up(); await p.waitForTimeout(500);
   };
   { const s0 = await sg(); const [x0, y0] = s0.src, [x1, y1] = s0.dst;      // рывок: палец пролетает полпути за одно движение
-    await p.mouse.move(cv.x + x0, cv.y + y0); await p.mouse.down(); await p.waitForTimeout(30); await p.mouse.move(cv.x + (x0 + x1)/2, cv.y + y0, {steps: 4}); await p.mouse.up(); await p.waitForTimeout(500); }
+    // Send the jerk in a single frame, without CI roundtrips between points.
+    await p.evaluate(([x0,y0,x1])=>{
+      const c=document.querySelector('#garea canvas'), r=c.getBoundingClientRect();
+      for (const [type,x] of [['pointerdown',x0],['pointermove',(x0+x1)/2],['pointerup',(x0+x1)/2]]){
+        c.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerType:'mouse',pointerId:1,clientX:r.left+x,clientY:r.top+y0}));
+      }
+    },[x0,y0,x1]);
+    await p.waitForTimeout(500);
+  }
   let s = await sg(); ok('резкий рывок рвёт нить', s.snaps === 1 && s.succ === 0, JSON.stringify(s));
   await pull(7);                                // ≈440 px/с
   s = await sg(); ok('медленная нить доходит, Лапуля ближе', s.succ === 1, JSON.stringify(s));

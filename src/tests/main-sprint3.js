@@ -59,7 +59,11 @@ const {open} = require('./helper.js');
 
   // 4. камера
   const cam = async () => p.evaluate(() => { const w = document.querySelector('#world'), cs = s => getComputedStyle(w.querySelector(s)); return {cam: w.dataset.cam, near: cs('.ridge.near').scale, nearT: cs('.ridge.near').translate, stars: cs('.stars').scale, moon: cs('.moon').scale}; });
-  for (const v of ['v-map', 'v-album', 'v-awards', 'v-home']){ await p.evaluate(v => showView(v), v); await p.waitForTimeout(1100); const c = await cam(); console.log('    камера', JSON.stringify(c));
+  for (const v of ['v-map', 'v-album', 'v-awards', 'v-home']){ await p.evaluate(v => showView(v), v); await p.evaluate(async()=>{
+    // Read the final transform even when a busy browser starts the transition late.
+    const layers=document.querySelectorAll('#world .ridge.near,#world .stars,#world .moon');
+    await Promise.all([...layers].flatMap(el=>el.getAnimations().filter(a=>a instanceof CSSTransition).map(a=>a.finished)));
+  }); const c = await cam(); console.log('    камера', JSON.stringify(c));
     if (v === 'v-album') ok('альбом: наезд на дом', c.near === '1.17'); if (v === 'v-awards') ok('награды: взгляд в небо', c.stars === '1.11' && c.near === '1'); if (v === 'v-home') ok('главная: ноль', c.near === '1' && c.nearT === '0px'); }
   await p.click('#btnWardrobe'); await p.waitForTimeout(1000); ok('лист гардероба двигает камеру', (await cam()).cam === 's-wardrobe');
   await p.click('#sheetDone'); await p.waitForTimeout(900); ok('закрыли лист: камера вернулась', (await cam()).cam === 'v-home');

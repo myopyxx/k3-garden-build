@@ -49,12 +49,12 @@ const {open} = require('./helper.js');
 
   // 4. терраса, капсула, созерцание
   const home = await p.evaluate(() => { const d = document.querySelector('#duo'), bg = getComputedStyle(d, '::before'), m = document.querySelector('#purr').getBoundingClientRect(), dr = d.getBoundingClientRect(), paws = document.querySelector('#duo .cat').getBoundingClientRect();
-    return {svg: /svg/.test(bg.backgroundImage), tw: parseFloat(bg.width), mw: Math.round(m.width), gap: Math.round(m.top - paws.bottom), gaze: app.classList.contains('gaze'), op: getComputedStyle(document.querySelector('#purr')).opacity}; });
+    return {svg: /svg/.test(bg.backgroundImage), tw: parseFloat(bg.width), mw: Math.round(m.width), gap: Math.round(m.top - paws.bottom), gaze: app.classList.contains('gaze'), op: getComputedStyle(document.querySelector('#homeControls')).opacity}; });
   ok('терраса нарисована, шкала узкая и ниже лап', home.svg && home.tw > 340 && home.mw <= 249 && home.gap >= 6, JSON.stringify(home));
   ok('после 3,5 с тишины главная в созерцании', home.gaze && +home.op < .8, 'opacity ' + home.op);
   await shot('home-gaze');
   await p.mouse.click(A.x, A.top - 60); await p.waitForTimeout(260);
-  ok('касание возвращает шкалу и док', await p.evaluate(() => !app.classList.contains('gaze') && +getComputedStyle(document.querySelector('#purr')).opacity > .95));
+  ok('касание возвращает шкалу и док', await p.evaluate(() => !app.classList.contains('gaze') && +getComputedStyle(document.querySelector('#homeControls')).opacity > .95));
 
   // 5. перекат цифр и купон с корешком
   await p.click('#btnShop'); await p.waitForTimeout(1000);
