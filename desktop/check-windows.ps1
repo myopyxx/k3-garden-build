@@ -2,25 +2,84 @@
 $ErrorActionPreference = 'Stop'
 $release = Join-Path $PSScriptRoot '../src-tauri/target/x86_64-pc-windows-msvc/release'
 $exe = Join-Path $release 'alisa-diaries.exe'
-$first = Start-Process $exe -PassThru
-try {
+Add-Type -Name Window -Namespace GameSmoke -MemberDefinition @'
+[System.Runtime.InteropServices.DllImport("user32.dll")]
+public static extern bool ShowWindowAsync(System.IntPtr hwnd, int cmd);
+[System.Runtime.InteropServices.DllImport("user32.dll")]
+public static extern bool IsIconic(System.IntPtr hwnd);
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+private struct Rect { public int Left, Top, Right, Bottom; }
+[System.Runtime.InteropServices.DllImport("user32.dll")]
+private static extern bool GetWindowRect(System.IntPtr hwnd, out Rect bounds);
+[System.Runtime.InteropServices.DllImport("user32.dll")]
+public static extern bool MoveWindow(System.IntPtr hwnd, int x, int y, int w, int h, bool repaint);
+public static int[] Bounds(System.IntPtr hwnd) {
+    Rect b;
+    if (!GetWindowRect(hwnd, out b)) throw new System.Exception("Cannot read game window bounds");
+    return new int[] { b.Left, b.Top, b.Right-b.Left, b.Bottom-b.Top };
+}
+'@
+function Wait-GameWindowState([IntPtr] $Handle, [bool] $Minimized) {
+    $limit = (Get-Date).AddSeconds(10)
+    while ([GameSmoke.Window]::IsIconic($Handle) -ne $Minimized) {
+        if ((Get-Date) -gt $limit) { throw "Window did not reach minimized=$Minimized" }
+        Start-Sleep -Milliseconds 100
+    }
+}
+function Wait-GameWindow([System.Diagnostics.Process] $Game) {
     $deadline = (Get-Date).AddSeconds(60)
     do {
         Start-Sleep -Milliseconds 250
-        $first.Refresh()
-        if ($first.HasExited) { throw "Application exited on startup ($($first.ExitCode))" }
+        $Game.Refresh()
+        if ($Game.HasExited) { throw "Application exited on startup ($($Game.ExitCode))" }
         if ((Get-Date) -gt $deadline) { throw 'No visible window after the scene_ready handshake' }
-    } until ($first.MainWindowHandle -ne 0 -and $first.MainWindowTitle -eq 'Дневники Алисы')
+    } until ($Game.MainWindowHandle -ne 0 -and $Game.MainWindowTitle -eq 'Дневники Алисы')
+    return $Game.MainWindowHandle
+}
+function Close-GameWindow([System.Diagnostics.Process] $Game) {
+    if ($Game.HasExited -or !$Game.CloseMainWindow() -or !$Game.WaitForExit(15000) -or $Game.ExitCode -ne 0) {
+        throw 'Main window did not close normally'
+    }
+}
+$first = Start-Process $exe -PassThru
+try {
+    $handle = Wait-GameWindow $first
+    [void][GameSmoke.Window]::ShowWindowAsync($handle, 6) # SW_MINIMIZE
+    Wait-GameWindowState $handle $true
     $second = Start-Process $exe -PassThru
     try {
         if (!$second.WaitForExit(15000) -or $second.ExitCode -ne 0) { throw 'Second instance did not exit cleanly' }
     } finally {
         if (!$second.HasExited) { $second.Kill() }
     }
+    Wait-GameWindowState $handle $false
     $first.Refresh()
-    if ($first.HasExited -or !$first.CloseMainWindow() -or !$first.WaitForExit(15000)) { throw 'Main window did not close normally' }
+    if ($first.MainWindowHandle -ne $handle) { throw 'Original main window was replaced' }
+    Write-Host 'PASS scene_ready, minimized window restored by second launch'
+    # Stay inside the current work area, then compare actual OS bounds across a cold start.
+    $x, $y, $width, $height = [GameSmoke.Window]::Bounds($handle)
+    $dx = if ($width -gt 900) { 32 } else { 0 }
+    $dy = if ($height -gt 660) { 16 } else { 0 }
+    if (![GameSmoke.Window]::MoveWindow($handle, $x+$dx, $y+$dy, $width-2*$dx, $height-2*$dy, $true)) {
+        throw 'Unable to resize game window'
+    }
+    $saved = [GameSmoke.Window]::Bounds($handle)
+    Close-GameWindow $first
 } finally {
     if (!$first.HasExited) { $first.Kill() }
+}
+$reopened = Start-Process $exe -PassThru
+try {
+    $restored = [GameSmoke.Window]::Bounds((Wait-GameWindow $reopened))
+    for ($i=0; $i -lt 4; $i++) {
+        if ([Math]::Abs($saved[$i] - $restored[$i]) -gt 1) {
+            throw "Geometry changed on restart ($saved to $restored)"
+        }
+    }
+    Write-Host "PASS window bounds preserved on restart ($restored)"
+    Close-GameWindow $reopened
+} finally {
+    if (!$reopened.HasExited) { $reopened.Kill() }
 }
 
 $out = Join-Path $PSScriptRoot '../dist/windows'
