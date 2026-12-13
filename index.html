@@ -2972,9 +2972,18 @@ const progress = (() => {
     for(const k of ["ach","owned","wear","wearA","wearL","egg","bought","diary","torn","setAt","stampSeen","guests","giftBox","answers","achSeen"]) {
       if(k in o) check(record(o[k]));
     }
-    if(o.diary) check(Object.values(o.diary).every(record));
+    for(const entry of Object.values(o.diary||{})){
+      check(record(entry));
+      for(const field of ["ach","duo","jl","sp","vg","mem","ans"]){
+        if(field in entry) check(Array.isArray(entry[field]) && entry[field].every(x=>typeof x==="string"));
+      }
+      if("lv" in entry) check(record(entry.lv) && Object.values(entry.lv).every(v=>count(v)&&v<=3));
+    }
     if("looks" in o) check(Array.isArray(o.looks) && o.looks.every(x=>record(x)&&record(x.a)&&record(x.l)));
-    if(o.wd?.g) check(Array.isArray(o.wd.g) && o.wd.g.length<=6 && o.wd.g.every(g=>typeof g==="string" && g.length===5));
+    if(o.wd){
+      check(record(o.wd) && typeof o.wd.start==="string" && /^\d{4}-\d{2}-\d{2}$/.test(o.wd.start));
+      if("d" in o.wd) check(Array.isArray(o.wd.g) && o.wd.g.length<=6 && o.wd.g.every(g=>typeof g==="string" && g.length===5));
+    }
     if(o.team) check(["damon","stefan","edward","jacob"].includes(o.team));
     for (const k of ["sound","music","day","vibe","tilt","glass"]) {
       if(k in o) check([true,false,1,0].includes(o[k]));

@@ -69,7 +69,9 @@ const legacy=(n,data)=>{
     }
     const before=await state();
     for(const input of [code.slice(0,5)+"-".repeat(4)+code.slice(9),code.slice(0,-4),
-      legacy(1,{drops:0,stars:{4:6}}),legacy(2,{drops:0,stars:{},looks:[false]}),
+      legacy(1,{drops:0,stars:{4:6}}),legacy(1,{drops:0,stars:{},wd:{start:42}}),
+      legacy(2,{drops:0,stars:{},diary:{today:{ach:1}}}),
+      legacy(2,{drops:0,stars:{},looks:[false]}),
       legacy(1,JSON.parse('{"drops":0,"stars":{},"__proto__":{}}')),"AD2:bm8=",
       {...data,[snaps]:[{...photo,src:"data:image/jpeg;base64,AAAA"}]},
       {...data,[arena]:{cups:-2}}, {...data,[arena]:{cups:3,rec:{}}}, {...data,[snaps]:Array(10).fill(photo)}
@@ -80,6 +82,12 @@ const legacy=(n,data)=>{
       },input));
     }
     console.log("PASS AD1, AD2 keep optional stores, reject invalid records and stale previews");
+    await assert.rejects(p.evaluate(async records=>{
+      const open=IDBFactory.prototype.open;
+      IDBFactory.prototype.open=()=>{throw new Error("backup unavailable");};
+      try{await progress.replace(records);}finally{IDBFactory.prototype.open=open;}
+    },data),/backup unavailable/);
+    assert.deepEqual(await state(),before);
     await assert.rejects(p.evaluate(async records=>{
       const set=Storage.prototype.setItem;
       Storage.prototype.setItem=function(k,v){
@@ -108,6 +116,6 @@ const legacy=(n,data)=>{
     await p.waitForFunction(()=>window.initialFrame && !progress.locked && !localStorage.getItem("alisa-import-pending"));
     assert.deepEqual(await state(),before);
     assert.deepEqual(errors,[]);
-    console.log("PASS quota rollback and interrupted import recovery");
+    console.log("PASS unavailable backup, quota rollback and interrupted import recovery");
   }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
