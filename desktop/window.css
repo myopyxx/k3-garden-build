@@ -117,3 +117,11 @@ html.macos.mac-full { --traffic:0px }
   .mac-vibrancy:not(.mac-full) body > :is(#app,#stage) { -webkit-mask-image:none; mask-image:none }
   .macos .panoramic :is(.sheet,.hudcap,.hgroup,#tabs) { background:#281b38 }
 }
+/* Keep the eyelid readable at 1x. The WebKit SVG stroke otherwise shrinks
+   to a fraction of a pixel along with the iris when the cat falls asleep. */
+.macos .cat.sleep .eye { transform:scaleY(-.33) }
+.macos .cat:is(.sleep,.blink) .eye > path {
+  vector-effect:non-scaling-stroke;
+  stroke-linecap:round;
+  stroke-width:1.55;
+}

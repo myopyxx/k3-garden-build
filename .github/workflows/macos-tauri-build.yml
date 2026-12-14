@@ -43,6 +43,7 @@ jobs:
             ~/.cargo/git
             src-tauri/target
           key: macos-universal-${{ runner.arch }}-${{ hashFiles('src-tauri/Cargo.lock', 'src-tauri/Cargo.toml') }}
+          restore-keys: macos-universal-${{ runner.arch }}-
       - run: npm ci
       - name: Build Web Core and check bundled artwork
         run: |
@@ -64,6 +65,10 @@ jobs:
           mkdir -p ../dist/screens
           cargo test --locked
           cargo run --locked --example macos-smoke --features tauri/custom-protocol
+      - name: Test WebKit at 1x and 2x with current and Monterey fallback paths
+        run: |
+          npx playwright install webkit
+          npm run test:mac
       - name: Bundle ad-hoc signed Universal app and disk image
         run: npm run dist:mac
       - name: Verify signatures, Apple Silicon and Intel slices, DMG and SHA-256
