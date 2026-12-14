@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-decode-ad2"
+description = "Enables the decode_ad2 command without any pre-configured scope."
+commands.allow = ["decode_ad2"]
+
+[[permission]]
+identifier = "deny-decode-ad2"
+description = "Denies the decode_ad2 command without any pre-configured scope."
+commands.deny = ["decode_ad2"]

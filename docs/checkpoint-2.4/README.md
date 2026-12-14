@@ -4,9 +4,9 @@
 
 | Окно | День | Ночь |
 | --- | --- | --- |
-| 1280 × 720 | [![День, 1280 × 720](1280x720-day.png)](1280x720-day.png) | [![Ночь, 1280 × 720](1280x720-night.png)](1280x720-night.png) |
-| 1920 × 1080 | [![День, 1920 × 1080](1920x1080-day.png)](1920x1080-day.png) | [![Ночь, 1920 × 1080](1920x1080-night.png)](1920x1080-night.png) |
-| 390 × 844 | [![День, 390 × 844](390x844-day.png)](390x844-day.png) | [![Ночь, 390 × 844](390x844-night.png)](390x844-night.png) |
+| 1280 × 720 | [![День, 1280 × 720](https://raw.githubusercontent.com/myopyxx/k3-garden-build/ff0a0b00980b6a734ba1ee11e9740f54dfeba729/docs/checkpoint-2.4/1280x720-day.png)](https://raw.githubusercontent.com/myopyxx/k3-garden-build/ff0a0b00980b6a734ba1ee11e9740f54dfeba729/docs/checkpoint-2.4/1280x720-day.png) | [![Ночь, 1280 × 720](https://raw.githubusercontent.com/myopyxx/k3-garden-build/ff0a0b00980b6a734ba1ee11e9740f54dfeba729/docs/checkpoint-2.4/1280x720-night.png)](https://raw.githubusercontent.com/myopyxx/k3-garden-build/ff0a0b00980b6a734ba1ee11e9740f54dfeba729/docs/checkpoint-2.4/1280x720-night.png) |
+| 1920 × 1080 | [![День, 1920 × 1080](https://raw.githubusercontent.com/myopyxx/k3-garden-build/ff0a0b00980b6a734ba1ee11e9740f54dfeba729/docs/checkpoint-2.4/1920x1080-day.png)](https://raw.githubusercontent.com/myopyxx/k3-garden-build/ff0a0b00980b6a734ba1ee11e9740f54dfeba729/docs/checkpoint-2.4/1920x1080-day.png) | [![Ночь, 1920 × 1080](https://raw.githubusercontent.com/myopyxx/k3-garden-build/ff0a0b00980b6a734ba1ee11e9740f54dfeba729/docs/checkpoint-2.4/1920x1080-night.png)](https://raw.githubusercontent.com/myopyxx/k3-garden-build/ff0a0b00980b6a734ba1ee11e9740f54dfeba729/docs/checkpoint-2.4/1920x1080-night.png) |
+| 390 × 844 | [![День, 390 × 844](https://raw.githubusercontent.com/myopyxx/k3-garden-build/ff0a0b00980b6a734ba1ee11e9740f54dfeba729/docs/checkpoint-2.4/390x844-day.png)](https://raw.githubusercontent.com/myopyxx/k3-garden-build/ff0a0b00980b6a734ba1ee11e9740f54dfeba729/docs/checkpoint-2.4/390x844-day.png) | [![Ночь, 390 × 844](https://raw.githubusercontent.com/myopyxx/k3-garden-build/ff0a0b00980b6a734ba1ee11e9740f54dfeba729/docs/checkpoint-2.4/390x844-night.png)](https://raw.githubusercontent.com/myopyxx/k3-garden-build/ff0a0b00980b6a734ba1ee11e9740f54dfeba729/docs/checkpoint-2.4/390x844-night.png) |
 
 ## Что проверено
 

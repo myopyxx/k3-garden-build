@@ -3,12 +3,14 @@ const {resolve,relative,extname}=require("node:path");
 const fs=require("node:fs");
 const root=resolve(__dirname,"../../desktop/game");
 const config=require("../../src-tauri/tauri.conf.json");
-const policy=Object.entries(config.app.security.csp).map(([name,value])=>name+" "+value).join("; ");
+const macConfig=require("../../src-tauri/tauri.macos.conf.json");
 const types={".html":"text/html",".css":"text/css",".js":"application/javascript",".png":"image/png",".woff2":"font/woff2",".webmanifest":"application/manifest+json"};
 function launch(){
   return chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
 }
-async function fixture(browser,scale=1){
+async function fixture(browser,scale=1,{mac=false,legacy=false}={}){
+  const csp={...config.app.security.csp,...(mac?macConfig.app.security.csp:{})};
+  const policy=Object.entries(csp).map(([name,value])=>name+" "+value).join("; ");
   const errors=[], external=[];
   const p=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:scale,reducedMotion:"reduce"});
   p.setDefaultTimeout(18000);
@@ -28,11 +30,20 @@ async function fixture(browser,scale=1){
     return route.fulfill({path:filename,contentType:types[extname(filename)],headers});
   });
   // Only the OS interface is simulated. Load the exact files and CSP from the bundle.
-  await p.addInitScript(()=>{
+  if(legacy) await p.exposeFunction("legacyInflate",bytes=>
+    require("node:zlib").gunzipSync(Buffer.from(bytes),{maxOutputLength:16*1024*1024}).toString());
+  await p.addInitScript(({mac,legacy})=>{
     if(top!==window) return;
     window.isTauri=true;
+    window.__ALISA_MACOS__=mac;
+    if(legacy){
+      Object.defineProperty(window,"DecompressionStream",{value:undefined});
+      delete HTMLElement.prototype.inert;
+      if(window.HTMLDialogElement) delete HTMLDialogElement.prototype.showModal;
+    }
     const calls=window.nativeCalls=[];
     let max=false,full=false;
+    window.nativeFullscreen=value=>{full=value;dispatchEvent(new Event("resize"));};
     window.__TAURI_INTERNALS__={metadata:{currentWindow:{label:"main"}},invoke:async(cmd,args)=>{
       calls.push(cmd);
       switch(cmd){
@@ -44,10 +55,12 @@ async function fixture(browser,scale=1){
         case "plugin:window|set_fullscreen":full=args.value;return;
         case "plugin:window|toggle_maximize":max=!max;return;
         case "plugin:window|minimize":case "plugin:window|close":case "open_track":return;
-        case "preview_electron":return window.electronData;
+        case "titlebar_action":if(mac) return;break;
+        case "decode_ad2":if(mac && legacy) return window.legacyInflate(Array.from(args));break;
+        case "preview_electron":if(!mac) return window.electronData;break;
         case "save_package":window.savedPackage=args.code;return true;
-        default:throw Error(cmd);
       }
+      throw Error(cmd);
     }};
     const today=new Date();
     if(!localStorage.getItem("alisa-diaries-v3")){
@@ -57,7 +70,7 @@ async function fixture(browser,scale=1){
       }));
     }
     sessionStorage.setItem("alisa-enc",String(+today));
-  });
+  },{mac,legacy});
   await p.goto("https://tauri.localhost/");
   await p.waitForFunction(()=>nativeCalls.includes("scene_ready"));
   await p.click("#btnStart");

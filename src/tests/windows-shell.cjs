@@ -1,4 +1,4 @@
-const {launch,fixture}=require("./windows-fixture.cjs");
+const {launch,fixture}=require("./desktop-fixture.cjs");
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const out=process.argv[2];

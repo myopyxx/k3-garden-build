@@ -1,4 +1,4 @@
-const {launch,fixture}=require("./windows-fixture.cjs");
+const {launch,fixture}=require("./desktop-fixture.cjs");
 const assert=require("node:assert/strict");
 const {gzipSync}=require("node:zlib");
 const main="alisa-diaries-v3", snaps="alisa-diaries-snaps", arena="night-arena-v1";

@@ -11,16 +11,20 @@
     "tauri": "tauri",
     "desktop": "tauri dev --target x86_64-pc-windows-msvc",
     "dist:win": "tauri build --target x86_64-pc-windows-msvc --bundles nsis,msi -- --locked",
-    "test:desktop": "node src/tests/windows-shell.cjs && node src/tests/transfer.cjs"
+    "test:desktop": "node src/tests/windows-shell.cjs && node src/tests/transfer.cjs",
+    "dist:mac": "tauri build --target universal-apple-darwin --bundles app,dmg -- --locked",
+    "desktop:mac": "tauri dev",
+    "test:mac": "node src/tests/macos-shell.cjs"
   },
   "devDependencies": {
     "@fontsource/cormorant-garamond": "5.3.0",
     "@fontsource/great-vibes": "5.3.0",
     "@fontsource/unbounded": "5.3.0",
-    "playwright-core": "1.65.2",
-    "@tauri-apps/cli": "2.13.0",
     "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/cli": "2.13.0",
     "esbuild": "0.28.2",
-    "playwright": "1.65.2"
+    "playwright": "1.65.2",
+    "playwright-core": "1.65.2",
+    "pngjs": "7.0.0"
   }
 }

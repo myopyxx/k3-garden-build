@@ -21,7 +21,12 @@ dependencies = [
 name = "alisa-diaries"
 version = "1.1.0"
 dependencies = [
+ "block2",
+ "flate2",
  "fs2",
+ "objc2-app-kit",
+ "objc2-foundation",
+ "objc2-web-kit",
  "rusty-leveldb",
  "serde_json",
  "tauri",
@@ -31,6 +36,7 @@ dependencies = [
  "tauri-plugin-single-instance",
  "tauri-plugin-window-state",
  "tempfile",
+ "tokio",
  "webview2-com",
  "window-vibrancy",
 ]

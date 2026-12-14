@@ -88,10 +88,25 @@ document.addEventListener("focusin",e=>{
   const root=topDialog();
   if (root && !root.contains(e.target)) focusInside(root);
 });
-function handleWheel(node,step){
-  let sum=0;
+function handleWheel(node,step,settle){
+  let sum=0, timer;
+  const mac=window.alisaDesktop?.platform==="macos";
   node.addEventListener("wheel",e=>{
-    if (!gardenLayout.matches || e.ctrlKey || !e.deltaY) return;
+    if (!gardenLayout.matches || e.ctrlKey) return;
+    if (mac && e.deltaMode===WheelEvent.DOM_DELTA_PIXEL) {
+      // Preserve signed subpixel motion, including the OS momentum tail.
+      // Use only the dominant axis to avoid doubling a diagonal gesture.
+      const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+      if (!delta) return;
+      e.preventDefault();
+      step(Math.max(-2,Math.min(2,delta/64)),true);
+      if (settle) {
+        clearTimeout(timer);
+        timer=setTimeout(()=>{if(node.isConnected) settle();},140);
+      }
+      return;
+    }
+    if (!e.deltaY) return;
     e.preventDefault();
     sum+=e.deltaY*(e.deltaMode?24:1);
     if (Math.abs(sum)>=32){step(Math.sign(sum));sum=0;}
@@ -124,7 +139,7 @@ addEventListener("keydown", e=>{
     return;
   }
   if (e.target.closest("input,textarea,select,[contenteditable=true]")) return;
-  if (gardenLayout.matches && (e.metaKey||e.ctrlKey) && e.shiftKey && e.code==="KeyM" && !root){
+  if (!window.alisaDesktop && gardenLayout.matches && (e.metaKey||e.ctrlKey) && e.shiftKey && e.code==="KeyM" && !root){
     e.preventDefault();
     if(!e.repeat) changeSound(!S.sound);
     return;
@@ -190,9 +205,9 @@ const desktopRules = [
   "Начни со светящейся кошки и медленно протяни нить к другой, удерживая кнопку мыши. Можно нажать пробел и вести нить стрелками. В конце соедини половинки снимка."
 ];
 
-if (window.alisaWindows) {
-  $("#btnSettings").title="Настройки (Ctrl + ,)";
-  $("#btnSettings").setAttribute("aria-keyshortcuts","Control+,");
+if (window.alisaDesktop) {
+  $("#btnSettings").title="Настройки ("+window.alisaDesktop.keys.settings+")";
+  $("#btnSettings").setAttribute("aria-keyshortcuts",window.alisaDesktop.platform==="macos"?"Meta+,":"Control+,");
   addEventListener("alisa:mute",()=>{
     changeSound(!S.sound);
     const toggle=openSh?.querySelector('[role=switch][aria-label="Звуки"]');

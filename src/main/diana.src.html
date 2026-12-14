@@ -119,11 +119,16 @@ body.day .stars{opacity:.08}
   background:radial-gradient(circle at var(--px,50%) var(--py,50%),rgba(255,255,255,.42),transparent 62%);transition:opacity .5s}
 .lit::after{opacity:1!important;transition-duration:.06s!important}
 /* Кромка маскирует готовый вращающийся слой блика. Градиент не пересчитывается каждый кадр. */
-.rim{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;padding:1.2px;overflow:hidden;container-type:size;
+.rim{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;padding:1.2px;overflow:hidden;
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.rim::before{content:"";position:absolute;left:50%;top:50%;width:max(142cqw,142cqh);height:max(142cqw,142cqh);
+.rim::before{content:"";position:absolute;left:50%;top:50%;width:142%;aspect-ratio:1;
   background:conic-gradient(rgba(255,255,255,.08),rgba(255,255,255,.75) 9%,rgba(255,240,205,.22) 18%,rgba(255,255,255,.06) 34%,rgba(255,255,255,.04) 62%,rgba(255,255,255,.4) 76%,rgba(255,255,255,.08));
   animation:rimTurn 14s linear infinite}
+/* До Safari 16 квадрат блика строится от ширины капсулы. */
+@supports (container-type:size) and (width:1cqw) and (height:1cqh){
+  .rim{container-type:size}
+  .rim::before{width:max(142cqw,142cqh);height:max(142cqw,142cqh)}
+}
 @keyframes rimTurn{from{transform:translate(-50%,-50%) rotate(300deg)}to{transform:translate(-50%,-50%) rotate(660deg)}}
 .app.game-on .rim::before,.app.sheet-on .rim::before{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.rim::before{animation:none;transform:translate(-50%,-50%) rotate(310deg)}}
@@ -1808,15 +1813,15 @@ body.day .rays i{background:repeating-conic-gradient(from 0deg,rgba(255,224,160,
 @media (prefers-reduced-motion:reduce){#duo,.nearfx{translate:none}.nearfx{display:none}}
 
 /* контурный свет на шерсти: цвет и сила зависят от погоды, луны и времени суток, переходят за 3 с */
-@property --rimo{syntax:"<number>";inherits:true;initial-value:.3}
-@property --rimc{syntax:"<color>";inherits:true;initial-value:#fff}
-#duo .breathe,.wstage .breathe{filter:drop-shadow(-1px 0 1px color-mix(in srgb,var(--rimc) calc(var(--rimo)*100%),transparent))}
-#duo .cat,.wstage .cat{transition:--rimo 3s ease,--rimc 3s ease}
-body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
-.app.fullmoon #duo .cat,.app.fullmoon .wstage .cat{--rimc:#f6e6b2;--rimo:.5}
-.app.rainy #duo .cat{--rimc:#a8bfff;--rimo:.2}
-.app.snowy #duo .cat{--rimc:#eef4ff;--rimo:.4}
-.app.blood #duo .cat{--rimc:#ff6a76;--rimo:.52}
+#duo .breathe,.wstage .breathe{
+  filter:drop-shadow(-1px 0 1px var(--rim-light,rgba(255,255,255,.3)));
+  transition:filter 3s ease}
+body.day #duo .cat,body.day .wstage .cat{--rim-light:rgba(255,216,166,.42)}
+.app.fullmoon #duo .cat,.app.fullmoon .wstage .cat{--rim-light:rgba(246,230,178,.5)}
+.app.rainy #duo .cat{--rim-light:rgba(168,191,255,.2)}
+.app.snowy #duo .cat{--rim-light:rgba(238,244,255,.4)}
+.app.blood #duo .cat{--rim-light:rgba(255,106,118,.52)}
+@media (prefers-reduced-motion:reduce){#duo .breathe,.wstage .breathe{transition:none}}
 .app.rainy .world .sky,.app.snowy .world .sky{filter:saturate(.8) brightness(.92);transition:filter 3s}
 
 /* голова как одно целое: тянется к пальцу под подбородком, клонится в такт сценке */
@@ -4052,7 +4057,10 @@ function openSettings(){
     });
     g3.appendChild(reset);
     const g2 = transferRows();
-    if(window.alisaWindows) body.append(para("F11 · Полный экран   /   Ctrl + Shift + M · Звук   /   Ctrl + , · Настройки   /   Esc · Пауза или возврат"));
+    if(window.alisaDesktop){
+      const k=window.alisaDesktop.keys;
+      body.append(para(k.fullscreen+" · Полный экран   /   "+k.sound+" · Звук   /   "+k.settings+" · Настройки   /   Esc · Пауза или возврат"));
+    }
     const cr = document.createElement("div"); cr.className = "credits";
     cr.innerHTML = "developed by : your bf<br>© all rights to alisa are yours; to lapulya, mine<br>with &lt;3";
     body.append(g1, label("Команда"), crests, label("Перенос прогресса"), g2, g3, cr);
@@ -4740,8 +4748,8 @@ function initMini(){
   sh.innerHTML = '<div class="grabzone"><div class="grab"></div></div><div class="shead"><h3></h3><button class="btn" aria-label="Готово"><svg class="ico"><use href="#i-check"/></svg></button></div><div class="mbox" id="mbox"></div><div class="song-sheet"></div><p class="t">Шкатулка молчит, пока играет песня.</p>';
   sh.querySelector("h3").textContent = song.title; const sa = document.createElement("small"); sa.textContent = song.artist; sh.querySelector("h3").appendChild(sa);
   $("#sheet").after(sh);
-  if(window.alisaWindows){
-    const browser=transferButton("openTrack","Открыть трек в браузере",()=>window.alisaWindows.openTrack());
+  if(window.alisaDesktop){
+    const browser=transferButton("openTrack","Открыть трек в браузере",()=>window.alisaDesktop.openTrack());
     sh.querySelector(".song-sheet").after(browser);
   }
   sh.querySelector(".shead button").onclick = closeSheet;
@@ -4752,7 +4760,9 @@ function initMini(){
     const loadTrack = () => {
       if (songFrame) return;
       sh.querySelector(".song-load")?.remove();
-      songFrame = document.createElement("iframe"); songFrame.src = song.yandex; songFrame.allow = "clipboard-write; autoplay; encrypted-media"; songFrame.referrerPolicy = "origin"; songFrame.title = song.artist + " — " + song.title; sh.querySelector(".song-sheet").appendChild(songFrame);
+      songFrame = document.createElement("iframe");
+      if(window.alisaDesktop?.platform==="macos") songFrame.sandbox="allow-scripts allow-same-origin allow-presentation";
+      songFrame.src = song.yandex; songFrame.allow = "clipboard-write; autoplay; encrypted-media"; songFrame.referrerPolicy = "origin"; songFrame.title = song.artist + " — " + song.title; sh.querySelector(".song-sheet").appendChild(songFrame);
     };
     if (!gardenLayout.matches) loadTrack();
     else if (!songFrame && !sh.querySelector(".song-load")){
@@ -4789,7 +4799,13 @@ const musicBox = (() => {
       const step = Math.floor(ang/45); if (step !== drag.k){ drag.k = step; haptic(3); } turnMemory(d); });
     const up = e => { if (!drag || (e && e.pointerId !== drag.id)) return; drag = null; crank.classList.remove("held"); };
     ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => crank.addEventListener(t, up));
-    handleWheel(crank,d=>{wake(); vel=d*1.1; ang+=d*60; turnMemory(d*60);});
+    handleWheel(crank,(d,smooth)=>{
+      if (drag) return;
+      wake();
+      const degrees=d*60;
+      vel=smooth ? Math.max(-.8,Math.min(1.1,vel*.62+d*.85)) : d*1.1;
+      ang+=degrees; turnMemory(degrees);
+    });
     crank.addEventListener("keydown", e => { const d = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1}[e.key]; if (!d) return; e.preventDefault(); wake(); vel = d > 0 ? 1.1 : -.8; ang += d*60; turnMemory(d*60); });
   }
   function wake(){ if (!Music.playing && S.music && S.sound && !app.classList.contains("listening")) Music.start(); }
@@ -5239,7 +5255,7 @@ function dailyRequest(){
   const choices = S.event === "quarrel" ? [] : DAILY_PETS.slice();
   const item = WEAR.find(w => S.owned[w.id] && !wears(w.id));
   if (item) choices.push({kind:"wear", item:item.id, target:1, text:"Надень на кошку «" + item.t + "»"});
-  const level = LEVELS.filter(L => L.n < 10 && unlocked(L.n)).at(-1);
+  const level = LEVELS.filter(L => L.n < 10 && unlocked(L.n)).slice(-1)[0];
   choices.push({kind:"level", level:level.n, target:1, text:"Пройди «" + level.t + "» хотя бы на одну звезду"});
   if (S.sound && S.music) choices.push({kind:"listen", target:1, text:"Послушай с нами шкатулку 15 секунд"});
   task = S.dailyRequest = {...choices[hashStr(day) % choices.length], day, count:0, done:false};
@@ -5420,7 +5436,11 @@ function moonDial(onDay){
   disc.addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id) return; const a = ang(e); let da = a - drag.a; if (da > 180) da -= 360; if (da < -180) da += 360; drag.a = a; off = clamp(off + da/DEG); paint(false); });
   const drop = e => { if (!drag || (e && e.pointerId !== drag.id)) return; drag = null; disc.classList.remove("held"); off = Math.round(off); paint(true); };
   ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => disc.addEventListener(t, drop));
-  handleWheel(disc,d=>{off=clamp(Math.round(off)+d); paint(true);});
+  handleWheel(disc,(d,smooth)=>{
+    if (drag) return;
+    off=clamp((smooth?off:Math.round(off))+d);
+    paint(!smooth);
+  },()=>{if(!drag){off=Math.round(off);paint(true);}});
   disc.addEventListener("keydown", e => { const st = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 7, PageDown: -7}[e.key]; if (e.key === "Home"){ off = 0; } else if (st) off = clamp(Math.round(off) + st); else return; e.preventDefault(); paint(true); });
   nowB.onclick = () => { off = 0; snd.tap(); paint(true); };
   day = NaN; paint(true);
