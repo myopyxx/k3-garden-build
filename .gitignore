@@ -7,3 +7,7 @@ dist/
 __pycache__/
 src-tauri/target/
 src-tauri/gen/
+
+# Checkpoint galleries link to their original commits.
+/docs/checkpoint-*/*.png
+/docs/checkpoint-*/*.zip

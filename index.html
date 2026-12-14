@@ -119,11 +119,16 @@ body.day .stars{opacity:.08}
   background:radial-gradient(circle at var(--px,50%) var(--py,50%),rgba(255,255,255,.42),transparent 62%);transition:opacity .5s}
 .lit::after{opacity:1!important;transition-duration:.06s!important}
 /* Кромка маскирует готовый вращающийся слой блика. Градиент не пересчитывается каждый кадр. */
-.rim{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;padding:1.2px;overflow:hidden;container-type:size;
+.rim{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;padding:1.2px;overflow:hidden;
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.rim::before{content:"";position:absolute;left:50%;top:50%;width:max(142cqw,142cqh);height:max(142cqw,142cqh);
+.rim::before{content:"";position:absolute;left:50%;top:50%;width:142%;aspect-ratio:1;
   background:conic-gradient(rgba(255,255,255,.08),rgba(255,255,255,.75) 9%,rgba(255,240,205,.22) 18%,rgba(255,255,255,.06) 34%,rgba(255,255,255,.04) 62%,rgba(255,255,255,.4) 76%,rgba(255,255,255,.08));
   animation:rimTurn 14s linear infinite}
+/* До Safari 16 квадрат блика строится от ширины капсулы. */
+@supports (container-type:size) and (width:1cqw) and (height:1cqh){
+  .rim{container-type:size}
+  .rim::before{width:max(142cqw,142cqh);height:max(142cqw,142cqh)}
+}
 @keyframes rimTurn{from{transform:translate(-50%,-50%) rotate(300deg)}to{transform:translate(-50%,-50%) rotate(660deg)}}
 .app.game-on .rim::before,.app.sheet-on .rim::before{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.rim::before{animation:none;transform:translate(-50%,-50%) rotate(310deg)}}
@@ -1808,15 +1813,15 @@ body.day .rays i{background:repeating-conic-gradient(from 0deg,rgba(255,224,160,
 @media (prefers-reduced-motion:reduce){#duo,.nearfx{translate:none}.nearfx{display:none}}
 
 /* контурный свет на шерсти: цвет и сила зависят от погоды, луны и времени суток, переходят за 3 с */
-@property --rimo{syntax:"<number>";inherits:true;initial-value:.3}
-@property --rimc{syntax:"<color>";inherits:true;initial-value:#fff}
-#duo .breathe,.wstage .breathe{filter:drop-shadow(-1px 0 1px color-mix(in srgb,var(--rimc) calc(var(--rimo)*100%),transparent))}
-#duo .cat,.wstage .cat{transition:--rimo 3s ease,--rimc 3s ease}
-body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
-.app.fullmoon #duo .cat,.app.fullmoon .wstage .cat{--rimc:#f6e6b2;--rimo:.5}
-.app.rainy #duo .cat{--rimc:#a8bfff;--rimo:.2}
-.app.snowy #duo .cat{--rimc:#eef4ff;--rimo:.4}
-.app.blood #duo .cat{--rimc:#ff6a76;--rimo:.52}
+#duo .breathe,.wstage .breathe{
+  filter:drop-shadow(-1px 0 1px var(--rim-light,rgba(255,255,255,.3)));
+  transition:filter 3s ease}
+body.day #duo .cat,body.day .wstage .cat{--rim-light:rgba(255,216,166,.42)}
+.app.fullmoon #duo .cat,.app.fullmoon .wstage .cat{--rim-light:rgba(246,230,178,.5)}
+.app.rainy #duo .cat{--rim-light:rgba(168,191,255,.2)}
+.app.snowy #duo .cat{--rim-light:rgba(238,244,255,.4)}
+.app.blood #duo .cat{--rim-light:rgba(255,106,118,.52)}
+@media (prefers-reduced-motion:reduce){#duo .breathe,.wstage .breathe{transition:none}}
 .app.rainy .world .sky,.app.snowy .world .sky{filter:saturate(.8) brightness(.92);transition:filter 3s}
 
 /* голова как одно целое: тянется к пальцу под подбородком, клонится в такт сценке */

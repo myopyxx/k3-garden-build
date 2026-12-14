@@ -6,13 +6,13 @@
 
 | Гардероб · 1280 × 720 | Альбом · 1440 × 900 |
 | --- | --- |
-| [![Инспектор Гардероба](wardrobe.png)](wardrobe.png) | [![Альбом на пять звёзд](album.png)](album.png) |
+| [![Инспектор Гардероба](https://raw.githubusercontent.com/myopyxx/k3-garden-build/8e3438ada3d744c93f1c9cbb0511ad530b04bd3b/docs/checkpoint-2.9/wardrobe.png)](https://raw.githubusercontent.com/myopyxx/k3-garden-build/8e3438ada3d744c93f1c9cbb0511ad530b04bd3b/docs/checkpoint-2.9/wardrobe.png) | [![Альбом на пять звёзд](https://raw.githubusercontent.com/myopyxx/k3-garden-build/8e3438ada3d744c93f1c9cbb0511ad530b04bd3b/docs/checkpoint-2.9/album.png)](https://raw.githubusercontent.com/myopyxx/k3-garden-build/8e3438ada3d744c93f1c9cbb0511ad530b04bd3b/docs/checkpoint-2.9/album.png) |
 | **Музыкальная шкатулка · 1280 × 720** | **Эпизод 5 · Лес Форкса · 1440 × 900** |
-| [![Музыкальная шкатулка](music-box.png)](music-box.png) | [![Лапуля на лесной тропе](episode-5.png)](episode-5.png) |
+| [![Музыкальная шкатулка](https://raw.githubusercontent.com/myopyxx/k3-garden-build/8e3438ada3d744c93f1c9cbb0511ad530b04bd3b/docs/checkpoint-2.9/music-box.png)](https://raw.githubusercontent.com/myopyxx/k3-garden-build/8e3438ada3d744c93f1c9cbb0511ad530b04bd3b/docs/checkpoint-2.9/music-box.png) | [![Лапуля на лесной тропе](https://raw.githubusercontent.com/myopyxx/k3-garden-build/8e3438ada3d744c93f1c9cbb0511ad530b04bd3b/docs/checkpoint-2.9/episode-5.png)](https://raw.githubusercontent.com/myopyxx/k3-garden-build/8e3438ada3d744c93f1c9cbb0511ad530b04bd3b/docs/checkpoint-2.9/episode-5.png) |
 | **Эпизод 8 · Маскарад · 1440 × 900** | **Эпизод 11 · Гроза · 1440 × 900** |
-| [![Гости, лупа и пульс](episode-8.png)](episode-8.png) | [![Тёплая нить между кошками](episode-11.png)](episode-11.png) |
+| [![Гости, лупа и пульс](https://raw.githubusercontent.com/myopyxx/k3-garden-build/8e3438ada3d744c93f1c9cbb0511ad530b04bd3b/docs/checkpoint-2.9/episode-8.png)](https://raw.githubusercontent.com/myopyxx/k3-garden-build/8e3438ada3d744c93f1c9cbb0511ad530b04bd3b/docs/checkpoint-2.9/episode-8.png) | [![Тёплая нить между кошками](https://raw.githubusercontent.com/myopyxx/k3-garden-build/8e3438ada3d744c93f1c9cbb0511ad530b04bd3b/docs/checkpoint-2.9/episode-11.png)](https://raw.githubusercontent.com/myopyxx/k3-garden-build/8e3438ada3d744c93f1c9cbb0511ad530b04bd3b/docs/checkpoint-2.9/episode-11.png) |
 
-[![Эпилог на крыше, 1440 × 900](roof.png)](roof.png)
+[![Эпилог на крыше, 1440 × 900](https://raw.githubusercontent.com/myopyxx/k3-garden-build/8e3438ada3d744c93f1c9cbb0511ad530b04bd3b/docs/checkpoint-2.9/roof.png)](https://raw.githubusercontent.com/myopyxx/k3-garden-build/8e3438ada3d744c93f1c9cbb0511ad530b04bd3b/docs/checkpoint-2.9/roof.png)
 
 ## Три проверки сада перед 2.5
 
