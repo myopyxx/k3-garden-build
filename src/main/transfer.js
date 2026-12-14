@@ -71,7 +71,7 @@ const progress = (() => {
   }
   async function validate(records,legacy=false){
     check(record(records) && Object.keys(records).length===(legacy?1:3));
-    check((legacy?[KEY]:keys).every(k=>Object.hasOwn(records,k)));
+    check((legacy?[KEY]:keys).every(k=>Object.prototype.hasOwnProperty.call(records,k)));
     safeTree(records);
     validateMain(records[KEY]);
     if(!legacy){
@@ -126,6 +126,10 @@ const progress = (() => {
     const m=/^AD([123]):(?:(\w{8}):)?([A-Za-z0-9+/]+={0,2})$/.exec(code);
     check(m && (m[1]==="3")===!!m[2],"Проверьте, что код вставлен целиком");
     let bytes=Uint8Array.from(atob(m[3]),c=>c.charCodeAt(0));
+    if(m[1]==="2" && typeof DecompressionStream!=="function" && window.alisaDesktop?.decodeAD2){
+      const value=await window.alisaDesktop.decodeAD2(bytes);
+      return validate({[KEY]:JSON.parse(value)},true);
+    }
     if(m[1]==="2") bytes=await gunzip(bytes);
     if(m[1]==="3") check(m[2]===crc(bytes),"Контрольная сумма не совпала");
     const o=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
@@ -156,7 +160,7 @@ const progress = (() => {
   }
   function write(values){
     // Release space before growing any key. Never call storeSnaps with trimming.
-    const changed=keys.filter(k=>Object.hasOwn(values,k)&&localStorage.getItem(k)!==values[k]);
+    const changed=keys.filter(k=>Object.prototype.hasOwnProperty.call(values,k)&&localStorage.getItem(k)!==values[k]);
     for(const k of changed) localStorage.removeItem(k);
     for(const k of changed) if(values[k]!==null) localStorage.setItem(k,values[k]);
   }
@@ -166,14 +170,14 @@ const progress = (() => {
     return validate(parseSnapshot(entry.values));
   }
   async function replace(records){
-    const legacy=!Object.hasOwn(records,SNAP_KEY);
+    const legacy=!Object.prototype.hasOwnProperty.call(records,SNAP_KEY);
     await validate(records,legacy);
     check(!locked);
     save();
     const before=snapshot();
     check(before[KEY]===JSON.stringify(S),"Сохранить текущий прогресс не удалось. Освободите место и повторите попытку");
     const next=Object.fromEntries(Object.entries(records).map(([k,v])=>[k,v===null?null:JSON.stringify(v)]));
-    const token=crypto.randomUUID();
+    const token=Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
     locked=true;
     try {
       await journal({token,values:before,at:Date.now()});

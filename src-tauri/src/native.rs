@@ -1,3 +1,4 @@
+#[cfg(windows)]
 use crate::migration;
 use std::io::Write;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -5,12 +6,13 @@ use tauri::{Manager, PhysicalPosition, PhysicalSize, WebviewWindow, WebviewWindo
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 use tauri_plugin_window_state::{StateFlags, WindowExt};
+#[cfg(windows)]
 use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2Controller;
 
 const TRACK: &str = "https://music.yandex.ru/album/2963838/track/25184183";
 struct Startup {
     shown: AtomicBool,
-    mica: bool,
+    backdrop: bool,
 }
 
 // The plugin ignores disconnected displays. Also handle a new taskbar, reduced
@@ -52,6 +54,10 @@ async fn scene_ready(
     startup: tauri::State<'_, Startup>,
 ) -> Result<bool, String> {
     if !startup.shown.load(Ordering::Acquire) {
+        #[cfg(target_os = "macos")]
+        crate::macos::first_frame(&window)
+            .await
+            .map_err(|e| e.to_string())?;
         window
             .restore_state(StateFlags::MAXIMIZED | StateFlags::FULLSCREEN)
             .map_err(|e| e.to_string())?;
@@ -59,7 +65,7 @@ async fn scene_ready(
         startup.shown.store(true, Ordering::Release);
         let _ = window.set_focus();
     }
-    Ok(startup.mica)
+    Ok(startup.backdrop)
 }
 
 #[tauri::command]
@@ -69,6 +75,7 @@ fn open_track(app: tauri::AppHandle) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
+#[cfg(windows)]
 #[tauri::command]
 async fn preview_electron() -> Result<serde_json::Value, String> {
     tauri::async_runtime::spawn_blocking(|| {
@@ -82,7 +89,7 @@ async fn preview_electron() -> Result<serde_json::Value, String> {
 // No renderer-supplied path. A cancelled Save As never touches the filesystem.
 #[tauri::command]
 async fn save_package(window: WebviewWindow, code: String) -> Result<bool, String> {
-    if !code.starts_with("AD3:") || code.len() > migration::MAX_CODE || !code.is_ascii() {
+    if !code.starts_with("AD3:") || code.len() > crate::MAX_CODE || !code.is_ascii() {
         return Err("Некорректный пакет".into());
     }
     tauri::async_runtime::spawn_blocking(move || {
@@ -119,21 +126,27 @@ async fn save_package(window: WebviewWindow, code: String) -> Result<bool, Strin
     .map_err(|_| "Не удалось открыть окно сохранения".to_string())?
 }
 
-pub fn run() {
+pub fn builder() -> tauri::Builder<tauri::Wry> {
     let flags =
         StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED | StateFlags::FULLSCREEN;
-    tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
-            if app
-                .try_state::<Startup>()
-                .is_some_and(|s| s.shown.load(Ordering::Acquire))
-            {
-                if let Some(window) = app.get_webview_window("main") {
-                    let _ = window.unminimize();
-                    let _ = window.set_focus();
-                }
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "macos")]
+    let builder = builder
+        .menu(crate::macos::menu)
+        .on_menu_event(crate::macos::menu_event);
+    #[cfg(windows)]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _, _| {
+        if app
+            .try_state::<Startup>()
+            .is_some_and(|s| s.shown.load(Ordering::Acquire))
+        {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.unminimize();
+                let _ = window.set_focus();
             }
-        }))
+        }
+    }));
+    builder
         .plugin(
             tauri_plugin_window_state::Builder::new()
                 .with_state_flags(flags)
@@ -150,42 +163,63 @@ pub fn run() {
             scene_ready,
             open_track,
             save_package,
-            preview_electron
+            #[cfg(windows)]
+            preview_electron,
+            #[cfg(target_os = "macos")]
+            crate::macos::titlebar_action,
+            #[cfg(target_os = "macos")]
+            crate::macos::decode_ad2
         ])
         .setup(|app| {
             let config = &app.config().app.windows[0];
-            let win = WebviewWindowBuilder::from_config(app, config)?
+            let builder = WebviewWindowBuilder::from_config(app, config)?;
+            #[cfg(windows)]
+            let builder = builder.on_navigation(|url| {
+                url.scheme() == "https" && url.host_str() == Some("tauri.localhost")
+            });
+            #[cfg(target_os = "macos")]
+            let builder = builder
+                .initialization_script("window.__ALISA_MACOS__ = true;")
                 .on_navigation(|url| {
-                    url.scheme() == "https" && url.host_str() == Some("tauri.localhost")
-                })
-                .build()?;
+                    // WKNavigationDelegate also checks iframe navigations.
+                    (url.scheme() == "tauri" && url.host_str() == Some("localhost"))
+                        || url.as_str()
+                            == "https://music.yandex.ru/iframe/album/2963838/track/25184183"
+                });
+            let win = builder.build()?;
             win.restore_state(StateFlags::POSITION | StateFlags::SIZE)?;
             fit_work_area(&win)?;
-            // Keep the HWND hidden. Only the child renderer needs to be active
-            // to produce the first frame and run requestAnimationFrame.
-            win.with_webview(|webview| {
-                let controller: ICoreWebView2Controller = webview.controller();
-                // SAFETY: Wry runs this callback on the WebView2 STA. Neither
-                // the controller nor its settings leave the callback.
-                unsafe {
-                    let _ = controller.SetIsVisible(true);
-                    if let Ok(settings) = controller.CoreWebView2().and_then(|view| view.Settings())
-                    {
-                        let _ = settings.SetAreDefaultContextMenusEnabled(false);
-                    }
-                }
-            })?;
-            let mica = window_vibrancy::apply_mica(&win, Some(true)).is_ok()
-                && win
-                    .as_ref()
-                    .set_background_color(Some(tauri::window::Color(0, 0, 0, 0)))
-                    .is_ok();
+            #[cfg(windows)]
+            let backdrop = configure_windows(&win)?;
+            #[cfg(target_os = "macos")]
+            let backdrop = crate::macos::configure(&win)?;
             app.manage(Startup {
                 shown: AtomicBool::new(false),
-                mica,
+                backdrop,
             });
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("Не удалось запустить Дневники Алисы");
+}
+
+#[cfg(windows)]
+fn configure_windows(win: &WebviewWindow) -> tauri::Result<bool> {
+    // Keep the HWND hidden. Only the child renderer needs to be active
+    // to produce the first frame and run requestAnimationFrame.
+    win.with_webview(|webview| {
+        let controller: ICoreWebView2Controller = webview.controller();
+        // SAFETY: Wry runs this callback on the WebView2 STA. Neither
+        // the controller nor its settings leave the callback.
+        unsafe {
+            let _ = controller.SetIsVisible(true);
+            if let Ok(settings) = controller.CoreWebView2().and_then(|view| view.Settings()) {
+                let _ = settings.SetAreDefaultContextMenusEnabled(false);
+            }
+        }
+    })?;
+    let mica = window_vibrancy::apply_mica(win, Some(true)).is_ok()
+        && win
+            .as_ref()
+            .set_background_color(Some(tauri::window::Color(0, 0, 0, 0)))
+            .is_ok();
+    Ok(mica)
 }

@@ -26,9 +26,15 @@ for (const [family, styles] of [
 fs.writeFileSync(path.join(out, 'fonts.css'), css);
 require('esbuild').buildSync({
   entryPoints:[path.join(__dirname,'window.js')], outfile:path.join(out,'window.js'),
-  bundle:true, platform:'browser', format:'iife', target:'chrome109'
+  bundle:true, platform:'browser', format:'iife', target:['chrome109','safari15']
 });
 fs.copyFileSync(path.join(__dirname,'window.css'),path.join(out,'window.css'));
+// Desktop webviews have no collapsing navigation bars. vh/vw also work
+// on Monterey 12.0, where dynamic viewport units invalidate entire calc()s.
+function desktopCSS(source) {
+  return source.replace(/(\d)[dsl]v([hw])\b/g, '$1v$2')
+    .replace(/(?<![-\w])backdrop-filter\s*:\s*([^;}]+)/g, '-webkit-backdrop-filter:$1;backdrop-filter:$1');
+}
 for (const name of ['index.html', 'arena/index.html']) {
   const prefix = name.startsWith('arena/') ? '../' : './';
   let html = fs.readFileSync(path.join(root, name), 'utf8');
@@ -38,13 +44,13 @@ for (const name of ['index.html', 'arena/index.html']) {
   const styles = /<style>([\s\S]*?)<\/style>/;
   const cssSource = html.match(styles);
   if (!cssSource) throw Error('Missing styles in ' + name);
-  fs.writeFileSync(path.join(out,path.dirname(name),'core.css'),cssSource[1]);
+  fs.writeFileSync(path.join(out,path.dirname(name),'core.css'),desktopCSS(cssSource[1]));
   html = html.replace(styles, '<link rel="stylesheet" href="core.css">');
   const core = /<script>([\s\S]*?)<\/script>/g;
   const scripts = [...html.matchAll(core)];
   if (scripts.length !== 1) throw Error('Expected a single game entrypoint in ' + name);
   fs.writeFileSync(path.join(out, path.dirname(name), 'core.js'),
-    scripts[0][1] + '\nwindow.alisaWindows?.firstFrame();\n');
+    scripts[0][1] + '\nwindow.alisaDesktop?.firstFrame();\n');
   html = html.replace(core, '<script src="' + prefix + 'window.js"></script><script src="core.js"></script>');
   html = html.replace('</head>', '<link rel="stylesheet" href="' + prefix + 'window.css">\n</head>');
   fs.writeFileSync(path.join(out, name), html);

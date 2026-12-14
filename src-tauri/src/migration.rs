@@ -7,7 +7,7 @@ use std::fs::{self, File};
 use std::io::{self, Read};
 use std::path::Path;
 
-pub const MAX_CODE: usize = 16 * 1024 * 1024;
+use crate::MAX_CODE;
 const MAX_PROFILE: u64 = 128 * 1024 * 1024;
 const KEYS: [&str; 3] = ["alisa-diaries-v3", "alisa-diaries-snaps", "night-arena-v1"];
 const INVALID: &str = "Копия профиля повреждена или имеет неизвестный формат";

@@ -1,4 +1,4 @@
-/* Only the Windows bundle loads this layer. All units are logical (CSS) pixels. */
+/* Loaded by both desktop bundles. All units are logical (CSS) pixels. */
 html.windows {
   --frame-edge:clamp(20px,2vw,48px);
   --frame-top:clamp(14px,2.4dvh,32px);
@@ -38,7 +38,7 @@ html.windows {
 .windows:not(.win-full) :is(.viewer-close,.eclose) { top:var(--frame-top); right:calc(var(--frame-edge) + var(--frame-space)) }
 .windows .panoramic :is(.scrim.on,.sheet.on) { z-index:101 }
 .windows .panoramic .sheet.on { z-index:102 }
-.windows .window-error { position:fixed; bottom:20px; left:50%; translate:-50%; padding:16px; z-index:2030; background:#39233e; color:white; border-radius:16px }
+:is(.windows,.macos) .window-error { position:fixed; bottom:20px; left:50%; translate:-50%; padding:16px; z-index:2030; background:#39233e; color:white; border-radius:16px }
 .windows.arena-host #windowDrag { height:14px; top:5px }
 .windows.arena-host:not(.win-full) #menu { padding-top:calc(var(--frame-top) + 8px) }
 .windows.arena-host:not(.win-full) #menu .top { width:min(540px,calc(100% - 310px)); margin-bottom:12px }
@@ -68,3 +68,52 @@ html.windows {
 }
 .arena-options { margin:auto; border:1px solid #fff3; color:white; background:#281d38 }
 .arena-options::backdrop { background:#130b26aa }
+
+/* The traffic lights remain AppKit views. Reserve their leading 82 points
+   in every interactive top row, independently of the backing scale. */
+html.macos {
+  --traffic:82px;
+  --frame-edge:clamp(20px,2vw,48px);
+  overscroll-behavior:none;
+  background:#0f0a17;
+}
+html.macos.mac-full { --traffic:0px }
+.macos body { overscroll-behavior:none; background:#0f0a17 }
+.macos :is(img,svg) { -webkit-user-drag:none }
+.macos [inert] { pointer-events:none }
+.macos .codein { -webkit-user-select:text; user-select:text; color:#fff }
+.macos #windowDrag {
+  position:fixed; z-index:2000; inset:0 calc(156px + var(--frame-edge)) auto calc(312px + var(--frame-edge));
+  height:32px; -webkit-user-select:none; user-select:none;
+}
+.mac-full #windowDrag { display:none }
+.macos .panoramic :is(.hud,.gbar), .macos.arena-host #hud {
+  padding-left:calc(var(--frame-edge) + var(--traffic));
+  transition:padding-left .26s cubic-bezier(.2,.8,.2,1);
+}
+.macos.arena-host #windowDrag { height:18px }
+.macos.arena-host #menu { padding-top:22px }
+.macos.arena-host #menu .top { width:min(540px,calc(100% - var(--traffic) * 2)) }
+.macos.arena-host .arena-options:not([open]) { display:none }
+.macos.arena-host .arena-options[open] { position:fixed; inset:0; height:fit-content; z-index:3000 }
+
+/* Only the upper rim reveals NSVisualEffectView. The garden, inspectors
+   and their contrast scrims stay opaque to the desktop behind the window. */
+@supports (-webkit-mask-image:linear-gradient(black,transparent)) {
+  html.mac-vibrancy:not(.mac-full), .mac-vibrancy:not(.mac-full) body { background:transparent }
+  .mac-vibrancy:not(.mac-full) body > :is(#app,#stage) {
+    -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.68),black 48px);
+    mask-image:linear-gradient(to bottom,rgba(0,0,0,.68),black 48px);
+  }
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .macos .panoramic :is(.sheet,.hudcap,.hgroup,#tabs) { background:#281b38 }
+}
+@media (prefers-reduced-motion:reduce) {
+  .macos .panoramic :is(.hud,.gbar), .macos.arena-host #hud { transition:none }
+}
+@media (prefers-reduced-transparency:reduce) {
+  html.mac-vibrancy:not(.mac-full), .mac-vibrancy:not(.mac-full) body { background:#0f0a17 }
+  .mac-vibrancy:not(.mac-full) body > :is(#app,#stage) { -webkit-mask-image:none; mask-image:none }
+  .macos .panoramic :is(.sheet,.hudcap,.hgroup,#tabs) { background:#281b38 }
+}

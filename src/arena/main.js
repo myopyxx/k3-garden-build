@@ -290,8 +290,8 @@ document.addEventListener("pointerdown", e => { const b = e.target.closest(".cat
 showMenu();
 const qm = location.search.match(/[?&]mode=(\w+)/); if (qm && MODES[qm[1]]) startMatch(qm[1]);
 
-if (window.alisaWindows) {
-  $("#sndBtn").title="Звук арены (Ctrl + Shift + M)";
+if (window.alisaDesktop) {
+  $("#sndBtn").title="Звук арены ("+window.alisaDesktop.keys.sound+")";
   addEventListener("alisa:mute",()=>$("#sndBtn").click());
   const options=document.createElement("dialog");
   options.className="card arena-options";
@@ -300,15 +300,34 @@ if (window.alisaWindows) {
   const [toggle,done]=options.querySelectorAll("button");
   const paintSound=()=>{toggle.textContent=S.sfx?"Звук включён":"Звук выключен";};
   toggle.onclick=()=>{$("#sndBtn").click();paintSound();};
-  done.onclick=()=>options.close();
+  const nativeDialog=typeof options.showModal==="function";
+  const closeOptions=()=>{
+    if(nativeDialog) return options.close();
+    options.removeAttribute("open");
+    $("#stage").inert=false;
+    $("#sndBtn").focus();
+  };
+  done.onclick=closeOptions;
   addEventListener("alisa:mute",paintSound);
   addEventListener("alisa:settings",()=>{
-    if(options.open) return options.close();
+    if(options.hasAttribute("open")) return closeOptions();
     if(G && !G.over && !G.paused) togglePause(true);
-    paintSound(); options.showModal();
+    paintSound();
+    if(nativeDialog) options.showModal();
+    else {
+      options.setAttribute("role","dialog"); options.setAttribute("aria-modal","true");
+      options.setAttribute("open",""); $("#stage").inert=true; toggle.focus();
+    }
   });
   addEventListener("keydown",e=>{
-    if(options.open) e.stopImmediatePropagation();
+    if(options.hasAttribute("open")){
+      e.stopImmediatePropagation();
+      if(!nativeDialog && e.key==="Escape") closeOptions();
+      if(!nativeDialog && e.key==="Tab"){
+        e.preventDefault();
+        (document.activeElement===toggle?done:toggle).focus();
+      }
+    }
     else if(e.key==="Escape" && $("#howOv").classList.contains("on")){
       e.preventDefault(); e.stopImmediatePropagation(); $("#howOv").classList.remove("on");
     }

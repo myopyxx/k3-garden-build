@@ -1,6 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main-window",
+  "platforms": ["windows"],
   "description": "Local title bar of the game and arena. No remote frames or filesystem permissions.",
   "windows": ["main"],
   "permissions": [

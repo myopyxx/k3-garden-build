@@ -5,7 +5,7 @@ function transferRows(){
     row.id=id;
     rows.append(asButton(row,action));
   }
-  if (window.alisaWindows) {
+  if (window.alisaDesktop?.previewElectron) {
     add("findElectron","#i-cat:#ffe3a3","Перенести из старой версии Windows",
       "Закройте прежнюю игру. Поиск прочитает копию профиля Electron и покажет её содержимое.",
       ()=>openRestore("electron"));
@@ -22,7 +22,7 @@ function codeSummary(o){
 }
 function transferSummary(data){
   const main=data[KEY], days=Object.keys(main.diary||{}).length;
-  const detail=Object.hasOwn(data,SNAP_KEY)
+  const detail=Object.prototype.hasOwnProperty.call(data,SNAP_KEY)
     ? "Снимков "+(data[SNAP_KEY]?.length||0)+" · Кубков "+(data["night-arena-v1"]?.cups||0)
     : "Старый код сохранит текущие снимки и Арену";
   return codeSummary(main)+"\nЗаписей в дневнике "+days+"\n"+detail;
@@ -45,35 +45,46 @@ function openBackup(){
     let code;
     const file=transferButton("saveFile","Сохранить файл",async()=>{
       try{
-        if(window.alisaWindows) {
-          if(!await window.alisaWindows.savePackage(code)) return;
+        if(window.alisaDesktop) {
+          if(!await window.alisaDesktop.savePackage(code)) return;
         } else {
           const a=document.createElement("a");
           a.href=URL.createObjectURL(new Blob([code],{type:"text/plain"}));
           a.download="AlisaDiaries.alisa"; a.click();
           setTimeout(()=>URL.revokeObjectURL(a.href),30000);
         }
-        status.textContent=window.alisaWindows?"Копия сохранена":"Загрузка началась";
+        status.textContent=window.alisaDesktop?"Копия сохранена":"Загрузка началась";
         S.backupAt=Date.now(); save();
       } catch(e){status.textContent=String(e);}
     });
+    const mac=window.alisaDesktop?.platform==="macos";
+    function codeField(){
+      const input=document.createElement("textarea");
+      input.className="codein"; input.readOnly=true; input.rows=3;
+      input.setAttribute("aria-label","Код AD3");
+      input.spellcheck=false;
+      return input;
+    }
+    const field=mac?codeField():null;
     const copy=transferButton("copyCode","Скопировать код AD3",async()=>{
       try {
         await navigator.clipboard.writeText(code);
         S.backupAt=Date.now(); save();
         status.textContent="Код скопирован";
       } catch {
-        const input=document.createElement("textarea");
-        input.className="codein"; input.readOnly=true; input.value=code;
-        input.setAttribute("aria-label","Код AD3"); copy.replaceWith(input); input.select();
-        status.textContent="Скопируйте выделенный код";
+        const input=field||codeField();
+        if(!field){ input.value=code; copy.replaceWith(input); }
+        input.focus(); input.select();
+        status.textContent=mac?"Нажмите ⌘C, чтобы скопировать код":"Скопируйте выделенный код";
       }
     });
     file.disabled=copy.disabled=true;
     file.classList.remove("ghost");
     summary.classList.add("transfer-summary");
-    body.append(summary,file,copy,status);
-    if(navigator.share && !window.alisaWindows){
+    body.append(summary,file,copy);
+    if(field) body.append(field);
+    body.append(status);
+    if(navigator.share && !window.alisaDesktop){
       const share=transferButton("shareCode","Поделиться",async()=>{
         if(!code) return;
         try {await navigator.share({title:"Дневники Алисы",text:code});}
@@ -83,6 +94,7 @@ function openBackup(){
     }
     progress.encode().then(async value=>{
       code=value;
+      if(field) field.value=code;
       summary.textContent=transferSummary(await progress.parse(code))+"\nAD3 · "+Math.ceil(code.length/1024)+" КБ";
       file.disabled=copy.disabled=false;
     }).catch(()=>summary.textContent="Не удалось проверить данные. Текущий прогресс сохранён без изменений.");
@@ -121,7 +133,7 @@ function openRestore(source="code"){
         if(ticket!==request || !status.isConnected) return;
         preview.textContent="Сейчас · "+codeSummary(S)+"\nВ копии · "+transferSummary(data);
         preview.hidden=false;
-        const all=Object.hasOwn(data,SNAP_KEY);
+        const all=Object.prototype.hasOwnProperty.call(data,SNAP_KEY);
         status.textContent=(all?"Снимки и результаты Арены тоже будут заменены, даже если в копии их нет. ":"")+
           "Игра сохранит текущий прогресс. Вернуть его можно в настройках.";
         confirm.hidden=false; ready=data;
@@ -138,6 +150,7 @@ function openRestore(source="code"){
       const input=document.createElement("textarea");
       input.className="codein"; input.rows=3; input.placeholder="AD3, AD2 или AD1";
       input.setAttribute("aria-label","Код копии"); input.spellcheck=false; input.maxLength=progress.limit;
+      if(window.alisaDesktop?.platform==="macos") input.placeholder="Вставьте AD3, AD2 или AD1 (⌘V)";
       const picker=document.createElement("input");
       picker.type="file"; picker.accept=".alisa,.txt"; picker.hidden=true;
       picker.onchange=()=>{
@@ -155,7 +168,7 @@ function openRestore(source="code"){
         para("Или вставьте код из старой версии игры. Коды AD1 и AD2 содержат только основной прогресс."),input,check);
     }
     body.append(preview,status,confirm);
-    if(electron) inspect(async()=>progress.validate(await window.alisaWindows.previewElectron()));
+    if(electron) inspect(async()=>progress.validate(await window.alisaDesktop.previewElectron()));
     if(previous) inspect(progress.previous);
   });
 }

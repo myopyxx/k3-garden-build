@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "macos-window",
+  "description": "Local macOS game and arena. Native menus own fullscreen and all window controls.",
+  "platforms": ["macOS"],
+  "windows": ["main"],
+  "permissions": [
+    "allow-scene-ready", "allow-open-track", "allow-save-package",
+    "allow-titlebar-action", "allow-decode-ad2",
+    "core:window:allow-start-dragging",
+    "core:window:allow-is-fullscreen"
+  ]
+}
