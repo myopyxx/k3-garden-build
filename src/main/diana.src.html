@@ -2065,6 +2065,13 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
 .arena-gate::before,.arena-gate::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
 .arena-gate::before{background:url("/*ARENA_GATE*/") right 25% / cover}
 .arena-gate::after{background:linear-gradient(0deg,#201224 3%,#201224d9 22%,#20122426 68%),linear-gradient(90deg,#1b1024b3,transparent 78%)}
+@media (min-width:760px){
+  .arena-gate{min-height:clamp(240px,25vw,340px);background:linear-gradient(110deg,#26162f,#392344)}
+  .arena-gate::before{background-position:right center;background-size:auto 100%;background-repeat:no-repeat;
+    mask-image:linear-gradient(90deg,transparent 30%,#000 58%);
+    -webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 58%)}
+  .arena-gate::after{background:linear-gradient(90deg,#201224e8 0%,#201224b5 30%,transparent 66%),linear-gradient(0deg,#20122499,transparent 35%)}
+}
 .arena-gate.locked::before{filter:saturate(.63) brightness(.83)}
 .arena-gate:active{transform:scale(.98)}
 .arena-gate:focus-visible,.arena-album-link:focus-visible,.arena-film:focus-visible{outline:2px solid #ffe1a4;outline-offset:3px}
