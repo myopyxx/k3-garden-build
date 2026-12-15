@@ -32,41 +32,65 @@ function paintMap(){
 }
 
 /* ---------- персонажи ---------- */
-function drawCat(c, f, x, y, r, t){
-  const P = CATS[f.C.cat], face = f.moveFace ?? f.face, dir = f.dirS || (Math.cos(face) < 0 ? -1 : 1), bob = Math.sin(f.walk)*1.2*(f.run ?? 1), ang = f.face;
-  /* хвост */
-  c.strokeStyle = P.fur; c.lineWidth = r*.28; c.lineCap = "round"; c.beginPath();
-  const tx = x - dir*r*.7, ty = y + r*.35, w = Math.sin(t*3 + f.id)*r*.25;
-  c.moveTo(tx, ty); c.quadraticCurveTo(tx - dir*r*.7, ty - r*.1 + w, tx - dir*r*.55, ty - r*.75 + w); c.stroke();
-  /* плащ Алисы / шарфик Лапули / ошейник Уголька */
-  if (f.C.cat === "alisa"){ c.fillStyle = P.acc; c.beginPath(); c.moveTo(x - r*.75, y - r*.25); c.quadraticCurveTo(x, y + r*1.15, x + r*.75, y - r*.25); c.closePath(); c.fill(); }
-  /* тело */
-  c.save(); c.translate(x,y+r*.2+bob*.3); c.scale(r*.03,r*.04);
-  paintCatPart(c,"runningBody",P); c.restore();
-  c.fillStyle = P.shade; c.beginPath(); c.ellipse(x - r*.35, y + r*.72, r*.22, r*.14, 0, 0, 6.283); c.ellipse(x + r*.35, y + r*.72, r*.22, r*.14, 0, 0, 6.283); c.fill();
-  /* голова */
-  const hy = y - r*.42 + bob;
-  if (f.C.cat === "alisa" || f.C.cat === "lapula"){
-    c.save(); c.translate(x,hy); c.scale(r*.017,r*.017);
-    paintSketchHead(c,P,f.C.cat === "lapula",Math.cos(ang)*3,
-      Math.sin(t*.9+f.id*2) > .985 ? .12 : 1,1,Math.sin(ang)*2);
-    c.restore();
-    if (f.C.cat === "lapula"){
-      c.fillStyle=P.acc; c.beginPath(); c.ellipse(x,hy+r*.69,r*.52,r*.1,0,0,Math.PI*2); c.fill();
-    }
-    return;
+function arenaCatParts(cat,art,add){
+  const {path,oval,linear} = art;
+  const [light,mid,shadow] = arenaCloth[cat.id];
+  const defs = linear("silk",[[0,light],[.38,mid],[.85,shadow],[1,"#855b97"]])
+    + linear("metal",[[0,"#fff4bf"],[.36,"#ffd36b"],[.81,"#cf7a39"],[1,"#ffcf88"]]);
+  const band = path("M-39 4 Q0 23 39 4 Q36 24 0 29 Q-36 24 -39 4Z","silk")
+    + path("M-38 9 Q0 26 38 9 Q0 31 -38 9Z","rim",.76);
+  if (cat.id === "alisa"){
+    add("cape",path("M-31 -5 Q0 -16 31 -5 C57 4 54 28 72 43 Q52 38 33 49 Q0 38 -34 48 Q-58 38 -72 43 C-55 27 -57 5 -31 -5Z","silk")
+      + path("M-38 2 Q-50 13 -57 38 Q-44 20 -38 2 M38 2 Q50 13 57 38 Q44 20 38 2","rim",.61),-74,-14,148,65);
+    add("band",band + path("M0 25 C-9 15 -18 27 0 38 C18 27 9 15 0 25Z","metal")
+      + oval(-4,25,2.4,1.3,"rim"),-41,2,82,38);
+  } else if (cat.id === "lapula"){
+    add("scarf",path("M-29 12 Q-53 28 -75 4 Q-73 16 -64 21 L-75 22 Q-50 37 -29 25Z","silk")
+      + path("M-32 19 Q-57 21 -62 35 Q-46 44 -26 25Z","silk"),-78,2,55,43);
+    add("band",band + oval(-28,18,11,10,"silk")
+      + path("M-35 16 Q-30 8 -23 14 Q-30 12 -35 16Z","rim"),-41,2,82,30);
+  } else {
+    add("band",band + oval(0,29,9,9,"metal") + oval(-2,25,4,2,"rim")
+      + '<circle cx="0" cy="33" r="2" fill="#984d36"/>',-41,2,82,38);
   }
-  c.fillStyle = P.fur; c.beginPath();
-  c.moveTo(x - r*.72, hy - r*.1); c.lineTo(x - r*.62, hy - r*.92); c.lineTo(x - r*.18, hy - r*.55); c.lineTo(x + r*.18, hy - r*.55); c.lineTo(x + r*.62, hy - r*.92); c.lineTo(x + r*.72, hy - r*.1); c.closePath(); c.fill();
-  c.beginPath(); c.ellipse(x, hy, r*.78, r*.62, 0, 0, 6.283); c.fill();
-  c.fillStyle = "#c98f9b"; c.globalAlpha = .55; c.beginPath(); c.moveTo(x - r*.56, hy - r*.35); c.lineTo(x - r*.52, hy - r*.78); c.lineTo(x - r*.28, hy - r*.5); c.fill();
-  c.beginPath(); c.moveTo(x + r*.56, hy - r*.35); c.lineTo(x + r*.52, hy - r*.78); c.lineTo(x + r*.28, hy - r*.5); c.fill(); c.globalAlpha = 1;
-  if (f.C.cat === "black"){ c.fillStyle = P.acc; c.beginPath(); c.ellipse(x, hy + r*.5, r*.48, r*.1, 0, 0, 6.283); c.fill(); c.fillStyle = "#f3d27a"; c.beginPath(); c.arc(x, hy + r*.62, r*.09, 0, 6.283); c.fill(); }
-  /* глаза смотрят туда, куда целится */
-  const ex = Math.cos(ang)*r*.07, ey = Math.sin(ang)*r*.06, blink = (Math.sin(t*.9 + f.id*2) > .985) ? .15 : 1;
-  for (const s of [-1, 1]){ c.fillStyle = P.eyes; c.beginPath(); c.ellipse(x + s*r*.3, hy - r*.04, r*.17, r*.19*blink, 0, 0, 6.283); c.fill();
-    if (blink > .5){ c.fillStyle = "#141014"; c.beginPath(); c.ellipse(x + s*r*.3 + ex, hy - r*.04 + ey, r*.055, r*.14, 0, 0, 6.283); c.fill(); } }
-  c.fillStyle = P.nose; c.beginPath(); c.moveTo(x - r*.08, hy + r*.18); c.lineTo(x + r*.08, hy + r*.18); c.lineTo(x, hy + r*.27); c.fill();
+  return defs;
+}
+const arenaCats = Object.fromEntries(Object.keys(arenaCloth).map(id =>
+  [id,plushSheet(plushFur[id],arenaCatParts)]));
+
+// Портрет и персонаж в бою рисуются одним набором деталей в масштабе радиуса бойца.
+function drawCat(c, f, x, y, r, t){
+  const kind = f.C.cat, sprite = arenaCats[kind];
+  const dir = f.dirS || (Math.cos(f.moveFace ?? f.face) < 0 ? -1 : 1);
+  const bob = Math.sin(f.walk)*1.2*(f.run ?? 1);
+  const sway = Math.sin(t*3 + f.id);
+  c.save();
+  c.translate(x,y + bob*.3);
+  c.scale(r/60,r/60);
+  c.save();
+  c.translate(-dir*33,27);
+  c.scale(-dir*.91,.82);
+  c.rotate(sway*.23);
+  sprite.paint(c,"tail");
+  c.restore();
+  if (kind === "alisa"){
+    c.save(); c.rotate(.05*sway);
+    sprite.paint(c,"cape"); c.restore();
+  } else if (kind === "lapula"){
+    c.save(); c.scale(dir,1); c.rotate(.10*sway);
+    sprite.paint(c,"scarf"); c.restore();
+  }
+  c.save(); c.translate(0,50); c.scale(.81,.66);
+  sprite.paint(c,"seat");
+  c.restore();
+  c.translate(0,bob*.7*60/r);
+  c.save(); c.scale(dir,1);
+  sprite.paint(c,"band");
+  c.restore();
+  c.translate(0,-27);
+  const blink = Math.sin(t*.9 + f.id*2) > .985 ? .12 : 1;
+  sprite.head(c,Math.cos(f.face)*3,blink,1,Math.sin(f.face)*2);
+  c.restore();
 }
 function drawHunter(c, f, x, y, r, t){
   const L = f.C.look, cloak = {hunter: "#3f2c25", herb: "#2f3d2b", brute: "#4a2626", boss: "#2a1a24"}[L], a = f.face, bob = Math.sin(f.walk)*1.4;

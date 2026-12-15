@@ -5,6 +5,8 @@ const {open} = require('./helper.js');
   const today = new Date(), dk = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const y3 = new Date(today.getTime() - 3*864e5);
   const st = {v4:1, v5:1, v9:1, lastDay: today.toDateString(), lastSeen: Date.now(), songSeen: 1, salvJoke: 1, giftDay: today.toDateString(), teamPicked: 1, pets: 300, drops: 0, purr: 0,
+    // Measure purring in isolation. Today's cheek request can otherwise add 8 drops during these taps.
+    dailyRequest: {day:dk(today), done:true},
     stars: {1:3, 2:3, 3:2}, diary: {[dk(y3)]: {u: 1, pa: 4}, [dk(today)]: {u: 2, pl: 2}}};
   const {b, p, errs} = await open(ROOT + '/index.html', {state: JSON.stringify(st)});
   let fail = 0; const ok = (name, cond, info = '') => { if (!cond) fail++; console.log((cond ? 'ok  ' : 'FAIL') + ' ' + name + (info ? '  ' + info : '')); };
@@ -54,6 +56,8 @@ const {open} = require('./helper.js');
     return {pup: pu.transitionDuration, turnProp: tu.transitionProperty, turnDelay: tu.transitionDelay}; });
   ok('зрачки 0,16 с, корпус с задержкой 0,06 с', gz.pup === '0.16s' && /translate/.test(gz.turnProp) && /0\.06s/.test(gz.turnDelay), JSON.stringify(gz));
   for (let i = 0; i < 14; i++){ await p.mouse.move(60 - i, 320 - i); await p.waitForTimeout(45); }      /* палец всё время в движении: взгляд не успевает вернуться */
+  // Each pointermove retargets the turn. Allow its 60 ms delay and 500 ms transition to finish.
+  await p.waitForTimeout(600);
   const lean = await p.evaluate(() => getComputedStyle(document.querySelector('#duo .pet[data-cat="lapula"] .turn')).rotate);
   ok('корпус наклоняется к пальцу', lean !== 'none' && parseFloat(lean) < -.3, lean);
 
@@ -109,4 +113,5 @@ const {open} = require('./helper.js');
   ok('закрыли дневник: луна настоящая', Math.abs(await moonD() - moon0) < .002);
   ok('фаза для шкалы не тронута', await p.evaluate(() => typeof fullMoon() === 'boolean'));
   console.log('ERRORS', errs.length ? errs.join('\n') : 'none', '| провалов:', fail); await b.close();
+  if (fail || errs.length) process.exitCode = 1;
 })();

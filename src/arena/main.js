@@ -259,6 +259,8 @@ const HAP_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width=
 const HAP_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 4l16 16"/></svg>';
 const SND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#fff"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
 function portrait(cnv, kind){
+  const sprite = arenaCats[KINDS[kind].cat];
+  if (!sprite.loaded){ sprite.ready.then(() => portrait(cnv,kind)); return; }
   const k = 2, c = cnv.getContext("2d"); cnv.width = 96*k; cnv.height = 96*k; c.scale(k, k);
   const fake = {C: KINDS[kind], id: kind === "alisa" ? 1 : 2, walk: 0, face: Math.PI/2, moveFace: kind === "alisa" ? 0 : Math.PI};
   c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.ellipse(48, 76, 30, 10, 0, 0, 6.283); c.fill();

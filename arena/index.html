@@ -199,97 +199,231 @@ h1{margin:0;font:400 clamp(39px,11vw,61px)/1.08 var(--script);text-shadow:0 2px 
   </div></div>
 </div>
 <script>
-// Pencil contours in the menu rig's 200 × 240 coordinates. The same plates
-// can be painted into SVG or Canvas without loading textures between levels.
-const sketchInk = "#403946", pencilLight = "#c0b2ac";
-const catLines = {
-  runningBody: [
-    ["M-28 2 Q-28 -10 -16 -15 Q-4 -20 9 -15 Q23 -13 29 -3 Q30 6 20 11 L21 14 Q7 18 -8 15 Q-25 14 -28 2Z","fur","ink",1.35],
-    ["M-25 4 Q-15 13 -5 10 L-7 13 Q2 13 12 11 Q9 16 -3 16 Q-20 16 -25 4Z","shade"],
-    ["M-22 -8 l5 -4 m-2 4 4 -3 M13 10 l4 -2","none","ink",.75]
-  ],
-  body: [
-    ["M78 123 Q65 137 66 151 C52 162 46 182 46 200 Q43 219 56 225 Q69 231 89 225 Q113 230 145 225 Q160 215 154 194 Q149 171 136 152 L127 124 Z","fur","ink",1.8],
-    ["M55 174 Q48 201 62 208 Q70 207 73 188 L79 205 L85 225 Q57 232 49 218 Q43 204 55 174Z","shade"],
-    ["M74 136 Q96 143 130 132 Q128 142 119 148 L123 146 Q115 154 104 158 L106 155 L97 159 Q87 155 81 148 L83 152 Q78 148 74 136Z","shade"],
-    ["M54 215 Q46 192 61 179 M79 167 Q83 188 83 215 M121 166 Q117 190 119 213 M145 174 Q158 194 152 211 M88 188 l1 8 m3 -6 l1 6 M126 156 l-4 7 m8 -9 l-4 6","none","ink",.95],
-    ["M64 157 q3 -13 8 -18 M51 188 q1 -7 5 -12 M83 177 l2 9 M119 181 l-1 9","none","light",1.2]
-  ],
-  face: [
-    ["M57 89 Q61 69 79 65 Q91 60 101 63 L107 61 L105 64 Q128 63 140 83 Q146 92 145 102 L148 108 L144 108 L146 114 Q141 129 126 136 Q115 145 100 144 Q85 145 72 135 Q57 131 53 115 L56 115 L51 109 L55 109 Q52 101 57 89Z","fur","ink",1.75],
-    ["M58 84 Q67 68 83 67 Q78 70 74 77 Q70 80 64 93 L58 100Z","light"],
-    ["M142 90 Q148 105 142 117 L145 115 Q139 133 122 137 Q109 146 94 142 Q83 141 77 135 Q101 141 119 129 Q129 122 132 112 L139 108Z","shade"],
-    ["M60 113 l6 3 m-7 -1 l5 4 M137 112 l-6 4 m6 -2 l-4 4 M77 81 q4 -4 9 -4 M115 77 q6 0 10 4 M92 68 l4 -2 m0 2 3 -2","none","ink",1],
-    ["M65 89 l7 -4 -2 3 -6 3Z M127 87 l7 4 -1 2 -6 -3Z","shade"],
-    ["M69 117 l4 2 m-6 .2 3 2 m56 -1 4 -3 m-1 5 3 -3 M87 137 l3 1 m2 1 4 1","none","shade",.85],
-    ["M56 104 q-1 -12 7 -22 M72 134 l8 5 M126 134 q10 -5 14 -13","none","ink",.62]
-  ],
-  earL: [
-    ["M63 94 Q52 76 50 52 Q49 49 53 51 Q73 57 85 75Z","fur","ink",1.8],
-    ["M61 82 Q57 69 55 57 Q69 62 77 73Z","#a89598"],
-    ["M60 65 l3 10 m1 -9 l3 8 m2 -6 2 5","none","ink",.85]
-  ],
-  lapEarL: [
-    ["M64 91 Q57 79 46 58 Q45 55 49 57 Q65 61 82 75Z","fur","ink",1.75],
-    ["M61 79 Q55 69 51 62 Q65 66 75 74Z","#a89598"],
-    ["M57 66 l6 9 m0 -6 4 6","none","ink",.85]
-  ],
-  earR: [
-    ["M115 76 Q131 58 145 50 Q148 48 148 54 Q149 73 138 94Z","fur","ink",1.8],
-    ["M125 74 Q134 62 143 57 Q144 70 137 81Z","#a89598"],
-    ["M141 65 l-4 10 m0 -9 -3 8","none","ink",.85]
-  ],
-  pawL: [
-    ["M81 210 Q90 207 96 215 Q102 222 96 227 Q86 231 77 227 Q72 224 76 217Z","fur","ink",1.35],
-    ["M81 225 q-2 -4 1 -7 M88 227 q-2 -4 0 -7","none","shade",1.1]
-  ],
-  pawR: [
-    ["M105 211 Q113 207 120 214 Q127 223 122 227 Q112 231 102 227 Q99 222 102 216Z","fur","ink",1.35],
-    ["M107 227 q-2 -5 0 -8 M114 227 q-1 -5 1 -8","none","shade",1.1]
-  ],
-  tail: [
-    ["M143 191 C166 193 180 179 176 160 C174 150 164 146 164 139 Q166 133 171 137 C183 145 190 158 188 174 Q187 201 156 208 Q139 210 138 202Z","fur","ink",1.6],
-    ["M145 204 Q178 202 184 180 Q183 202 154 207Z","shade"],
-    ["M170 143 q7 6 9 13 M179 185 l-4 6","none","light",1.15]
-  ],
-  muzzle: [
-    ["M81 121 Q82 114 95 115 L100 118 Q115 111 120 121 Q120 127 108 129 Q103 129 100 125 Q91 133 82 126Z","#ad9fa2"],
-    ["M94 117 Q98 115 106 117 Q105 121 101 123 L99 123 Q95 121 94 117Z","ink"],
-    ["M100 122 v3 Q96 131 87 127 M100 125 Q104 130 114 127","none","ink",1.4],
-    ["M87 121 h.4 m3 2 h.6 m20 -2 h.4 m3 2 h.6","none","ink",1.3]
-  ],
-  teeth: [["M90 128 Q93 129 96 128 Q95 131 92.8 133.5 Z M104.5 128 Q108 129 111 128 L108.5 133.5 Q106 132 104.5 128Z","#fff1dc","ink",.7]],
-  whiskers: [["M85 124 Q66 118 48 119 M85 126 Q60 124 42 133 M85 128 Q68 131 51 140 M115 124 Q134 118 153 120 M115 126 Q140 125 159 133 M115 128 Q135 133 149 140","none","#dacbc2",.8]]
+// Lineless Plush Vector. All coordinates, including the anchors for clothing, are in the 200 × 240 rig.
+const plushBodyPath = "M77 124 C73 137 68 148 62 158 C52 172 45 182 45 198 C45 217 55 226 72 226 Q100 227 128 226 C145 226 155 217 155 198 C155 182 148 172 138 158 C132 148 127 137 123 124Z";
+
+const plushFur = {
+  lapula: {id:"lapula", eyes:"#e0a03a", moon:"#c6c1cb", light:"#92909b", mid:"#646372", shade:"#494652", bounce:"#8c7798", chin:"#d2c2bf", ear:"#a57482"},
+  alisa:  {id:"alisa", eyes:"#d6ce5e", moon:"#e2e4f0", light:"#afb8ca", mid:"#818ba2", shade:"#585d76", bounce:"#a08cb9", chin:"#e3d7d4", ear:"#be899a"},
+  black:  {id:"black", eyes:"#9be36a", moon:"#9991b1", light:"#55516c", mid:"#343044", shade:"#1a1729", bounce:"#645083", chin:"#ae93a7", ear:"#a16683"}
 };
-const catHeadWidth = lap => lap ? .94 : 1.12;
-function sketchColor(p, c){
-  return p === "ink" ? sketchInk : p === "light" ? pencilLight : (c[p] || p);
+
+function plushGradient(id, attrs, stops, radial=false){
+  const tag = radial ? "radialGradient" : "linearGradient";
+  return `<${tag} id="${id}" ${attrs}>` + stops.map(([offset,color,alpha=1]) =>
+    `<stop offset="${offset}" stop-color="${color}" stop-opacity="${alpha}"/>`).join("") + `</${tag}>`;
 }
-function sketchSVG(part,c){
-  return catLines[part].map(([d,fill,stroke="none",w=1]) =>
-    `<path d="${d}" fill="${sketchColor(fill,c)}" stroke="${sketchColor(stroke,c)}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+
+// The same centerline and variable-width silhouette are used at rest and throughout the heart event.
+const plushTailRest = {
+  lapula: [[145,199],[162,201],[178,194],[182,181],[186,168],[182,158],[175,152],[170,148],[165,148],[161,146]],
+  alisa:  [[145,199],[165,202],[178,192],[181,179],[184,166],[174,161],[171,153],[169,147],[170,142],[173,138]]
+};
+function plushTailGradient(who, id){
+  const f = plushFur[who];
+  return plushGradient("tail-"+id, 'class="plush-light" x1="0" y1="0" x2="0" y2="1"', [
+    [0,"#ecdecf"],[.055,f.light],[.38,f.mid],[.8,f.shade],[1,f.bounce]
+  ]);
 }
-const sketchPaths = new Map();
-function paintCatPart(g,part,c){
-  g.lineJoin = g.lineCap = "round";
-  for (const [d,fill,stroke,w] of catLines[part]){
-    if (!sketchPaths.has(d)) sketchPaths.set(d,new Path2D(d));
-    const path = sketchPaths.get(d);
-    if (fill !== "none"){ g.fillStyle=sketchColor(fill,c); g.fill(path); }
-    if (stroke){ g.strokeStyle=sketchColor(stroke,c); g.lineWidth=w; g.stroke(path); }
+function plushTailPath(pts){
+  const left=[], right=[];
+  const point = (x,y) => x.toFixed(2)+" "+y.toFixed(2);
+  let cap;
+  for (let j=0;j<3;j++){
+    const [a,b,c,d]=pts.slice(j*3,j*3+4);
+    for (let n=j?1:0;n<=12;n++){
+      const t=n/12, u=1-t, coords=[], tan=[];
+      for (let axis=0;axis<2;axis++){
+        coords.push(u*u*u*a[axis]+3*u*u*t*b[axis]+3*u*t*t*c[axis]+t*t*t*d[axis]);
+        tan.push(u*u*(b[axis]-a[axis])+2*u*t*(c[axis]-b[axis])+t*t*(d[axis]-c[axis]));
+      }
+      const radius=7.35+1.75*Math.cos((j+t)*Math.PI/3);
+      const scale=radius/(Math.hypot(...tan)||1);
+      const [x,y]=coords, dx=tan[0]*scale, dy=tan[1]*scale;
+      left.push(point(x-dy,y+dx));
+      right.push(point(x+dy,y-dx));
+      if (j===2 && n===12) cap=point(x-dy+dx*4/3,y+dx+dy*4/3)+" "+point(x+dy+dx*4/3,y-dx+dy*4/3);
+    }
   }
+  return "M"+left.join("L")+"C"+cap+" "+right.reverse().join("L")+"Z";
 }
-// Origin at eye level. Callers supply the scale and facing for their pose.
-function paintSketchHead(g,c,lap,look=0,blink=1,wide=1,lookY=0){
-  g.save(); g.scale(catHeadWidth(lap),lap ? .89 : 1); g.translate(-100,-102);
-  paintCatPart(g,lap ? "lapEarL" : "earL",c); paintCatPart(g,"earR",c); paintCatPart(g,"face",c);
-  for (const x of [80,120]){
-    g.save(); g.translate(x,102); g.scale(1,blink);
-    g.fillStyle=c.eyes; g.strokeStyle=sketchInk; g.lineWidth=1.5; g.beginPath(); g.ellipse(0,0,9.6,lap?7:8,0,0,Math.PI*2); g.fill(); g.stroke();
-    g.fillStyle=sketchInk; g.beginPath(); g.ellipse(look,lookY,2.8*wide,5.8,0,0,Math.PI*2); g.fill();
-    g.fillStyle="#f9ecd6"; g.beginPath(); g.arc(look-2,-3+lookY,1.3,0,Math.PI*2); g.fill(); g.restore();
+
+function plushArt(c,id){
+  const who = c.id, lap = who === "lapula", f = plushFur[who];
+  const paint = key => `url(#${key}-${id})`;
+  const linear = (key,stops,attrs='x1="0" y1="0" x2="0" y2="1"') => plushGradient(key+"-"+id,attrs,stops);
+  const radial = (key,cx,cy,r,stops) => plushGradient(key+"-"+id,`cx="${cx}" cy="${cy}" r="${r}"`,stops,true);
+  const defs = [
+    plushTailGradient(who,id),
+    radial("coat",.6,.13,.95,[[0,f.light],[.45,f.mid],[.93,f.shade],[1,f.bounce]]),
+    radial("cheek",.62,.05,.97,[[0,f.moon],[.35,f.light],[.69,f.mid],[.93,f.shade],[1,f.bounce]]),
+    radial("chest",.54,.5,.5,[[0,f.chin,.52],[.64,f.light,.37],[1,f.light,0]]),
+    radial("soft",.5,.5,.5,[[0,"#241c39",.64],[.58,"#271e3e",.36],[1,"#30233f",0]]),
+    radial("blush",.5,.5,.5,[[0,"#f1aba4",.41],[1,"#ffb3af",0]]),
+    radial("velvet",.5,.5,.5,[[0,f.chin,.95],[.6,f.chin,.62],[1,f.chin,0]]),
+    linear("bounce",[[0,f.bounce,0],[.68,f.bounce,0],[1,f.bounce,.68]]),
+    linear("rim",[[0,"#fff4d8",.95],[.26,"#ffe5cf",.52],[1,"#e4deff",0]],'class="plush-light" x1="0" y1="0" x2="0" y2="1"'),
+    linear("ear",[[0,f.moon],[.22,f.light],[.7,f.mid],[1,f.shade]]),
+    linear("shell",[[0,"#f6c4b8"],[.42,f.ear],[1,"#5a4969"]]),
+    radial("hip",.58,.32,.61,[[0,f.light,.77],[.7,f.mid,.58],[1,f.mid,0]]),
+    linear("leg",[[0,f.light,0],[.47,f.light,.74],[.85,f.mid,.87],[1,f.shade,.93]]),
+    radial("paw",.59,.18,.88,[[0,f.light],[.62,f.mid],[.89,f.shade],[1,f.bounce]]),
+    linear("nose",[[0,"#594252"],[1,"#231b2d"]]),
+    who !== "alisa" ? "" : linear("ivory",[[0,"#dcc6c9"],[.3,"#fffbee"],[1,"#fff2dc"]]),
+    linear("iris",[[0,"#2d182a",.9],[.44,"#51242b",.22],[.71,"#fff9b7",.06],[1,"#fff8b6",.88]]),
+    linear("pupil",[[0,"#3e2d48"],[.48,"#1b1429"],[1,"#2e2032"]]),
+    `<clipPath id="coat-clip-${id}"><path d="${plushBodyPath}"/></clipPath>`,
+    `<clipPath id="socket-${id}"><path d="M-13 0 C-13 -8 -7 -12.8 0 -12.8 C7 -12.8 13 -8 13 0 C13 7 8 12.6 0 12.6 C-8 12.6 -13 7 -13 0Z"/></clipPath>`
+  ].join("");
+
+  const path = (d,fill,opacity=1) => `<path d="${d}" fill="${paint(fill)}" opacity="${opacity}"/>`;
+  const oval = (cx,cy,rx,ry,fill,opacity=1) =>
+    `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${paint(fill)}" opacity="${opacity}"/>`;
+
+  // The highlights are solid, tapered shapes. Nothing extends outside the painted silhouette.
+  const body = () => `<path class="plush-body" d="${plushBodyPath}" fill="${paint("coat")}"/>
+    <g clip-path="${paint("coat-clip")}">`
+    + path(plushBodyPath,"bounce")
+    + oval(100,161,34,32,"chest")
+    + oval(100,139,39,19,"soft",.97)
+    + oval(100,215,48,13,"soft",.8)
+    + oval(100,212,15,32,"soft",.58)
+    + [false,true].map(right => `<g transform="${right ? "translate(200 0) scale(-1 1)" : "translate(0 0)"}">
+      ${oval(61,198,16,27,"hip")}
+      ${oval(75,204,10,26,"soft",.61)}
+      ${path("M71 160 C75 155 96 155 99.7 161 C100 178 98.6 199 96 218 L78 218 C77 197 69 189 71 160Z","leg")}
+      ${path("M72 138 Q68 148 62 158 C52 172 45 182 45 198 Q48 179 64 159 Q71 148 72 138Z","rim",right ? .93 : .54)}
+      ${oval(86,220,17,7,"soft",.8)}
+    </g>`).join("") + "</g>";
+  const paw = x => `<g transform="translate(${x} 0)">
+    ${path("M-12.5 222 C-12.5 215 -7 210 0 210 C7 210 12.5 215 12.5 222 Q12.5 229 6 228.5 Q0 230 -6 228.5 Q-12.5 229 -12.5 222Z","paw")}
+    ${oval(-6,223,4,5,"velvet",.23)}${oval(0,223,4,5.2,"velvet",.29)}${oval(6,223,4,5,"velvet",.23)}
+  </g>`;
+  function ear(right, rear=false){
+    const outside = lap
+      ? "M62 94 C54 84 46 65 47 57 Q47 52 53 53 Q73 57 88 77Z"
+      : "M60 94 C52 82 48 61 51 51 Q52 46 57 48 Q74 55 87 77Z";
+    const inside = lap
+      ? "M62 85 Q52 66 53 60 Q54 57 59 60 Q73 67 78 77Z"
+      : "M61 84 Q53 64 56 55 Q60 53 77 76Z";
+    const rim = lap
+      ? "M49 68 Q45 54 51 54 Q62 54 77 66 Q65 59 54 57 Q49 55 49 68Z"
+      : "M51 67 Q48 44 57 48 Q72 55 82 70 Q66 52 56 50 Q52 49 51 67Z";
+    return `<g transform="${right ? "translate(200 0) scale(-1 1)" : "translate(0 0)"}${lap && !right ? " rotate(-11 66 82)" : ""}">
+      ${path(outside,"ear")}${rear ? "" : path(inside,"shell")}${path(rim,"rim",right?1:.72)}
+    </g>`;
   }
-  paintCatPart(g,"muzzle",c); if (!lap) paintCatPart(g,"teeth",c); paintCatPart(g,"whiskers",c); g.restore();
+  function face(rear=false){
+    const silhouette = lap
+      ? "M47 106 C49 80 69 61 100 61 C131 61 151 80 153 106 C157 130 130 146 100 146 C70 146 43 130 47 106Z"
+      : "M49 105 C50 79 70 61 100 61 C130 61 150 79 151 105 C152 127 129 146 100 146 C71 146 48 127 49 105Z";
+    return path(silhouette,"cheek") + path(silhouette,"bounce",.72)
+      + path("M53 88 C61 71 80 61 100 61 C124 61 144 73 149 94 C141 74 123 62.4 100 62.4 C80 62.4 64 72 53 88Z","rim")
+      + (rear ? "" : oval(67,119,15,9,"blush") + oval(133,119,15,9,"blush")
+      + oval(100,130,26,13,"velvet",.48));
+  }
+  const muzzle = () => oval(91,122,15,11,"velvet") + oval(109,122,15,11,"velvet") + `
+    <path d="M99.4 120 H100.6 L100.8 124 Q106 130 112 125 Q107 133 100 126 Q93 133 88 125 Q94 130 99.2 124Z" fill="#453342"/>
+    ${path("M94.7 117.6 C95.4 115.1 104.6 115.1 105.3 117.6 Q105.7 119.6 101.2 122.2 Q100 123 98.8 122.2 Q94.3 119.6 94.7 117.6Z","nose")}
+    <ellipse cx="98.3" cy="117.5" rx="1.85" ry=".7" fill="#eabfc2" opacity=".76"/>`;
+  const teeth = () => `<path class="plush-fangs" fill="${paint("ivory")}" d="M90.2 127.6 Q93 129.5 96.2 128.1 Q95.1 132.4 93.8 133.6 Q93.1 134.2 92.5 133 Q91 131.2 90.2 127.6Z M103.8 128.1 Q107 129.5 109.8 127.6 Q109 131.2 107.5 133 Q106.9 134.2 106.2 133.6 Q104.9 132.4 103.8 128.1Z"/>`;
+  const whiskers = () => `<path fill="#fff0df" opacity=".83" d="M83 121 Q63 114 43 118 Q63 115.6 83 122Z M82 124 Q62 123 43 132 Q62 124.5 82 125Z M84 127 Q68 129 55 139 Q69 130.3 84 128Z M117 121 Q137 114 157 118 Q137 115.6 117 122Z M118 124 Q138 123 157 132 Q138 124.5 118 125Z M116 127 Q132 129 145 139 Q131 130.3 116 128Z"/>`;
+  const parts = {
+    tail: () => path(plushTailPath(plushTailRest[lap ? "lapula" : "alisa"]),"tail"),
+    back: () => path(plushBodyPath,"coat") + path(plushBodyPath,"bounce")
+      + oval(100,144,35,20,"soft",.64) + oval(98,180,43,43,"hip",.55),
+    nape: () => ear(false,true) + ear(true,true) + face(true),
+    body, face, pawL: () => paw(86), pawR: () => paw(113),
+    [lap ? "lapEarL" : "earL"]: () => ear(false), earR: () => ear(true),
+    muzzle, teeth, whiskers
+  };
+
+  const iris = `<circle r="13.2" fill="${c.eyes}"/><circle r="13.2" fill="${paint("iris")}"/>`;
+  const pupil = `<ellipse class="pup" rx="${lap ? 7.55 : 6.55}" ry="9.9" cy="-.65" fill="${paint("pupil")}"/>
+      <path d="M-12 -4 Q-3 -18 10 -7 Q3 -3 -12 -4Z" fill="#ecdfff" opacity=".19"/>
+      <circle cx="-4.4" cy="-5.35" r="3.2" fill="#fffdf3"/>
+      <circle cx="4.3" cy="4.6" r="1.35" fill="#fffde8"/>
+      <path d="M-9 5 Q-6 10 1 11 Q-7 11 -9 5Z" fill="#fff5c3"/>`;
+  const eyePose = cx => `translate(${cx} 102) rotate(${cx < 100 ? 8 : -8}) scale(1 ${lap ? .9 : .97})`;
+  // Blood moon targets the first circle. The closed eyelid remains visible when .eye > g is hidden.
+  const eye = cx => `<g transform="${eyePose(cx)}">
+    ${oval(0,-1.7,17,16,"soft",.32)}
+    <g class="eye"><g clip-path="url(#socket-${id})">
+      ${iris}${pupil}
+      <path class="lid" d="M-14 -14 H14 V0 Q0 3 -14 0Z" fill="${f.mid}"/>
+    </g></g>
+    <path class="plush-closed" opacity="0" fill="#42384f" d="M-12 -2 Q0 5 12 -2 Q1 10 -12 -2Z"/>
+  </g>`;
+  // Миниатюры могут запечь зрачок в рисунок или оставить его подвижным.
+  function front(lens=""){
+    const sockets = [80,120].map(cx => `<g transform="${eyePose(cx)}">
+      ${oval(0,-1.7,17,16,"soft",.32)}<g clip-path="${paint("socket")}">${lens}</g></g>`).join("");
+    return ear(false) + ear(true) + face() + sockets + muzzle()
+      + (who === "alisa" ? teeth() : "") + whiskers();
+  }
+  return {defs, eye, iris, pupil, front, path, oval, linear, part:name => parts[name]()};
+}
+
+// SVG и Canvas используют одни лекала. Разбираем SVG один раз при загрузке,
+// затем двигаем части отдельно. Поля в 2 ед. защищают соседние ячейки при интерполяции.
+function plushSheet(cat, extraParts){
+  const art = plushArt(cat,"sprite"), {part} = art;
+  const cells = Object.create(null), rows = [];
+  let width = 0, height = 0;
+  function add(name, markup, x, y, w, h, ax=0, ay=0){
+    width = Math.max(width,w + 4);
+    cells[name] = {top:height+2, dx:x-ax, dy:y-ay, w, h};
+    rows.push(`<g transform="translate(${2-x} ${height+2-y})">${markup}</g>`);
+    height += h+4;
+  }
+  const lap = cat.id === "lapula";
+  add("head",art.front(),39,44,122,105,100,102);
+  add("open",art.front(art.iris),39,44,122,105,100,102);
+  add("iris", `<g clip-path="url(#socket-sprite)">${art.iris}</g>`, -14,-14,28,28);
+  add("pupil", art.pupil, -14,-14,28,28);
+  add("seat", part("body") + part("pawL") + part("pawR"), 43,122,114,110,100,227);
+  add("tail", part("tail"), 139,129,57,83,145,199);
+  const defs = extraParts(cat,art,add) || "";
+  const scale = 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = width*scale;
+  canvas.height = height*scale;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}" viewBox="0 0 ${width} ${height}">
+    <defs>${art.defs}${defs}</defs>${rows.join("")}</svg>`;
+  const image = new Image();
+  let loaded = false;
+  const ready = new Promise((resolve,reject) => {
+    image.onload = () => {
+      canvas.getContext("2d").drawImage(image,0,0);
+      loaded = true;
+      resolve();
+    };
+    image.onerror = () => reject(new Error("Не удалось собрать спрайты: "+cat.id));
+    image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  });
+  function paint(g,name,x=0,y=0){
+    const p = cells[name];
+    g.drawImage(canvas,2*scale,p.top*scale,p.w*scale,p.h*scale,x+p.dx,y+p.dy,p.w,p.h);
+  }
+  // Наклон, сжатие век при моргании и смещение зрачка независимы от поворота головы.
+  function head(g,look=0,blink=1,wide=1,lookY=0){
+    g.save();
+    g.scale(lap ? .99 : 1.03,1);
+    paint(g,blink===1 ? "open" : "head");
+    for (let side=-1; side<=1; side+=2){
+      g.save();
+      g.translate(side*20,0);
+      g.rotate(-side*.1396);
+      g.scale(1,(lap ? .9 : .97)*blink);
+      if (blink!==1) paint(g,"iris");
+      g.translate(look,lookY);
+      g.scale(wide,1);
+      paint(g,"pupil");
+      g.restore();
+    }
+    g.restore();
+  }
+  return {ready, get loaded(){ return loaded; }, paint, head};
 }
 
 "use strict";
@@ -312,10 +446,11 @@ const S = (() => { let s = {}; try { s = JSON.parse(localStorage.getItem(KEY)) |
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
 
 /* цвета кошек как в «Дневниках» */
-const CATS = {
-  alisa:  {fur: "#7f8591", shade: "#636a77", nose: "#4b4c54", eyes: "#d6ce5e", acc: "#8f1f38"},
-  lapula: {fur: "#6f7178", shade: "#56585f", nose: "#3d3e45", eyes: "#e0a03a", acc: "#b58adf"},
-  black:  {fur: "#26222c", shade: "#18151d", nose: "#3a3440", eyes: "#9be36a", acc: "#5aa9ff"}
+// Цвет ткани в лунном свете, основной тон и глубокая складка.
+const arenaCloth = {
+  alisa:  ["#ff939d","#cc3058","#68153d"],
+  lapula: ["#f4d8ff","#c08aee","#6f449e"],
+  black:  ["#b8efff","#4faffe","#36439b"]
 };
 
 /* =================== ЗВУК (Web Audio, без файлов) =================== */
@@ -975,41 +1110,65 @@ function paintMap(){
 }
 
 /* ---------- персонажи ---------- */
-function drawCat(c, f, x, y, r, t){
-  const P = CATS[f.C.cat], face = f.moveFace ?? f.face, dir = f.dirS || (Math.cos(face) < 0 ? -1 : 1), bob = Math.sin(f.walk)*1.2*(f.run ?? 1), ang = f.face;
-  /* хвост */
-  c.strokeStyle = P.fur; c.lineWidth = r*.28; c.lineCap = "round"; c.beginPath();
-  const tx = x - dir*r*.7, ty = y + r*.35, w = Math.sin(t*3 + f.id)*r*.25;
-  c.moveTo(tx, ty); c.quadraticCurveTo(tx - dir*r*.7, ty - r*.1 + w, tx - dir*r*.55, ty - r*.75 + w); c.stroke();
-  /* плащ Алисы / шарфик Лапули / ошейник Уголька */
-  if (f.C.cat === "alisa"){ c.fillStyle = P.acc; c.beginPath(); c.moveTo(x - r*.75, y - r*.25); c.quadraticCurveTo(x, y + r*1.15, x + r*.75, y - r*.25); c.closePath(); c.fill(); }
-  /* тело */
-  c.save(); c.translate(x,y+r*.2+bob*.3); c.scale(r*.03,r*.04);
-  paintCatPart(c,"runningBody",P); c.restore();
-  c.fillStyle = P.shade; c.beginPath(); c.ellipse(x - r*.35, y + r*.72, r*.22, r*.14, 0, 0, 6.283); c.ellipse(x + r*.35, y + r*.72, r*.22, r*.14, 0, 0, 6.283); c.fill();
-  /* голова */
-  const hy = y - r*.42 + bob;
-  if (f.C.cat === "alisa" || f.C.cat === "lapula"){
-    c.save(); c.translate(x,hy); c.scale(r*.017,r*.017);
-    paintSketchHead(c,P,f.C.cat === "lapula",Math.cos(ang)*3,
-      Math.sin(t*.9+f.id*2) > .985 ? .12 : 1,1,Math.sin(ang)*2);
-    c.restore();
-    if (f.C.cat === "lapula"){
-      c.fillStyle=P.acc; c.beginPath(); c.ellipse(x,hy+r*.69,r*.52,r*.1,0,0,Math.PI*2); c.fill();
-    }
-    return;
+function arenaCatParts(cat,art,add){
+  const {path,oval,linear} = art;
+  const [light,mid,shadow] = arenaCloth[cat.id];
+  const defs = linear("silk",[[0,light],[.38,mid],[.85,shadow],[1,"#855b97"]])
+    + linear("metal",[[0,"#fff4bf"],[.36,"#ffd36b"],[.81,"#cf7a39"],[1,"#ffcf88"]]);
+  const band = path("M-39 4 Q0 23 39 4 Q36 24 0 29 Q-36 24 -39 4Z","silk")
+    + path("M-38 9 Q0 26 38 9 Q0 31 -38 9Z","rim",.76);
+  if (cat.id === "alisa"){
+    add("cape",path("M-31 -5 Q0 -16 31 -5 C57 4 54 28 72 43 Q52 38 33 49 Q0 38 -34 48 Q-58 38 -72 43 C-55 27 -57 5 -31 -5Z","silk")
+      + path("M-38 2 Q-50 13 -57 38 Q-44 20 -38 2 M38 2 Q50 13 57 38 Q44 20 38 2","rim",.61),-74,-14,148,65);
+    add("band",band + path("M0 25 C-9 15 -18 27 0 38 C18 27 9 15 0 25Z","metal")
+      + oval(-4,25,2.4,1.3,"rim"),-41,2,82,38);
+  } else if (cat.id === "lapula"){
+    add("scarf",path("M-29 12 Q-53 28 -75 4 Q-73 16 -64 21 L-75 22 Q-50 37 -29 25Z","silk")
+      + path("M-32 19 Q-57 21 -62 35 Q-46 44 -26 25Z","silk"),-78,2,55,43);
+    add("band",band + oval(-28,18,11,10,"silk")
+      + path("M-35 16 Q-30 8 -23 14 Q-30 12 -35 16Z","rim"),-41,2,82,30);
+  } else {
+    add("band",band + oval(0,29,9,9,"metal") + oval(-2,25,4,2,"rim")
+      + '<circle cx="0" cy="33" r="2" fill="#984d36"/>',-41,2,82,38);
   }
-  c.fillStyle = P.fur; c.beginPath();
-  c.moveTo(x - r*.72, hy - r*.1); c.lineTo(x - r*.62, hy - r*.92); c.lineTo(x - r*.18, hy - r*.55); c.lineTo(x + r*.18, hy - r*.55); c.lineTo(x + r*.62, hy - r*.92); c.lineTo(x + r*.72, hy - r*.1); c.closePath(); c.fill();
-  c.beginPath(); c.ellipse(x, hy, r*.78, r*.62, 0, 0, 6.283); c.fill();
-  c.fillStyle = "#c98f9b"; c.globalAlpha = .55; c.beginPath(); c.moveTo(x - r*.56, hy - r*.35); c.lineTo(x - r*.52, hy - r*.78); c.lineTo(x - r*.28, hy - r*.5); c.fill();
-  c.beginPath(); c.moveTo(x + r*.56, hy - r*.35); c.lineTo(x + r*.52, hy - r*.78); c.lineTo(x + r*.28, hy - r*.5); c.fill(); c.globalAlpha = 1;
-  if (f.C.cat === "black"){ c.fillStyle = P.acc; c.beginPath(); c.ellipse(x, hy + r*.5, r*.48, r*.1, 0, 0, 6.283); c.fill(); c.fillStyle = "#f3d27a"; c.beginPath(); c.arc(x, hy + r*.62, r*.09, 0, 6.283); c.fill(); }
-  /* глаза смотрят туда, куда целится */
-  const ex = Math.cos(ang)*r*.07, ey = Math.sin(ang)*r*.06, blink = (Math.sin(t*.9 + f.id*2) > .985) ? .15 : 1;
-  for (const s of [-1, 1]){ c.fillStyle = P.eyes; c.beginPath(); c.ellipse(x + s*r*.3, hy - r*.04, r*.17, r*.19*blink, 0, 0, 6.283); c.fill();
-    if (blink > .5){ c.fillStyle = "#141014"; c.beginPath(); c.ellipse(x + s*r*.3 + ex, hy - r*.04 + ey, r*.055, r*.14, 0, 0, 6.283); c.fill(); } }
-  c.fillStyle = P.nose; c.beginPath(); c.moveTo(x - r*.08, hy + r*.18); c.lineTo(x + r*.08, hy + r*.18); c.lineTo(x, hy + r*.27); c.fill();
+  return defs;
+}
+const arenaCats = Object.fromEntries(Object.keys(arenaCloth).map(id =>
+  [id,plushSheet(plushFur[id],arenaCatParts)]));
+
+// Портрет и персонаж в бою рисуются одним набором деталей в масштабе радиуса бойца.
+function drawCat(c, f, x, y, r, t){
+  const kind = f.C.cat, sprite = arenaCats[kind];
+  const dir = f.dirS || (Math.cos(f.moveFace ?? f.face) < 0 ? -1 : 1);
+  const bob = Math.sin(f.walk)*1.2*(f.run ?? 1);
+  const sway = Math.sin(t*3 + f.id);
+  c.save();
+  c.translate(x,y + bob*.3);
+  c.scale(r/60,r/60);
+  c.save();
+  c.translate(-dir*33,27);
+  c.scale(-dir*.91,.82);
+  c.rotate(sway*.23);
+  sprite.paint(c,"tail");
+  c.restore();
+  if (kind === "alisa"){
+    c.save(); c.rotate(.05*sway);
+    sprite.paint(c,"cape"); c.restore();
+  } else if (kind === "lapula"){
+    c.save(); c.scale(dir,1); c.rotate(.10*sway);
+    sprite.paint(c,"scarf"); c.restore();
+  }
+  c.save(); c.translate(0,50); c.scale(.81,.66);
+  sprite.paint(c,"seat");
+  c.restore();
+  c.translate(0,bob*.7*60/r);
+  c.save(); c.scale(dir,1);
+  sprite.paint(c,"band");
+  c.restore();
+  c.translate(0,-27);
+  const blink = Math.sin(t*.9 + f.id*2) > .985 ? .12 : 1;
+  sprite.head(c,Math.cos(f.face)*3,blink,1,Math.sin(f.face)*2);
+  c.restore();
 }
 function drawHunter(c, f, x, y, r, t){
   const L = f.C.look, cloak = {hunter: "#3f2c25", herb: "#2f3d2b", brute: "#4a2626", boss: "#2a1a24"}[L], a = f.face, bob = Math.sin(f.walk)*1.4;
@@ -1494,6 +1653,8 @@ const HAP_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width=
 const HAP_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 4l16 16"/></svg>';
 const SND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#fff"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
 function portrait(cnv, kind){
+  const sprite = arenaCats[KINDS[kind].cat];
+  if (!sprite.loaded){ sprite.ready.then(() => portrait(cnv,kind)); return; }
   const k = 2, c = cnv.getContext("2d"); cnv.width = 96*k; cnv.height = 96*k; c.scale(k, k);
   const fake = {C: KINDS[kind], id: kind === "alisa" ? 1 : 2, walk: 0, face: Math.PI/2, moveFace: kind === "alisa" ? 0 : Math.PI};
   c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.ellipse(48, 76, 30, 10, 0, 0, 6.283); c.fill();

@@ -18,10 +18,11 @@ const S = (() => { let s = {}; try { s = JSON.parse(localStorage.getItem(KEY)) |
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
 
 /* цвета кошек как в «Дневниках» */
-const CATS = {
-  alisa:  {fur: "#7f8591", shade: "#636a77", nose: "#4b4c54", eyes: "#d6ce5e", acc: "#8f1f38"},
-  lapula: {fur: "#6f7178", shade: "#56585f", nose: "#3d3e45", eyes: "#e0a03a", acc: "#b58adf"},
-  black:  {fur: "#26222c", shade: "#18151d", nose: "#3a3440", eyes: "#9be36a", acc: "#5aa9ff"}
+// Цвет ткани в лунном свете, основной тон и глубокая складка.
+const arenaCloth = {
+  alisa:  ["#ff939d","#cc3058","#68153d"],
+  lapula: ["#f4d8ff","#c08aee","#6f449e"],
+  black:  ["#b8efff","#4faffe","#36439b"]
 };
 
 /* =================== ЗВУК (Web Audio, без файлов) =================== */

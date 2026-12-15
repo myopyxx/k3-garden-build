@@ -17,9 +17,17 @@ const root = require('node:path').resolve(__dirname, '../..');
         return tails.length === 2 && tails.every((tail,i) => {
           const who = i === 0 ? 'lapula' : 'alisa';
           const actual = new DOMPoint(145,199).matrixTransform(tail.getScreenCTM());
-          const cat = document.querySelector('#duo [data-cat="'+who+'"] .tail');
+          const pet = document.querySelector('#duo [data-cat="'+who+'"]');
+          const cat = pet.querySelector('.tail');
           const joint = new DOMPoint(145,199).matrixTransform(cat.getScreenCTM());
-          return Math.hypot(actual.x-joint.x,actual.y-joint.y) < 2.5;
+          const cut = document.querySelectorAll('#tail-body-cutout path')[i];
+          const body = pet.querySelector('.plush-body');
+          const mask = document.querySelector('.heart-tails').getScreenCTM().multiply(cut.transform.baseVal.consolidate().matrix);
+          const a = new DOMPoint(100,205).matrixTransform(mask);
+          const b = new DOMPoint(100,205).matrixTransform(body.getScreenCTM());
+          return Math.hypot(actual.x-joint.x,actual.y-joint.y) < 2.5
+            && cut.getAttribute('d') === body.getAttribute('d') && Math.hypot(a.x-b.x,a.y-b.y) < 2.5
+            && !tail.querySelector('[stroke]');
         });
       },null,{timeout:2500});
     }
