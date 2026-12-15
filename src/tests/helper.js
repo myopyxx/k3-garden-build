@@ -2,18 +2,22 @@ const ROOT = require('path').resolve(__dirname, '../..');   // корень ре
 const { chromium } = require('playwright');
 const fs = require('fs');
 const SP = __dirname + '/';
-const NM = SP + 'fontsrc/node_modules/@fontsource/';
+const NM = ROOT + '/node_modules/@fontsource/';
 function css(){ const parts=[['great-vibes',['index.css']],['unbounded',['400.css','600.css']],['cormorant-garamond',['500-italic.css','600-italic.css']]]; let all='';
  for (const [pkg,files] of parts) for (const f of files){ const p=NM+pkg+'/'+f; if(!fs.existsSync(p)) continue; all+=fs.readFileSync(p,'utf8').replace(/url\(\.\/files\/([^)]+)\)/g,(m,x)=>`url(https://fonts.gstatic.com/local/${pkg}/${x})`);} return all; }
 module.exports.open = async function(file, opts={}){
-  const b = await chromium.launch(); const p = await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});
+  const engine = opts.engine || chromium;
+  const b = await engine.launch({executablePath:engine === chromium ? process.env.CHROMIUM_PATH : undefined});
+  const p = await b.newPage(opts.mobile || {viewport:{width:390,height:844},deviceScaleFactor:2});
   const errs=[]; p.on('pageerror',e=>errs.push('PAGEERROR '+e.message)); p.on('console',m=>{ if(m.type()==='error' && !/ERR_|Failed to load/.test(m.text())) errs.push(m.text()); });
   const CSS=css();
   await p.route(/fonts\.googleapis\.com/, r=>r.fulfill({status:200,contentType:'text/css',body:CSS}));
-  await p.route(/fonts\.gstatic\.com\/local\//, r=>{const m=r.request().url().match(/local\/([^/]+)\/(.+)$/); const f=NM+m[1]+'/files/'+m[2]; if(!fs.existsSync(f)) return r.fulfill({status:404,body:''}); r.fulfill({status:200,contentType:'font/woff2',body:fs.readFileSync(f)});});
+  await p.route(/fonts\.gstatic\.com\/local\//, r=>{const m=r.request().url().match(/local\/([^/]+)\/(.+)$/); const f=NM+m[1]+'/files/'+m[2]; if(!fs.existsSync(f)) return r.fulfill({status:404,body:''}); r.fulfill({status:200,contentType:'font/woff2',headers:{'Access-Control-Allow-Origin':'*'},body:fs.readFileSync(f)});});
   await p.route(/music\.yandex/, r=>r.abort());
   if (opts.state) await p.addInitScript(st => { try { localStorage.setItem('alisa-diaries-v3', st); } catch(e){} }, opts.state);
-  await p.goto('file://'+file); await p.evaluate(()=>document.fonts.ready); await p.waitForTimeout(600);
+  const url = opts.url || process.env.ALISA_TEST_URL;
+  const target = url ? new URL(require('path').relative(ROOT, file), url).href : 'file://'+file;
+  await p.goto(target); await p.evaluate(()=>document.fonts.ready); await p.waitForTimeout(600);
   return {b,p,errs};
 };
 // Запущенный сам по себе, обходит главные экраны и листы, снимает каждый и печатает ошибки консоли.

@@ -394,7 +394,42 @@ canvas.c{display:block;width:100%;height:100%}
 .panel h4{font:400 50px/1.05 var(--script);margin-bottom:4px}
 .panel p{color:var(--muted);font-size:11.5px;line-height:1.6;margin:8px 0 18px}
 .panel .row-btns{margin:0;max-width:none}
-.panel .ptag{font:600 9.5px/1 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+.panel .ptag{font:600 12px/1.35 var(--ui);letter-spacing:.09em;text-transform:uppercase;color:var(--moon);margin:8px 0}
+.game .overlay{grid-template-rows:minmax(0,1fr)}
+.game .panel{min-width:0;max-height:100%;overflow:auto;overscroll-behavior:contain}
+.game .panel p{font-size:13px;line-height:1.55;color:rgba(251,244,246,.89)}
+.game .panel #rGoal{font-weight:600;color:var(--moon);margin:0 0 16px}
+.game .panel #rGoal:not([data-label=""])::before{content:attr(data-label);display:block;text-transform:uppercase;letter-spacing:.08em;font-size:11px;margin-bottom:3px}
+.game .panel #rGoal[hidden]{display:none}
+.garea.intro-open .ghint{visibility:hidden}
+.game .panel #rText{margin-bottom:12px}
+#result{padding-top:max(18px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}
+@media (max-width:480px){
+  .tab{font-size:11px;color:rgba(255,255,255,.86)}
+  .gbar{gap:6px;padding-inline:10px}
+  .gbar .gt{font-size:clamp(22px,6.6vw,29px);line-height:1.08;white-space:normal;overflow-wrap:break-word;margin-right:0}
+  .gbar .round{width:44px;height:44px}
+  .garea .overlay{padding:12px 16px max(16px,env(safe-area-inset-bottom))}
+  .game .panel{padding:19px 20px 20px;background:linear-gradient(180deg,rgba(60,40,75,.94),rgba(32,20,46,.96))}
+  .game .panel .big{font-size:48px;line-height:1.1}
+  .game .panel h4{font-size:clamp(36px,10.5vw,46px);line-height:1.12;text-wrap:balance}
+  .game .panel p{text-wrap:pretty}
+  .game .ghint{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:6px 12px;border-radius:20px;
+    font:600 12px/1.45 var(--ui);color:#fff;background:rgba(34,20,47,.90)}
+  .game .lvbanner{width:max-content;white-space:normal;overflow-wrap:break-word;pointer-events:none;font-size:12px;background:rgba(34,20,47,.90);color:var(--ink)}
+}
+/* После открытия гардероба в панели пять вкладок. На узком экране у системного шрифта короче подписи. */
+@media (max-width:380px){
+  .tab{font-family:-apple-system,system-ui,sans-serif}
+}
+@media (max-height:600px) and (max-width:480px){
+  .game .panel{padding:12px 16px}
+  .game .panel .big{font-size:34px}
+  .game .panel p{font-size:12px;margin:6px 0 12px}
+  .game .panel h4{font-size:34px}
+  .game .rbtns{gap:7px}
+  .game .panel .btn{min-height:44px}
+}
 .rstars{display:flex;justify-content:center;gap:6px;margin:8px 0 4px;height:62px}
 .rstars span{font-size:50px;transform:scale(0);filter:grayscale(1) opacity(.3)}
 .rstars.instant span{transform:none}
@@ -1754,12 +1789,12 @@ html,body{background:#0f0a17}
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 .edged > .edge{opacity:1;transition-duration:.08s}
 /* ремейк нижней трети: крупная только «Играть», боковые капсулы ниже и легче, весь блок прижат к шкале */
-#v-home .dock{margin-top:24px;gap:12px;align-items:center;max-width:330px}
-#v-home .dk.side{flex:1 1 0;height:50px;border-radius:25px;flex-direction:column;gap:3px;padding:0 6px;font:600 9px/1 var(--ui);letter-spacing:-.01em;box-shadow:inset 0 0 0 1px rgba(245,200,76,.3),0 8px 18px rgba(8,4,18,.34)}
+#v-home .dock{margin-top:24px;gap:clamp(6px,2.1vw,10px);align-items:center;max-width:358px}
+#v-home .dk.side{flex:0 0 27%;min-width:0;height:50px;border-radius:25px;flex-direction:column;gap:3px;padding:0 6px;font:600 11px/1.15 -apple-system,system-ui,sans-serif;letter-spacing:-.01em;box-shadow:inset 0 0 0 1px rgba(245,200,76,.3),0 8px 18px rgba(8,4,18,.34)}
 #v-home .dk.play{flex:1.5 1 0;height:60px;min-height:60px}
 #v-home .dk .de{font-size:19px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
 #v-home .dk.play .de{font-size:20px}
-#v-home .dk.play{padding:0 26px 0 20px}
+#v-home .dk.play{min-width:0;padding:0 12px}
 .dk.play .pawb{opacity:.25;right:10px;bottom:8px}
 @media (max-height:700px){#v-home .dock{margin-top:18px}#v-home .dk.side{height:46px}#v-home .dk.play{height:54px;min-height:54px}}
 /* камера: у каждой вкладки свой уголок сада. Слои едут с разной скоростью, поэтому сдвиг читается как панорама */
@@ -2343,8 +2378,9 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
     <div class="overlay" id="result">
       <div class="panel">
         <h4 id="rTitle"></h4>
-        <div class="rstars" id="rStars"></div>
+        <div class="rstars" id="rStars" role="img"></div>
         <p id="rText"></p>
+        <p id="rGoal" hidden></p>
         <div id="rReward" class="reward" hidden><svg class="icf cur"><use href="#i-drop"/></svg><span class="num" id="rDrops">+0</span></div>
         <div class="rbtns">
           <button class="btn" id="rNext">Дальше</button>
@@ -4946,8 +4982,6 @@ let questOpen = false;
 function quarrelExit(){
   const n = current && current.n; if (!QUEST_LV.includes(n)) return false;
   document.querySelectorAll(".qpop").forEach(x => x.remove()); questOpen = false;
-  if (n === 10 && !S.event && !S.quarrelOver){ S.event = "quarrel"; S.fxQuarrel = 1; note("q"); }
-  if (n === 10 && S.event === "quarrel") S.fxQInfo = "quarrel";
   if (n === 11 && S.event === "quarrel") S.fxQInfo = "fail";
   if (n === 11 && S.fxMakeup) S.fxQInfo = "made";
   save(); return !!S.fxQInfo;
@@ -6560,7 +6594,9 @@ function startLevel(L, fromEl){
   current = L;
   const P = POSTER[L.n], game = $("#game");
   game.style.setProperty("--lvbg", `linear-gradient(180deg,${P[0]},${P[1]} 70%,${P[2]})`);
-  $("#gTitle").textContent = L.t; stat();
+  $("#gTitle").textContent = L.n === 4 && !gardenLayout.matches ? "Правила" : L.t;
+  $("#gTitle").setAttribute("aria-label", L.t);
+  stat();
   $("#result").classList.remove("on");
   const area = resetGameArea(), tok = ++gameTok;
   area.dataset.level = L.n;
@@ -6618,11 +6654,11 @@ function intro(area, L, text, onGo){
   if (gardenLayout.matches) text=desktopRules[L.n-1] || text;
   const d = document.createElement("div"); d.className = "overlay on";
   d.innerHTML = '<div class="panel"><span class="big e"></span><div class="ptag"></div><h4></h4><p></p><div class="row-btns"><button class="btn go">Поехали</button></div></div>';
-  d.querySelector(".big").textContent = L.e; d.querySelector(".ptag").textContent = "Эпизод " + L.n + " · " + L.tag; d.querySelector("h4").textContent = L.t; d.querySelector("p").textContent = text;
+  d.querySelector(".big").textContent = L.e; d.querySelector(".ptag").textContent = "Эпизод " + L.n; d.querySelector("h4").textContent = L.t; d.querySelector("p").textContent = text;
   { const pk = perkPills(L.n); if (pk) d.querySelector("p").after(pk); }
-  area.appendChild(d);
+  area.classList.add("intro-open"); area.appendChild(d);
   const go = d.querySelector(".go");
-  go.onclick = e => { e.stopPropagation(); d.inert=true; area.tabIndex=0; area.focus({preventScroll:true}); onGo(); if (reduced() || !d.animate){ d.remove(); return; }
+  go.onclick = e => { e.stopPropagation(); area.classList.remove("intro-open"); d.inert=true; area.tabIndex=0; area.focus({preventScroll:true}); onGo(); if (reduced() || !d.animate){ d.remove(); return; }
     d.style.pointerEvents = "none"; d.querySelector(".panel").animate([{transform:"none", opacity:1}, {transform:"scale(.9) translateY(10px)", opacity:0}], {duration:260, easing:"cubic-bezier(.4,0,.6,1)", fill:"forwards"});
     d.animate([{opacity:1}, {opacity:0}], {duration:300, fill:"forwards"}).onfinish = () => d.remove(); };
   go.focus({preventScroll:true});
@@ -6635,7 +6671,9 @@ function recordLevel(stars){
   if (stars > runS(n)) S.runStars[n] = stars;
   { const e = dayNote(); e.lv = e.lv || {}; e.lv[n] = Math.max(e.lv[n] || 0, stars); }
   earn(reward);
+  const beforeDaily = wallet();
   if (stars > 0) dailyAction("level", {level:n, stars});
+  const dailyDrops = wallet() - beforeDaily;
   let extra = "";
   const grant = id => { S.owned[id] = 1; putOn("a", id, true); putOn("l", id, true); };
   if (n === 2 && stars > 0 && !S.owned.ring){ grant("ring"); extra = " Кольца уже на котиках, день включается в настройках."; }
@@ -6643,12 +6681,34 @@ function recordLevel(stars){
   if (n === 6 && stars > 0 && !S.owned.wreath){ grant("wreath"); extra = " Венки из роз уже на котиках."; }
   if (n === 7 && stars > 0 && !S.owned.shades){ grant("shades"); extra = " Солнечные очки уже на котиках."; }
   if (n === 8 && stars > 0 && !S.owned.mask){ grant("mask"); extra = " Маски с бала уже на котиках."; }
-  if (n === 10 && !S.event && !S.quarrelOver) extra += " Ивент: они поссорились. Выйди на главную, там всё объяснят.";
+  // Ссора начинается вместе с открытием «Грозы». Отмена и проигрыш её не запускают.
+  if (n === 10 && stars > 0 && !S.event && !S.quarrelOver){
+    S.event = "quarrel"; S.fxQuarrel = 1; S.fxQInfo = "quarrel"; note("q");
+    extra += " Кошки поссорились. Загляни в сад, чтобы узнать, как их помирить.";
+  }
   if (n === 10 && stars === 3 && !S.splitWear){ S.splitWear = 1; S.fxSplit = 1; extra += " Открыт раздельный гардероб."; }
   if (n === 11 && stars > 0 && S.event === "quarrel"){ S.event = null; S.quarrelOver = 1; S.fxMakeup = 1; note("mk"); extra += " Ивент окончен: помирились."; }
   if (!S.epi && totalStars() >= EPI_NEED()) S.fxEpi = 1;
   save(); hud(); applyLook(); checkAch();
-  return {reward, extra};
+  if (dailyDrops) extra += ` За просьбу дня ещё +${dailyDrops}.`;
+  return {reward:reward + dailyDrops, extra};
+}
+// Цель следующей звезды для этой попытки. Порог не зависит от личного рекорда.
+function starHint(n, stars){
+  if (stars >= 3) return "";
+  switch (n){
+    case 1: return stars ? `Набери ${stars === 1 ? HUNT2 : HUNT3} очков за раунд.` : "Чтобы получить первую звезду, доживи до конца раунда.";
+    case 2: return `Найди кольцо ${RING_GOALS[stars]} ${plural(RING_GOALS[stars], "раз", "раза", "раз")} за семь раундов.`;
+    case 3: return stars ? `Оставь в запасе ${stars === 1 ? 12 : 26} с.` : "Найди Алису четыре раза. Тёплый луч подскажет, где она.";
+    case 4: return [`Верно разложи хотя бы ${SORT_MIN} карточек.`, "Допусти не больше трёх ошибок.", "Разложи все карточки без ошибок."][stars];
+    case 5: return stars ? `Добеги до финиша и поймай ${stars === 1 ? 6 : 10} рыбок.` : "Перепрыгни брёвна и сохрани хотя бы одно сердце.";
+    case 6: return stars ? `Собери ${stars === 1 ? GARDEN2 : GARDEN3} роз за раунд.` : "Продержись 40 секунд. Не буди летучих мышей.";
+    case 7: return stars ? `Проведи на солнце не больше ${stars === 1 ? "3,5" : "1,2"} с.` : "Начни с солнца слева. У низкой крыши переведи его вправо.";
+    case 8: return ["Найди гостей в трёх раундах. Сравни пульс над головами.", "На балу можно ошибиться только один раз.", "Не ошибись ни разу за три раунда."][stars];
+    case 9: return `Набери в среднем ${SHOT_GOALS[stars]}%. Отпускай, когда огонёк сходит с линии.`;
+    case 10: return [`Дай Алисе поймать движущуюся точку ${LASER_NEED} раза.`, "Помоги Алисе обойти Лапулю по очкам.", "Набери 8 очков и опереди Лапулю хотя бы на 4."][stars];
+    case 11: return stars === 1 ? "Доведи нить до конца. Допустимо до трёх обрывов." : "Уложись в 80 секунд. Допустим один обрыв.";
+  }
 }
 let resultEpoch = 0;
 function finish(stars, text, recorded, bonus = 0, {onBonus, namedNext = false} = {}){
@@ -6660,11 +6720,19 @@ function finish(stars, text, recorded, bonus = 0, {onBonus, namedNext = false} =
   if (bonus) text += " За дополнительные секунды: +" + bonus + " капель.";
   $("#rTitle").textContent = stars === 0 ? "Почти" : stars === 3 ? "Идеально" : "Пройдено";
   $("#rText").textContent = (text || "") + extra;
-  const rr = $("#rReward"); rr.hidden = !(reward + bonus); $("#rDrops").textContent = "+" + (namedNext ? reward + bonus : 0);
-  const rs = $("#rStars"); rs.innerHTML = ""; rs.classList.toggle("instant", namedNext);
-  for (let i=0;i<3;i++){ const s = document.createElement("span"); s.innerHTML = '<svg class="sti"><use href="#i-star"/></svg>'; s.classList.toggle("on", namedNext && i < stars); rs.appendChild(s); }
+  const goal = $("#rGoal");
+  goal.hidden = stars === 3;
+  goal.dataset.label = [n === 1 ? "" : "Первая звезда", "Вторая звезда", "Третья звезда", ""][stars];
+  goal.textContent = starHint(n, stars);
+  panel.querySelector(".panel").scrollTop = 0;
+  $("#rReward").hidden = !(reward + bonus);
+  $("#rDrops").textContent = "+" + (reward + bonus);
+  const instant = namedNext || !stars || reduced();
+  const rs = $("#rStars"); rs.innerHTML = ""; rs.classList.toggle("instant", instant);
+  rs.setAttribute("aria-label", `Звёзды за попытку — ${stars} из 3`);
+  for (let i=0;i<3;i++){ const s = document.createElement("span"); s.innerHTML = '<svg class="sti"><use href="#i-star"/></svg>'; s.classList.toggle("on", instant && i < stars); rs.appendChild(s); }
   const hasNext = n < LEVELS.length && unlocked(n+1), rN = $("#rNext"), rA = $("#rAgain"), rSub = rA.parentElement;
-  const solo = QUEST_LV.includes(n);
+  const solo = QUEST_LV.includes(n) && stars > 0;
   rSub.style.display = solo ? "none" : "";
   if (solo){ rN.textContent = "На главную"; rN.onclick = () => { snd.back(); showView("v-home"); exitLevel(); }; }
   else if (stars === 0){
@@ -6685,18 +6753,15 @@ function finish(stars, text, recorded, bonus = 0, {onBonus, namedNext = false} =
   panel.classList.add("on");
   focusInside(panel);
   if (stars > 0) snd.fanfare(); else snd.wrong();
-  if (!namedNext) [...rs.children].forEach((s,i) => setTimeout(() => {
+  if (!instant) [...rs.children].forEach((s,i) => setTimeout(() => {
     if (!visibleResult()) return;
     s.classList.add("show"); if (i < stars){ s.classList.add("on"); snd.star(i); haptic(i === 2 ? 25 : 10); const [x,y] = centerOf(s); FX.burst(x,y,{emojis:["✨"],n:6,size:[12,18],grav:200}); } else snd.starMiss();
-  }, 700 + i*420));
+  }, 180 + i*200));
   setTimeout(() => {
     if (!visibleResult()) return;
-    if (stars === 3){ const [x,y] = centerOf($("#rStars")); FX.confetti(x, y, 70); }
-    if (!namedNext && reward + bonus){ const el = $("#rDrops"), t0 = performance.now();
-      const step = t => { if (!visibleResult()) return; const k = Math.min(1,(t-t0)/600); el.textContent = "+" + Math.round((reward + bonus)*(1-Math.pow(1-k,3))); if (k < 1){ requestAnimationFrame(step); if (Math.random() < .25) snd.coin(); } };
-      requestAnimationFrame(step); }
+    if (stars === 3 && !reduced()){ const [x,y] = centerOf($("#rStars")); FX.confetti(x, y, 70); }
     checkAch();
-  }, 700 + 3*420);
+  }, 850);
 }
 // Сохраняем результат до выбора. Капли за дополнительные секунды выдаются по мере сбора.
 function extraRound(area, done, rules, {resultFirst = false} = {}){
@@ -6970,7 +7035,7 @@ function lvlHunt(area, done){
     if (lives <= 0 || time <= 0){
       const st = lives <= 0 ? 0 : score >= HUNT3 ? 3 : score >= HUNT2 ? 2 : 1;
       const tail = (bestCombo >= 5 ? " Лучшая серия: " + bestCombo + "." : "") + (stolen ? " Лапуля утащила " + stolen + "." : "");
-      bonus.offer(st, lives <= 0 ? "Вербена победила. Набрано " + score + ". Чтобы получить первую звезду, доживи до конца раунда." : "Набрано " + score + "." + tail + (st < 3 ? " Три звезды с " + HUNT3 + "." : ""), () => {
+      bonus.offer(st, lives <= 0 ? "Вербена победила. Набрано " + score + "." : "Набрано " + score + "." + tail, () => {
         items = []; time = 10; spawn = 0; finale = blood = false; mint = slow = hurt = 0;
         area.classList.remove("bloodmoon");
         upd(); raf = levelTime.frame(now => { last = now; frame(now); });
@@ -6988,6 +7053,7 @@ function lvlHunt(area, done){
 
 /* ---------- 2: кольцо (напёрстки) ---------- */
 /* Деймон прячет кольцо дневного света под рубиновый бокал и тасует. Ки: 3 бокала медленно; Сё: 4 бокала, двойные обмены; Тэн: Лапуля лапой меняет два бокала сама; Кэцу: последний быстрый раунд */
+const RING_GOALS = [3, 5, 6];
 const SHELL_ROUNDS = [
   {n: 3, swaps: 3, ms: 560}, {n: 3, swaps: 4, ms: 480}, {n: 3, swaps: 6, ms: 420},
   {n: 4, swaps: 6, ms: 440}, {n: 4, swaps: 7, ms: 390, dbl: true}, {n: 4, swaps: 6, ms: 380, paw: true}, {n: 4, swaps: 9, ms: 340, dbl: true}
@@ -7084,9 +7150,11 @@ function lvlShell(area, done){
     const ringG = gobs[Math.floor(R.n/2)]; ringG.ring = true;
     state = "show"; wrap.classList.remove("pick");
     flashBanner(area, round === SHELL_ROUNDS.length - 1 ? "Последний раунд. Самый быстрый" : R.n === 4 && SHELL_ROUNDS[round - 1].n === 3 ? "Теперь бокалов четыре" : R.dbl && !SHELL_ROUNDS[round - 1].dbl ? "Теперь меняются парами" : "Раунд " + (round + 1) + " из " + SHELL_ROUNDS.length + ". Следи за кольцом", 1900);
-    await wait(500); if (!alivep(t)) return;
-    await lift(ringG, true, 360); await wait(750); if (!alivep(t)) return;
-    await lift(ringG, false, 260); await wait(260); if (!alivep(t)) return;
+    // Первый показ и смену числа бокалов оставляем медленными.
+    const teach = round === 0 || R.n !== SHELL_ROUNDS[round - 1].n;
+    await wait(teach ? 500 : 160); if (!alivep(t)) return;
+    await lift(ringG, true, teach ? 360 : 220); await wait(teach ? 750 : 480); if (!alivep(t)) return;
+    await lift(ringG, false, 220); await wait(140); if (!alivep(t)) return;
     state = "shuffle"; let last = null;
     for (let s = 0; s < R.swaps; s++){
       const P = pairs(R.n, R.dbl, last); last = P[0]; whoosh(s % 5);
@@ -7105,20 +7173,20 @@ function lvlShell(area, done){
     const [x, y] = centerOf(g.el);
     if (ok){ found++; upd(); snd.collect(true); haptic(14); FX.burst(x, y + gw*.5, {emojis: ["✨", "💍"], n: 10, size: [12, 22], grav: 160}); flashBanner(area, pick.okLines[Math.floor(Math.random()*pick.okLines.length)], 1400); }
     else { snd.wrong(); haptic(30); shake(g.el, 4); const r = gobs.find(x => x.ring); await wait(300); await lift(r, true, 280); flashBanner(area, "Кольцо было тут", 1400); await wait(650); if (!alivep(t)) return; await lift(r, false, 220); }
-    await wait(ok ? 900 : 300); if (!alivep(t)) return;
-    await lift(g, false, 240); await wait(250); if (!alivep(t)) return;
+    await wait(ok ? 450 : 180); if (!alivep(t)) return;
+    await lift(g, false, 200); await wait(120); if (!alivep(t)) return;
     playRound();
   }
   pick.okLines = ["Нашла", "Глаз не обманешь", "Кольцо твоё", "Деймон в шоке"];
   function end(){
     alive = false; state = "end";
-    const N = SHELL_ROUNDS.length, st = found >= N - 1 ? 3 : found >= 4 ? 2 : 1;
-    levelTime.delay(() => done(st, `Кольцо найдено ${found} из ${N}. Три звезды за ${N - 1} из ${N}.`), 500);
+    const N = SHELL_ROUNDS.length, st = RING_GOALS.filter(goal => found >= goal).length;
+    levelTime.delay(() => done(st, `Верных ответов — ${found} из ${N}.`), 500);
   }
   watchField(area,layout);
   area.__shell = {get gobs(){ return gobs; }, get state(){ return state; }, get round(){ return round; }, get found(){ return found; }};
   build(3);
-  intro(area, LEVELS[1], "Деймон прячет кольцо дневного света под бокал и перемешивает. Следи глазами и тапни бокал, под которым кольцо. Семь раундов, дальше быстрее.", () => { playRound(); });
+  intro(area, LEVELS[1], `Следи за бокалом с кольцом и коснись его после перемешивания. Найди кольцо хотя бы ${RING_GOALS[0]} раза за семь раундов.`, () => { playRound(); });
   return () => { alive = false; tok++;  };
 }
 
@@ -7220,7 +7288,7 @@ function lvlAstral(area, done){
     if (!alive) return; alive = false; levelTime.cancel(raf); purr && purr.stop(); purr = null;
     if (bonus.active) return bonus.end();
     const st = !ok ? 0 : time >= 26 ? 3 : time >= 12 ? 2 : 1;
-    bonus.offer(st, ok ? `Нашлась ${NEED} раза, осталось ${Math.ceil(time)} с. Три звезды с 26 с в запасе.` : "Алиса спряталась слишком хорошо. Попробуй ещё.", () => {
+    bonus.offer(st, ok ? `Алиса нашлась ${NEED} раза. В запасе ${Math.floor(time)} с.` : "Алиса спряталась слишком хорошо. Попробуй ещё.", () => {
       alive = true; time = 10; dim = lapCool = litT = 0;
       hide(ali, lap); hide(lap, ali); purr = startPurr(.02); upd();
       raf = levelTime.frame(now => { last = now; frame(now); });
@@ -7253,7 +7321,7 @@ function lvlAstral(area, done){
   area.__astral = {ali, lap, get pan(){ return pan; }, get W(){ return W; }, get H(){ return H; }, get alive(){ return alive; }, get found(){ return found; }, aim(x, y){ fx = x; fy = y; }, view};
   watchField(area,layout); layout();
   pan = 0; fx = W/2; fy = H*.55; hide(ali, lap, true); hide(lap, ali, true); prints.innerHTML = "";
-  intro(area, LEVELS[2], "Свет погас. Где палец, там фонарик, у края экрана комната едет дальше. Ближе к Алисе луч теплеет и мурчание громче. Нашла — тапни. Долго светить нельзя: убежит. Глаза Лапули янтарные, её не трогай.", () => {
+  intro(area, LEVELS[2], "Веди луч к тёплому свету. Увидишь Алису — сразу коснись её, пока не убежала. Найди её четыре раза. У Лапули янтарные глаза.", () => {
     alive = true; purr = startPurr(.02); raf = levelTime.frame(t => { last = t; frame(t); });
   });
   return () => { alive = false; levelTime.cancel(raf); purr && purr.stop();  removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
@@ -7278,7 +7346,7 @@ const RULES = [
   ["📖", "Читать дневник Алисы", false, "Лапуля уже пыталась."], ["🎧", "Лана Дель Рей на повторе", true, "Особенно «Salvatore»."],
   ["☕", "Кофе с вербеной", false, "Классическая подстава из «Дневников»."], ["🥛", "Молоко", false, "Вкусно, но кошкам вредно."]
 ];
-const SORT_DUR = 56;
+const SORT_DUR = 56, SORT_MIN = 12;
 function lvlRules(area, done){
   const wrap = document.createElement("div"); wrap.className = "sorter"; area.appendChild(wrap);
   wrap.innerHTML = '<div class="so-lane"></div><div class="so-why" aria-live="polite"></div>'
@@ -7291,7 +7359,7 @@ function lvlRules(area, done){
   let items = [], deck = [], right = 0, errs = 0, time = SORT_DUR, alive = false, raf = 0, last = 0, spawnT = 0, swapped = false, swapDone = false, W = 0, H = 0, combo = 0, whyT = 0;
   const upd = () => bonus.hud(time, "✅", right, "❌", errs); upd();
   const phase = () => { const e = SORT_DUR - time; return e < 14 ? 0 : e < 30 ? 1 : e < 44 ? 2 : 3; };
-  const fallMs = () => bonus.active ? 2.3 : [6.4, 4.8, 4.4, 3.4][phase()], maxFly = () => [1, 2, 2, 3][phase()], gapS = () => bonus.active ? .78 : [2.4, 1.7, 1.8, 1.15][phase()];
+  const fallMs = () => bonus.active ? 2.3 : [6.4, 4.8, 4.4, 3.4][phase()], maxFly = () => [1, 2, 2, 3][phase()], gapS = () => bonus.active ? .78 : [1.6, 1.25, 1.35, 1][phase()];
   function layout(){
     const oldW=W,oldH=H;
     W = wrap.clientWidth; H = wrap.clientHeight;
@@ -7356,8 +7424,8 @@ function lvlRules(area, done){
   function end(){
     if (!alive) return; alive = false; levelTime.cancel(raf);
     if (bonus.active) return bonus.end();
-    const st = errs === 0 && right >= 12 ? 3 : errs <= 3 ? 2 : 1;
-    bonus.offer(st, `Разложено верно ${right}, ошибок ${errs}. Три звезды без единой ошибки.`, () => {
+    const st = right < SORT_MIN ? 0 : errs === 0 ? 3 : errs <= 3 ? 2 : 1;
+    bonus.offer(st, `Верно ${right} из ${right + errs} · ${errs} ${plural(errs, "ошибка", "ошибки", "ошибок")}.`, () => {
       items.forEach(it => it.el.remove()); items = [];
       alive = true; time = 10; spawnT = 0; upd();
       raf = levelTime.frame(now => { last = now; frame(now); });
@@ -7382,7 +7450,7 @@ function lvlRules(area, done){
   }
   area.__sort = {get items(){ return items; }, get swapped(){ return swapped; }, get alive(){ return alive; }, toss, get right(){ return right; }, get errs(){ return errs; }};
   layout();
-  intro(area, LEVELS[3], "Правила вампирской жизни падают сверху. Смахни нижнюю карточку влево в «Нельзя» или вправо в «Можно», можно тапнуть по сундуку. Дальше быстрее, и Лапуля обязательно что-нибудь устроит.", () => {
+  intro(area, LEVELS[3], `Смахни нижнюю карточку к нужному сундуку или коснись его. Дай ${SORT_MIN} верных ответов. Осторожно, Лапуля меняет сундуки местами!`, () => {
     alive = true; spawnT = .3; raf = levelTime.frame(t => { last = t; frame(t); });
   });
   return () => { alive = false; levelTime.cancel(raf); levelTime.cancel(whyT); removeEventListener("keydown", kd);  };
@@ -7584,7 +7652,7 @@ function lvlForks(area, done){
     if (lives <= 0 || time <= 0){
       running = false;
       const st = lives <= 0 ? 0 : got >= 10 ? 3 : got >= 6 ? 2 : 1;
-      bonus.offer(st, lives <= 0 ? "Брёвна оказались сильнее. Попробуй ещё." : "Лапуля добежала и поймала рыбок: " + got + ". Три звезды с 10.", () => {
+      bonus.offer(st, lives <= 0 ? "Брёвна оказались сильнее. Попробуй ещё." : "Лапуля добежала и поймала рыбок: " + got + ".", () => {
         logs = []; fish = []; time = 10; running = true; inv = 0; nextLog = .25; nextFish = 0;
         upd(); raf = levelTime.frame(now => { last = now; frame(now); });
       });
@@ -7602,7 +7670,7 @@ function lvlForks(area, done){
     CX=nextX; G=nextG; artKey=""; draw();
   };
   area.__run = () => ({logs, fish, y, CX, G, speed: 230 + 120*(1 - time/DUR), onGround, running, gust, got, lives, time});
-  intro(area, LEVELS[4], "Лапуля бежит через лес Форкса. Тапни по экрану (или пробел), чтобы прыгнуть через бревно 🪵. В прыжке лови рыбок 🐟. Тапни ещё раз в воздухе: это второй прыжок. В середине забега тучи разойдутся и высоко пролетят три золотые рыбки, каждая за две. Продержись 30 секунд: после трёх ударов забег окончен.", () => {
+  intro(area, LEVELS[4], "Коснись экрана, чтобы перепрыгнуть бревно. Второе касание в воздухе поднимет Лапулю к рыбкам. Золотая стоит двух. Продержись 30 секунд и сохрани хотя бы одно сердце.", () => {
     running = true; snd.resetCombo(); raf = levelTime.frame(t => { last = t; frame(t); });
   });
   return () => { running = false; levelTime.cancel(raf); removeEventListener("keydown", kd); };
@@ -7707,7 +7775,7 @@ function lvlGarden(area, done){
     wrap.classList.remove("night"); night.classList.remove("on");
     if (bonus.active) return bonus.end();
     const st = lives <= 0 ? 0 : picked >= GARDEN3 ? 3 : picked >= GARDEN2 ? 2 : 1;
-    bonus.offer(st, lives <= 0 ? "Летучие мыши победили. Роз собрано: " + picked + "." : `Роз собрано: ${picked}. Три звезды с ${GARDEN3}.`, () => {
+    bonus.offer(st, lives <= 0 ? "Летучие мыши победили. Роз собрано: " + picked + "." : `Лапуля собрала ${picked} ${plural(picked, "розу", "розы", "роз")}.`, () => {
       alive = true; time = 10; spawnT = 0; thiefT = 1; thieves = [];
       upd(); raf = levelTime.frame(now => { last = now; frame(now); });
     });
@@ -7756,7 +7824,7 @@ function lvlGarden(area, done){
   });
   area.addEventListener("keyup",release);
   area.__garden = {bushes, get thieves(){ return thieves; }, get alive(){ return alive; }, get picked(){ return picked; }, get lives(){ return lives; }};
-  intro(area, LEVELS[5], "Тапай по розам 🌹, пока не завяли. Спящих мышей 🦇 не трогай, они отнимают сердце. Колючие розы нужно подержать, золотая стоит трёх. Ночью прилетают воришки: тапни, и они отдадут розу. 40 секунд.", () => {
+  intro(area, LEVELS[5], "Собирай розы касанием, колючие придержи пальцем. Золотая стоит трёх. Не буди летучих мышей. Коснись воришки, чтобы вернуть розу.", () => {
     alive = true; snd.resetCombo(); thiefT = 1; raf = levelTime.frame(t => { last = t; frame(t); });
   });
   return () => { alive = false; levelTime.cancel(raf); release(); bushes.forEach(b => b.item && levelTime.cancel(b.item.t)); thieves.forEach(t => { t.done = true; }); removeEventListener("pointerup", release); removeEventListener("pointercancel", release); };
@@ -7851,15 +7919,18 @@ function lvlSun(area, done){
     for (let i=0;i<12;i++){ const a = i/12*Math.PI*2; ring.push([cx + Math.cos(a)*rx, cy + Math.sin(a)*ry]); }
     objs.push({k:"oak", x, w, h, cx, cy, rx, ry, polys:[[[cx-8,0],[cx+8,0],[cx+6,cy],[cx-6,cy]], ring]}); };
   const angel = (x, w, h) => objs.push({k:"angel", x, w, h, polys:[[[x,0],[x+w,0],[x+w,h*.34],[x,h*.34]], [[x+w*.2,h*.34],[x+w*.8,h*.34],[x+w*.7,h*.84],[x+w*.5,h],[x+w*.3,h*.84]]]});
-  oak(-60, 190, 200);
-  grave(250, 30, 48);
-  crypt(400, 96, 126);
-  cypress(720, 46, 178);
-  grave(960, 28, 42); grave(1085, 30, 54);
-  angel(1330, 44, 150);
-  oak(1640, 160, 184);
-  crypt(1985, 112, 138);
-  cypress(2310, 40, 154);
+  // Две низкие галереи дают время перевести солнце через зенит.
+  // Между ними тропу поочерёдно укрывают тени слева и справа.
+  const firstArch = 560, lastArch = 2100;
+  crypt(-95, 155, 194);
+  grave(66, 26, 42);
+  crypt(firstArch, 160, 46);
+  oak(1190, 166, 198);
+  angel(1340, 44, 150);
+  grave(1450, 30, 45);
+  cypress(1570, 72, 182);
+  crypt(lastArch, 160, 46);
+  grave(2540, 34, 54);
   const HOUSE = 2600;
   objs.push({k:"house", x:HOUSE, w:320, h:236, polys:[[[HOUSE,0],[HOUSE+320,0],[HOUSE+320,172],[HOUSE+160,236],[HOUSE,172]]]});
 
@@ -7887,15 +7958,26 @@ function lvlSun(area, done){
   let smokeClock = 0;
   let hissL = { set(){}, stop(){} };
   const catX = () => Math.min(END, START + SPEED*t);
+  const cues = [
+    [firstArch - 16, "Солнце к правому краю →"],
+    [STORM_AT + SPEED*3.4, "← Пока туча здесь, сдвинь солнце влево"],
+    [lastArch - 16, "Солнце к правому краю →"]
+  ];
   const upd = () => stat("🔥", Math.round(burn*100) + "%", "🏠", Math.round((catX()-START)/(END-START)*100) + "%");
   upd();
-  const setT = e => { const r = cv.getBoundingClientRect(); const k = Math.max(0, Math.min(1, (e.clientX - r.left)/r.width)); target = AMAX - k*(AMAX - AMIN); };
+  const setT = e => {
+    const r = cv.getBoundingClientRect();
+    // Крайние тени доступны без жеста от самой рамки Safari.
+    const inset = e.pointerType === "touch" ? Math.min(34, r.width*.09) : 0;
+    const k = Math.max(0, Math.min(1, (e.clientX - r.left - inset)/(r.width - 2*inset)));
+    target = AMAX - k*(AMAX - AMIN);
+  };
   const pd = e => { if (e.target.closest && e.target.closest(".overlay")) return; setT(e); };
   const pm = e => { if (alive) setT(e); };
   cv.addEventListener("pointerdown", pd); cv.addEventListener("pointermove", pm);
   const kd = e => { if (e.key === "ArrowLeft") target = Math.min(AMAX, a + 40*D2R); if (e.key === "ArrowRight") target = Math.max(AMIN, a - 40*D2R); };
   addEventListener("keydown", kd);
-  const hint = document.createElement("div"); hint.className = "ghint"; hint.textContent = gardenLayout.matches ? "Веди курсор или нажимай ← и →" : "веди пальцем: солнце катится следом"; area.appendChild(hint);
+  const hint = document.createElement("div"); hint.className = "ghint"; hint.textContent = gardenLayout.matches ? "Веди курсор или нажимай ← и →" : "← Сдвинь солнце к левому краю"; area.appendChild(hint);
 
   // фон: холмы и ряд деревьев (детерминированно)
   const hill = (x, k) => 34 + 22*Math.sin(x*.006 + k) + 12*Math.sin(x*.017 + k*2.3) + 6*Math.sin(x*.041 + k);
@@ -8077,9 +8159,10 @@ function lvlSun(area, done){
       t += dt;
       const da = target - a, step = OMEGA*dt; a += Math.abs(da) <= step ? da : Math.sign(da)*step;
       const x = catX();
-      if (storm === -1 && x >= STORM_AT){ storm = 0; flashBanner(area, "Набежала туча: можно отдышаться", 2600); if (ensureRunning()) noise({type: "lowpass", freq: 180, Q: .7, envOpts: {a: .3, d: 1.5, peak: .07}}); haptic([8, 60, 8]); }
+      if (storm === -1 && x >= STORM_AT){ storm = 0; flashBanner(area, "Набежала туча. Можно передохнуть", 2600); if (ensureRunning()) noise({type: "lowpass", freq: 180, Q: .7, envOpts: {a: .3, d: 1.5, peak: .07}}); haptic([8, 60, 8]); }
       else if (storm >= 0 && storm < STORM_DUR){ storm += dt; if (storm >= STORM_DUR) storm = 99; }
       const stormy = storm >= 0 && storm < STORM_DUR;
+      if (cues.length && x >= cues[0][0]) flashBanner(area, cues.shift()[1], 2300);
       exposed = !(stormy || shadedAt(x, a) || cloudCover(t, a));
       sunT = exposed ? sunT + dt : 0; const burning = exposed && sunT > GRACE;
       if (burning){ burn += BURN_UP*dt; expT += dt; } else if (!exposed) burn = Math.max(0, burn - BURN_DOWN*dt*(stormy ? 2 : 1));
@@ -8093,17 +8176,17 @@ function lvlSun(area, done){
   }
   function end(ok){
     if (ended) return; ended = true; alive = false; hissL.stop(); upd(); exposed = false; draw();
-    if (!ok){ shake(area, 9); return levelTime.delay(() => done(0, "Солнце оказалось сильнее. Лапуля вернулась под дерево."), 500); }
+    if (!ok){ shake(area, 9); return levelTime.delay(() => done(0, "Лапуля перегрелась и вернулась в тень."), 500); }
     flash = 1; snd.collect(true);
     const st = expT <= 1.2 ? 3 : expT <= 3.5 ? 2 : 1;
     const secs = expT.toFixed(1).replace(".", ",");
-    levelTime.delay(() => done(st, "Лапуля дошла до дома Сальваторе. На солнце: " + secs + " с. Три звезды до 1,2 с."), 700);
+    levelTime.delay(() => done(st, "Лапуля дошла до дома Сальваторе. На солнце: " + secs + " с."), 700);
   }
   const drawPreview = () => { if (!alive && !ended) draw(); };
   drawPreview();
   C.layout = () => {geo(); draw();};
   area.__sun = { shadedAt, cloudCover, SPEED, START, END, AMIN, AMAX, OMEGA, get a(){ return a; }, get t(){ return t; }, get alive(){ return alive; }, setTarget(v){ target = Math.max(AMIN, Math.min(AMAX, v)); }, get expT(){ return expT; } };
-  intro(area, LEVELS[6], "У Лапули нет кольца дневного света, а ей нужно дойти до дома Сальваторе. Солнце ведёшь ты: где палец, туда оно и катится, только медленно. Тени длинные, когда солнце низко, и падают в сторону от него. Держи Лапулю в тени: склепы, деревья, надгробия.", () => {
+  intro(area, LEVELS[6], "Веди солнце по небу, чтобы Лапуля шла в тени. Начни у левого края. Под низкими крышами успей перевести солнце на другую сторону.", () => {
     alive = true; hissL = hissLoop(); hint.animate([{opacity:1}, {opacity:0}], {duration:900, delay:3500, fill:"forwards"});
     raf = levelTime.frame(tt => { last = tt; frame(tt); });
   });
@@ -8131,7 +8214,7 @@ function lvlMask(area, done){
   const shuffle = arr => arr.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
   let round = -1, guests = [], mistakes = 0, sel = null, rTime = 50, hintShown = false, alive = false, ended = false, t = 0, last = 0, raf, busy = false;
   let lens = {on:false, x:0, y:0, tx:0, ty:0, k:0, pulse:0}, heard = null, trace = {id:null, beats:[]}, ghost = null;
-  const upd = () => stat("✖️", mistakes + "/2", "⏱️", Math.ceil(Math.max(0, rTime)));
+  const upd = () => stat("✖️", mistakes + "/3", "⏱️", Math.ceil(Math.max(0, rTime)));
   function seatGuests(){
     const back=Math.ceil(guests.length/2), W=C.W, H=C.H;
     const wide=gardenLayout.matches;
@@ -8304,7 +8387,7 @@ function lvlMask(area, done){
       if (n !== gu.lastBeat){ const fresh = gu.lastBeat !== -1; gu.lastBeat = n; if (fresh) gu.hb = 1;
         if (fresh && gu === heard){ trace.beats.push(t); gu.glint = 1; lens.pulse = 1; beatSnd((gu.x/C.W - .5)*1.4, .9); haptic(12); gu.known = true; } }
     });
-    if (alive && !busy && !hintShown && rTime < 36 && guests.filter(x => x.known).length < guests.length/2){ hintShown = true; lvBanner(area, "Проведи лупой по всем: над каждым загорится сердце"); }
+    if (alive && !busy && !hintShown && rTime < 36 && guests.filter(x => x.known).length < guests.length/2){ hintShown = true; lvBanner(area, "Веди лупу, пока не появится сердце"); }
     if (trace.beats.length > 12) trace.beats.shift();
     if (C.W && sc.width){
       // Сцена непрозрачна. Вспомогательный холст нужен только для увеличения линзой
@@ -8371,10 +8454,10 @@ function lvlMask(area, done){
     if (mistakes >= 3) return levelTime.delay(fail, 900);
     levelTime.delay(nextRound, 1800);
   }
-  function fail(){ if (ended) return; alive = false; ended = true; levelTime.cancel(raf); levelTime.delay(() => done(0, "Три ошибки. Вампир ушёл с бала незамеченным."), 500); }
+  function fail(){ if (ended) return; alive = false; ended = true; levelTime.cancel(raf); levelTime.delay(() => done(0, "Третья ошибка. Бал закончился."), 500); }
   function win(){ if (ended) return; alive = false; ended = true; levelTime.cancel(raf);
     const st = mistakes === 0 ? 3 : mistakes === 1 ? 2 : 1;
-    done(st, mistakes ? "Ошибок: " + mistakes + ". Три звезды без ошибок." : "Ни одной ошибки. Ты слышишь сердца.");
+    done(st, mistakes ? "Ошибок: " + mistakes + "." : "Ни одной ошибки. Ты слышишь сердца.");
   }
   let keyboardGuest=-1;
   fieldKey(area,key=>{
@@ -8393,13 +8476,14 @@ function lvlMask(area, done){
   area.__mask = { get guests(){ return guests; }, get round(){ return round; }, get alive(){ return alive; }, get busy(){ return busy; }, get kind(){ return ROUNDS[round] && ROUNDS[round].kind; }, confirmBtn };
   build(ROUNDS[0]); round = -1;
   raf = levelTime.frame(tt => { last = tt; frame(tt); });
-  intro(area, LEVELS[7], "Бал-маскарад. Зажми палец и веди по гостям: над пальцем лупа, и слышно сердце того, кто под ней. Над каждым, кого послушала, загорается сердечко и бьётся так же, как его сердце. Потом тапни нужного гостя и нажми кнопку внизу. Три раунда, ошибиться можно дважды.", () => {
+  intro(area, LEVELS[7], "Зажми палец и веди лупу по гостям. Сравни, как бьются сердца. Коснись нужного гостя и подтверди выбор. Третья ошибка завершит бал.", () => {
     alive = true; nextRound();
   });
   return () => { alive = false; ended = true; levelTime.cancel(raf); duckMusic(false); };
 }
 
 /* ---------- 9: длинная выдержка (рисуй светом) ---------- */
+const SHOT_GOALS = [36, 56, 74];
 function lvlShot(area, done){
   const C = setupCanvas(area), {cv, g} = C;
   const strip = document.createElement("div"); strip.className = "shotstrip"; area.appendChild(strip);
@@ -8409,12 +8493,18 @@ function lvlShot(area, done){
     {name:"месяц", speed:182, lights:1},
     {name:"кошка", speed:158, lights:2}
   ];
-  let guidePath, trailPath;
+  let guidePath, trailPaths = [], gapTime = 0, gapClosed = 0;
   let F, S0, shot = -1, phase = "idle", pt = 0, open = false, trail = [], lights = [], scores = [], last = 0, raf, ended = false, prevPos = [], openT = 0, flash = 0, cd = 0;
   const frameRect = (size=C) => {
     const h=Math.max(1,size.H-120), w=Math.min(size.W-32,h*1.35);
     return {x:(size.W-w)/2,y:12,w,h};
   };
+  // У каждого огонька свой штрих. Не соединяем их друг с другом или через паузу затвора.
+  function tracePoint(p){
+    const path = trailPaths[p.li];
+    if (p.start) path.moveTo(p[0], p[1]);
+    else path.lineTo(p[0], p[1]);
+  }
   // Move the guide, already exposed trail and the remaining light paths together.
   // Keep the same indices and exposure time, even in the middle of a shot.
   C.layout=old=>{
@@ -8430,12 +8520,10 @@ function lvlShot(area, done){
       for(const point of light.path){point.x=x(point.x);point.y=y(point.y);}
     }
     prevPos.forEach(project);
-    trailPath=new Path2D();
-    trail.forEach((p,i)=>{
-      project(p);
-      if(!i || trail[i-1].li!==p.li) trailPath.moveTo(...p);
-      else trailPath.lineTo(...p);
-    });
+    trailPaths = lights.map(() => new Path2D());
+    trail.forEach(p => { project(p); tracePoint(p); });
+    // При изменении высоты панели Safari canvas очищается до следующего кадра.
+    if (!levelTime.paused) paintShot();
   };
   function stencil(kind){
     const f = frameRect(), size = Math.min(f.w, f.h)*.66, cx = f.x + f.w/2, cy = f.y + f.h*.5;
@@ -8481,7 +8569,6 @@ function lvlShot(area, done){
   }
   function setupShot(i){
     shot = i; setStencil(i);
-    trailPath = new Path2D();
     trail = []; prevPos = []; open = false; openT = 0;
     const f = frameRect(), rand = mulberry32(101 + i*17), P = S0.parts;
     const L = [f.x - 40, f.y + f.h*.3], Rr = [f.x + f.w + 40, f.y + f.h*.7];
@@ -8499,7 +8586,8 @@ function lvlShot(area, done){
       paths = [waitOutside(A,-gap), waitOutside(B,gap)];
     }
     lights = paths.map(p => ({path: p, idx: 0, x: p[0].x, y: p[0].y, tail: []}));
-    phase = "ready"; pt = 0; cd = 3;
+    trailPaths = lights.map(() => new Path2D());
+    phase = "ready"; pt = 0; cd = i === 0 ? 3 : 1; gapTime = gapClosed = 0;
     slots[i].classList.add("cur"); upd();
   }
   const sp = () => SH[shot].speed;
@@ -8510,7 +8598,7 @@ function lvlShot(area, done){
     levelTime.cancel(setOpen.iv); if (v) setOpen.iv = levelTime.delay(function tick(){ if (!open || phase !== "run" || ended || !cv.isConnected) return levelTime.cancel(setOpen.iv);
       /* огонёк на контуре: хрустальный тик, тон растёт по мере того, как рисунок заполняется. Мимо контура: сухой стрекот плёнки, пора отпускать */
       if (lightOn()){ const k = Math.max(...lights.map(l => l.idx/Math.max(1, l.path.length))); snd.tick(.1 + .9*Math.min(1, k)); haptic(3); } else snd.ratchet(.15); setOpen.iv=levelTime.delay(tick,160); }, 160);
-    lights.forEach((l, i) => prevPos[i] = [l.x, l.y]);
+    prevPos = [];
   }
   function score(){
     const pts = resample(S0.loop, 6), grid = new Map(), cell = 14, key = (x, y) => Math.floor(x/cell) + "," + Math.floor(y/cell);
@@ -8520,7 +8608,9 @@ function lvlShot(area, done){
     const sg2 = new Map(); pts.forEach(p => { const k = key(p[0], p[1]); if (!sg2.has(k)) sg2.set(k, []); sg2.get(k).push(p); });
     const nearS = (x, y, r) => { const cx = Math.floor(x/cell), cy = Math.floor(y/cell); for (let i=-1;i<=1;i++) for (let j=-1;j<=1;j++){ const a = sg2.get((cx+i) + "," + (cy+j)); if (a) for (const p of a) if (Math.hypot(p[0] - x, p[1] - y) <= r) return true; } return false; };
     const spill = trail.length ? trail.filter(p => !nearS(p[0], p[1], 12)).length/trail.length : 0;
-    return Math.max(0, cov*(1 - spill));
+    // Оцениваем и рисунок, и паузы. В третьем кадре затвор общий для двух огней.
+    // Держать его открытым весь кадр означает засветить все промежутки.
+    return Math.min(cov*(1 - spill), gapTime > 0 ? gapClosed/gapTime : 1);
   }
   function develop(i, m){
     const f = frameRect(), snap = document.createElement("canvas"), side = Math.min(f.w, f.h);
@@ -8542,9 +8632,10 @@ function lvlShot(area, done){
   }
   function end(){
     ended = true; levelTime.cancel(raf);
-    const avg = scores.reduce((a, b) => a + b, 0)/scores.length;
-    const st = avg >= .74 ? 3 : avg >= .56 ? 2 : avg >= .36 ? 1 : 0;
-    done(st, "Совпадение: " + scores.map(v => Math.round(v*100) + "%").join(", ") + ". Три звезды от 74% в среднем.");
+    const pct = scores.map(v => Math.round(v*100));
+    const avg = Math.round(pct.reduce((a,b) => a+b, 0)/pct.length);
+    const st = SHOT_GOALS.filter(goal => avg >= goal).length;
+    done(st, "Снимки " + pct.join("% · ") + "%. В среднем " + avg + "%.");
   }
   const STARS = Array.from({length:70}, () => [Math.random(), Math.random()*.7, Math.random()*1.2 + .3, Math.random()*6]);
   function drawScene(){
@@ -8574,7 +8665,7 @@ function lvlShot(area, done){
   function drawTrail(c=g){
     if (!trail.length) return;
     c.save(); c.globalCompositeOperation = "lighter"; c.lineCap = "round"; c.lineJoin = "round";
-    const pass = (lw, col) => { c.strokeStyle = col; c.lineWidth = lw; c.stroke(trailPath); };
+    const pass = (lw, col) => { c.strokeStyle = col; c.lineWidth = lw; for (const path of trailPaths) c.stroke(path); };
     pass(14, "rgba(255,150,60,.10)"); pass(6, "rgba(255,190,110,.35)"); pass(2.2, "rgba(255,248,230,.95)");
     c.restore();
   }
@@ -8610,6 +8701,10 @@ function lvlShot(area, done){
       if (cd <= 0){ phase = "run"; lastCd = 4; if (ensureRunning()) fmBell({f: 1760, dur:.5, peak:.12, send:.3}); } }
     if (phase === "run"){
       if (open) openT += dt;
+      if (!lightOn() && lights.some(l => l.idx < l.path.length && inFrame(l.x, l.y))){
+        gapTime += dt;
+        if (!open) gapClosed += dt;
+      }
       lights.forEach((l, i) => {
         if (l.idx >= l.path.length) return;
         l.f = (l.f || 0) + sp()*dt/2; l.idx = Math.min(l.path.length, Math.floor(l.f));
@@ -8620,16 +8715,19 @@ function lvlShot(area, done){
           for (let k=1;k<=n;k++){
             const x = pv[0] + (l.x - pv[0])*k/n, y = pv[1] + (l.y - pv[1])*k/n;
             if (!inFrame(x, y)) continue;
-            if (first && (!trail.length || trail[trail.length - 1].li !== i)) trailPath.moveTo(x, y);
-            else trailPath.lineTo(x, y);
-            const point = [x, y]; point.li = i; trail.push(point); first = false;
+            const point = [x, y]; point.li = i;
+            point.start = first && (!prevPos[i] || !inFrame(...prevPos[i]));
+            tracePoint(point); trail.push(point); first = false;
           }
           prevPos[i] = [l.x, l.y]; }
       });
       if (lights.every(l => l.idx >= l.path.length)) finishShot();
     }
-    drawScene(); drawGuide(); drawTrail(); drawLights(); drawFinder();
+    paintShot();
     if (!ended) raf = levelTime.frame(frame);
+  }
+  function paintShot(){
+    drawScene(); drawGuide(); drawTrail(); drawLights(); drawFinder();
   }
   const press = e => { if (e.target.closest && e.target.closest(".overlay")) return; setOpen(true); };
   const release = () => setOpen(false);
@@ -8641,7 +8739,7 @@ function lvlShot(area, done){
   area.__shot = { get on(){ return lightOn(); }, get phase(){ return phase; }, get shot(){ return shot; }, get scores(){ return scores; } };
   setStencil(0);
   raf = levelTime.frame(tt => { last = tt; frame(tt); });
-  intro(area, LEVELS[8], "Ночная съёмка на длинной выдержке. По кадру летит огонёк. Пока держишь палец, затвор открыт и огонёк рисует. Нужно, чтобы след лёг на пунктир. Когда огонёк уходит с контура, отпускай. Три кадра, в последнем огоньков два.", () => {
+  intro(area, LEVELS[8], `Держи палец на экране, пока огонёк идёт по пунктиру. На разрывах отпускай, иначе засветишь кадр. Цель — в среднем ${SHOT_GOALS[0]}% за три снимка.`, () => {
     setupShot(0); upd();
   });
   return () => { ended = true; levelTime.cancel(raf); levelTime.cancel(setOpen.iv); removeEventListener("pointerup", release); removeEventListener("pointercancel", release); removeEventListener("keydown", kd); removeEventListener("keyup", ku); };
@@ -8649,10 +8747,11 @@ function lvlShot(area, done){
 
 
 /* ---------- 10: лазерная точка (ивент «Ссора», начало) ---------- */
+const LASER_NEED = 3;
 function lvlLaser(area, done){
   const C = setupCanvas(area), {cv, g} = C;
   const DUR = 40, PH = [6, 20, 30], GOLD_AT = [13, 25, 35];
-  let goldIndex = 0, goldUntil = 0, lead = 0;
+  let goldIndex = 0, goldUntil = 0, lead = 0, catches = 0;
   let t = 0, last = 0, raf, alive = false, ended = false, A = 0, Lp = 0, phase = 0, updT = 0;
   const mk = (c, x, y, ang) => ({c, x, y, vx:0, vy:0, ang, cd:0, bored:0, pounce:0, pvx:0, pvy:0, sq:0, joy:0});
   const cats = {a: mk(CONFIG.alisa, 0, 0, -Math.PI/2), l: mk(CONFIG.lapula, 0, 0, Math.PI/2)};
@@ -8704,15 +8803,15 @@ function lvlLaser(area, done){
   cv.addEventListener("pointermove", e => { if (finger) finger = loc(e); });
   const up = () => { finger = null; dot.on = false; };
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
-  const hint = document.createElement("div"); hint.className = "ghint"; hint.textContent = gardenLayout.matches ? "Веди точку мышью с зажатой кнопкой или стрелками" : "точка горит над пальцем. Алиса ловит убегающую"; area.appendChild(hint);
-  const upd = () => stat("⏱️", Math.ceil(Math.max(0, DUR - t)));
+  const hint = document.createElement("div"); hint.className = "ghint"; hint.textContent = gardenLayout.matches ? "Веди точку мышью с зажатой кнопкой или стрелками" : "Веди точку перед Алисой"; area.appendChild(hint);
+  const upd = () => stat("🐾", catches < LASER_NEED ? catches + "/" + LASER_NEED : catches, "⏱️", Math.ceil(Math.max(0, DUR - t)));
   upd();
   const vis = () => dot.on && dot.off <= 0;
   const steer = (o, tx, ty, maxv, acc, dt) => { const dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy) || 1; const dvx = dx/d*maxv - o.vx, dvy = dy/d*maxv - o.vy, dl = Math.hypot(dvx, dvy) || 1, k = Math.min(1, acc*dt/dl); o.vx += dvx*k; o.vy += dvy*k; };
   const brake = (o, k, dt) => { const f = Math.pow(k, dt*60); o.vx *= f; o.vy *= f; };
   function caught(who){
     const gold = t < goldUntil, mult = (phase === 3 ? 2 : 1) + (gold ? 1 : 0), o = cats[who], r0 = cv.getBoundingClientRect();
-    if (who === "a"){ A += mult; snd.combo(); haptic(10); FX.burst(r0.left + dot.x, r0.top + dot.y, {emojis:["✨","💗"], n:7, size:[12,20], grav:120}); popNum("+" + mult, r0.left + dot.x, r0.top + dot.y - 26); }
+    if (who === "a"){ catches++; A += mult; upd(); snd.combo(); haptic(10); FX.burst(r0.left + dot.x, r0.top + dot.y, {emojis:["✨","💗"], n:7, size:[12,20], grav:120}); popNum("+" + mult, r0.left + dot.x, r0.top + dot.y - 26); }
     else { Lp += mult; snd.land(.6); if (ensureRunning()) voice({type:"triangle", f:700, f2:420, glide:.18, t:ctx.currentTime, lp:1800, envOpts:{a:.01, d:.2, peak:.08}}); FX.burst(r0.left + dot.x, r0.top + dot.y, {emojis:["🐾"], n:4, size:[14,20], grav:60}); popNum("Лапуля +" + mult, r0.left + dot.x - 20, r0.top + dot.y - 26); }
     if (gold){ goldUntil = 0; snd.collect(true); }
     const nextLead = Math.sign(A - Lp);
@@ -8830,14 +8929,15 @@ function lvlLaser(area, done){
   }
   function end(){
     if (ended) return; ended = true; alive = false; levelTime.cancel(raf); upd(); draw();
-    const st = A >= 8 && A - Lp >= 4 ? 3 : A > Lp ? 2 : 1;
-    const txt = A > Lp ? `Алиса забрала почти всё: ${A} против ${Lp}. Лапуля обиделась.` : A === Lp ? `Ничья ${A} : ${Lp}. Обе уверены, что победили.` : `Лапуля отыгралась: ${Lp} против ${A}. Алиса обиделась.`;
-    levelTime.delay(() => done(st, txt + " Три звезды: у Алисы от 8 и отрыв от Лапули не меньше 4."), 500);
+    // Золотая точка и финальный множитель дают очки, но только одну поимку.
+    const st = catches < LASER_NEED ? 0 : A >= 8 && A - Lp >= 4 ? 3 : A > Lp ? 2 : 1;
+    const txt = `Алиса ${A} · Лапуля ${Lp}. Поимок у Алисы — ${catches}.`;
+    levelTime.delay(() => done(st, txt), 500);
   }
   area.__laser = { cats, dot, C, get t(){ return t; }, get phase(){ return phase; }, get alive(){ return alive; }, get score(){ return [A, Lp]; } };
   raf = levelTime.frame(tt => { last = tt; frame(tt); });
-  intro(area, LEVELS[9], "Одна лазерная точка, две кошки. Держи палец на полу: точка горит чуть выше него. Алиса ловит точку, когда та убегает и ей есть за чем бежать. Лапуля охотится на замершую точку и хватает лапой, если провести слишком близко. Играешь за Алису.", () => {
-    alive = true; lvBanner(area, "Лапуля спит. Покажи Алисе точку"); hint.animate([{opacity:1}, {opacity:0}], {duration:900, delay:5000, fill:"forwards"});
+  intro(area, LEVELS[9], `Веди пальцем по полу. Точка светится чуть выше пальца. Алиса ловит её в погоне, Лапуля — когда она замирает. Помоги Алисе поймать точку ${LASER_NEED} раза.`, () => {
+    alive = true; hint.animate([{opacity:1}, {opacity:0}], {duration:900, delay:5000, fill:"forwards"});
   });
   return () => { alive = false; ended = true; levelTime.cancel(raf); };
 }
@@ -9115,7 +9215,7 @@ function lvlStorm(area, done){
   function finishStorm(){
     if (ended) return; ended = true; alive = false; levelTime.cancel(raf); restore();
     const secs = Math.round(t), st = snaps <= 1 && t <= 80 ? 3 : snaps <= 3 ? 2 : 1;
-    done(st, `Помирились за ${secs} с, нить порвалась ${snaps} ${plural(snaps, "раз", "раза", "раз")}. Три звезды: не больше одного обрыва и до 80 с.`);
+    done(st, `Помирились за ${secs} с, нить порвалась ${snaps} ${plural(snaps, "раз", "раза", "раз")}.`);
   }
   area.__storm = { L, R, halves, get seatY(){ return seatY; }, get stage(){ return stage; }, get succ(){ return succ; }, get snaps(){ return snaps; }, get alive(){ return alive; }, get t(){ return t; },
     get src(){ return chest(src()); }, get dst(){ return chest(dst()); }, get thread(){ return th; }, get dark(){ return dark; } };
