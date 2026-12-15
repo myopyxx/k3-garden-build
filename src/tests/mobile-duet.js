@@ -168,6 +168,8 @@ async function laser(p){
   await p.waitForSelector('#result.on');
   const result=await p.evaluate(()=>[S.stars[10],S.duet.passes,S.event,S.duet.heart]);
   assert.ok(result[0]===3 && result[1]>=3 && result[2]==='quarrel' && result[3]===true,JSON.stringify(result));
+  assert.ok(await p.evaluate(()=>findPrint("heart")?.light.length===24 && !!findPrint("loop")));
+  assert.ok(await p.locator('#rPrint').isVisible());
   assert.ok(await p.evaluate(async()=>{
     const records=await progress.parse(await progress.encode());
     const profile=records[KEY];

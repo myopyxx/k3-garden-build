@@ -1,0 +1,87 @@
+/* На тропе нижняя часть поля остаётся доступной над индикатором «Домой». */
+.garea[data-level="7"]{margin-bottom:env(safe-area-inset-bottom)}
+.crossing{position:absolute;bottom:10px;left:0;right:0;z-index:3;display:grid;grid-template-columns:1fr 1fr;justify-items:center;gap:6px 0}
+.crossing[hidden]{display:none}
+.crossing button{display:flex;align-items:center;justify-content:center;gap:9px;width:86%;min-height:48px;
+  color:#fff1d2;background:#271e3e;border:1px solid #bfdefa99;border-radius:26px;font:600 14px/1.35 var(--ui)}
+.crossing button span{font:500 24px/1 system-ui;color:#bce6ff}
+.crossing button:nth-child(2){border-color:#ffce84aa}
+.crossing button:nth-child(2) span{color:#ffdc91}
+.crossing button[aria-pressed=true]{background:#53365b;border-color:#fff1d2}
+.crossing button:active{transform:scale(.97)}
+.crossing button:disabled{background:#27283c;color:#dbf8e0}
+.crossing i{grid-column:1/-1;width:84%;height:2px;background:#ffe19d;border-radius:4px}
+.crossing button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* В саду след живёт в просвете между луной и репликами. */
+#skyPrint{position:absolute;z-index:3;top:calc(env(safe-area-inset-top) + 60px);
+  left:50%;transform:translateX(-50%);width:105px;height:58px;color:#ffdc91;touch-action:manipulation}
+#skyPrint[hidden],.stage:not(.home-on) #skyPrint,.app.moonpill #skyPrint,.app.asking #skyPrint,
+.app.toasting #skyPrint,.app.epi-rise #skyPrint,.app.sheet-on #skyPrint,.app.wd #skyPrint{display:none}
+#skyPrint.dew{color:#cbf5ff}
+body.day #skyPrint{color:#502144}
+body.day #skyPrint.dew{color:#123d5c}
+.print-sign{display:block;width:100%;height:100%;stroke:currentColor;stroke-width:4;stroke-linecap:round;
+  stroke-linejoin:round;fill:none;overflow:visible}
+#skyPrint .print-sign{stroke-width:1.6;filter:drop-shadow(0 0 4px currentColor)}
+#skyPrint .print-sign path:first-child{opacity:.68}
+#skyPrint circle{fill:currentColor;stroke:none}
+#skyPrint .print-sign,.twinkle{pointer-events:none}
+#skyPrint:active .print-sign{transform:scale(.94)}
+.twinkle{stroke-linecap:round;stroke-width:5;stroke:#fff5cb;stroke-dasharray:4 96;animation:drawSpark 3.2s ease-in-out infinite}
+@keyframes drawSpark{from{stroke-dashoffset:4;opacity:0}12%,80%{opacity:1}to{stroke-dashoffset:-96;opacity:0}}
+#albumPrints{margin-bottom:20px}
+.print-link{color:#ffefcf;min-height:58px;width:100%;display:flex;align-items:center;gap:14px;text-align:left;
+ border-radius:20px;padding:8px 14px;background:linear-gradient(112deg,#583550,#372544 65%,#30213c);box-shadow:inset 0 0 0 1px #ffdfa443}
+.print-link[hidden]{display:none}
+.print-link .print-sign{width:53px;height:34px;color:#ffdb91;flex-shrink:0;filter:drop-shadow(0 0 4px #ffbc6566)}
+.print-link strong,.print-link small{display:block;text-wrap:pretty}
+.print-link small{font:500 13px/1.35 -apple-system,system-ui,sans-serif;color:#f5dcca}
+.print-link strong{font:600 14px/1.5 var(--ui)}
+.print-link i{margin-left:auto;font:300 28px/1 system-ui}
+.diary-print{min-height:44px;padding:6px 0;color:#ffdc9c;font:600 13px/1.35 var(--ui)}
+.print-link:active,.diary-print:active,.print-on button:active{filter:brightness(1.25);transform:scale(.97)}
+.viewer.print-on{
+  z-index:75;-webkit-backdrop-filter:none;backdrop-filter:none;
+  --paper-ink:#fff5e0;--paper-gold:#ffdc94;--paper-bed:#382846;
+  padding:max(env(safe-area-inset-top),12px) 16px max(env(safe-area-inset-bottom),14px);
+  grid-template-rows:auto minmax(0,1fr) auto auto auto;gap:10px;justify-content:center;
+  grid-template-columns:min(100%,396px);align-items:center;
+  background:radial-gradient(ellipse at 50% 35%,#482b46,#21172e 64%,#130c1a);color:var(--paper-ink);
+  overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+}
+.print-on header,.print-on footer,.print-phase,.print-shelf{width:100%;display:flex;align-items:center;justify-content:space-between}
+.print-on button{color:inherit;min-height:44px;min-width:44px;border-radius:22px;display:flex;gap:9px;justify-content:center;align-items:center;
+  font:500 13px/1.4 var(--ui);background:var(--paper-bed);touch-action:manipulation}
+.print-on .ico{width:21px;height:21px;stroke-width:1.75;flex-shrink:0}
+.print-on header{gap:16px}
+.print-phase{width:auto;gap:3px;padding:0 3px;border-radius:25px;background:#1a1027}
+.print-phase button{background:none;min-width:88px;padding:0 12px}
+.print-phase [aria-pressed=true]{background:#63445d;box-shadow:inset 0 0 0 1px #ffefa963}
+.print-window{width:100%;height:100%;min-height:0;display:flex;align-items:center;justify-content:center}
+.print-paper{height:min(100%,156vw);aspect-ratio:9/16;position:relative;
+  border-radius:17px;overflow:hidden;background:#261833;box-shadow:0 12px 30px #12091a88}
+.print-paper canvas,.print-shimmer{position:absolute;inset:0;width:100%;height:100%}
+.print-shimmer{fill:none;stroke-width:2;filter:drop-shadow(0 0 4px #ffcf6a);pointer-events:none}
+.print-shimmer .twinkle{stroke-width:3;animation-iteration-count:2;animation-fill-mode:forwards}
+.print-shelf{gap:5px}
+.print-shelf button{width:16%;border-radius:14px;padding:5px;color:var(--paper-gold);box-shadow:inset 0 0 0 1px #ffe4c221}
+.print-shelf button[aria-pressed=true]{color:#52263d;background:var(--paper-gold)}
+.print-shelf .print-sign{width:100%;height:30px;stroke-width:7}
+.print-shelf .locked{color:#dacae1;background:#2c1e39}
+.print-shelf .hinted{box-shadow:inset 0 0 0 1px var(--paper-gold)}
+.print-on .print-hint{min-height:36px;margin:0;color:#f9e3d6;text-align:center;text-wrap:balance;font:500 14px/1.28 -apple-system,system-ui,sans-serif}
+.print-on footer{gap:10px}
+.print-on footer button{font-weight:600;min-height:50px;padding:6px 12px}
+.print-on .print-pin{flex:1}
+.print-on .print-share{background:var(--paper-gold);color:#441d34;flex:1.8}
+.print-on .print-share:disabled{opacity:.65}
+:is(#skyPrint,.print-link,.diary-print,.print-on button):focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (max-height:700px){.viewer.print-on{gap:6px}}
+@media (max-height:540px){.viewer.print-on{grid-template-rows:auto 278px auto auto auto}}
+@media (max-width:350px){.viewer.print-on{padding-inline:10px}.print-shelf{gap:3px}
+ .print-on footer button{font-size:12px;padding:4px 8px}#skyPrint{height:46px}}
+@media (prefers-reduced-motion:reduce){
+ .viewer.print-on{animation:none}
+ .twinkle{display:none}#skyPrint:active .print-sign,.print-on button:active{transform:none}
+}

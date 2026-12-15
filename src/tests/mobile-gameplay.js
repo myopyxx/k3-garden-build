@@ -102,7 +102,14 @@ async function play({n, mode}) {
     }
     if (n === 7) {
       const s = area.__sun, x = s.START + s.SPEED*s.t;
-      const target = mode === 'guide' ? (x<590 || (x>1550 && x<2140) ? 24 : 367) : mode;
+      if (mode==='guide' && s.crossing.active){
+        if(s.crossing.first<0) area.querySelector('.crossing button:last-of-type').click();
+        else if(!s.crossing.both) area.querySelector('.crossing button:first-of-type').click();
+        prev=0;
+        window.tick(40);
+        continue;
+      }
+      const target = mode === 'guide' ? (x<590 || (x>1255 && x<2140) ? 24 : 367) : mode;
       if (t >= 200 && prev !== target) { touch('down',target); touch('up',target); prev=target; }
     }
     if (n === 9) {
@@ -166,6 +173,12 @@ async function gameplay(p) {
     if (stars) assert.ok(r.delta>0, msg);
     else assert.equal(r.delta, 0, msg);
     if (n===9) assert.deepEqual(r.shots.map(v=>Math.round(v*100)), stars ? [100,100,100] : [0,0,0], msg);
+    if ([7,9,10].includes(n)){
+      const expected={7:"sun",9:"cat",10:"loop"}[n];
+      assert.equal(await p.locator('#rPrint').isVisible(),stars>0,msg);
+      assert.equal(await p.evaluate(id=>!!findPrint(id),expected),stars>0,msg);
+      if (n===9 && stars) assert.equal(await p.evaluate(()=>findPrint('film').light.length),24);
+    }
     if (mode==='double') assert.ok(r.score[0]>=4, msg);
     if (n===10) assert.equal(r.event || null, stars ? 'quarrel' : null, msg);
     console.log(n, mode, r.stars, r.text);

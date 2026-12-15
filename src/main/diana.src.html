@@ -2150,6 +2150,7 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
 /*garden:garden.css*/
 /*garden:desktop.css*/
 /*garden:duet.css*/
+/*garden:keepsakes.css*/
 </style>
 </head>
 <body>
@@ -2233,6 +2234,7 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
       <div class="vignette"></div>
       <div class="grain"></div>
     </div>
+    <button id="skyPrint" type="button" hidden></button>
 
     <div class="views">
       <section class="view on" id="v-home" aria-label="Котики">
@@ -2300,6 +2302,7 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
         <div class="title">Альбом</div>
         <div class="sub">снимки и воспоминания</div>
         <div class="group" id="diaryG"></div>
+        <div id="albumPrints" hidden></div>
         <div id="arenaMemory" hidden>
           <button type="button" class="arena-film" id="arenaFilm">
             <span class="arena-film-print" aria-hidden="true"></span>
@@ -2385,6 +2388,7 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
         <div id="rReward" class="reward" hidden><svg class="icf cur"><use href="#i-drop"/></svg><span class="num" id="rDrops">+0</span></div>
         <div class="rbtns">
           <button class="btn" id="rNext">Дальше</button>
+          <button type="button" class="print-link" id="rPrint" hidden></button>
           <button class="btn ghost" id="rBonus" hidden>Бонус: ещё 10 секунд</button>
           <div class="rsub"><button class="btn ghost" id="rAgain"><svg class="ico"><use href="#i-replay"/></svg><span>Ещё раз</span></button><button class="btn ghost" id="rHome"><svg class="ico"><use href="#i-cat"/></svg><span>На главную</span></button></div>
         </div>
@@ -4320,7 +4324,7 @@ const LEVELS = [
   {n:4, e:"📜",tag:"Дневники вампира",t:"Можно или нельзя",s:"правила вампирской жизни падают сверху. Разложи",     run:lvlRules},
   {n:5, e:"🌲",tag:"Сумерки",         t:"Лес Форкса",      s:"Лапуля бежит через лес и прыгает через брёвна",       run:lvlForks},
   {n:6, e:"🌹",tag:"Сумерки",         t:"Поляна",          s:"розы, колючие розы и ночные воришки",                run:lvlGarden},
-  {n:7, e:"☀️",tag:"Дневники вампира",t:"Без кольца",      s:"ведёшь солнце, чтобы Лапуля шла в тени",              run:lvlSun},
+  {n:7, e:"☀️",tag:"Дневники вампира",t:"Без кольца",      s:"спрячь Лапулю в тени и поймай два отражения",           run:lvlSun},
   {n:8, e:"🎭",tag:"Дневники вампира",t:"Маскарад",        s:"слушай сердца гостей и найди, кто не дышит",          run:lvlMask},
   {n:9, e:"📷",tag:"Финал сезона",    t:"Длинная выдержка",s:"рисуй светом на ночной фотографии",                   run:lvlShot},
   {n:10,e:"🔴",tag:"Ивент · ссора",   t:"Лазерная точка",  s:"две кошки, один след. Передавай огонёк",               run:lvlLaser},
@@ -4566,6 +4570,7 @@ function scratchDevelop(f, ph, backs, onDone){
 }
 function renderAlbum(){
   renderArenaMemory(); renderDiaryCard(); renderSnaps();
+  renderPrintShelf($("#albumPrints"));
   const box = $("#polas"); box.innerHTML = ""; const have = totalStars();
   const W = Math.round((gardenLayout.matches ? (box.clientWidth-18)/2 : box.clientWidth || 358)*1.08), Y0 = 6, SAG = 30;
   const wireY = t => (1-t)*(1-t)*Y0 + 2*(1-t)*t*(Y0 + SAG*2) + t*t*Y0;
@@ -4899,6 +4904,7 @@ function showView(id){
   if (id === "v-wardrobe" && !S.splitWear) id = "v-home";
   const prevV = showView.last;
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === id));
+  if (id==="v-home") renderSkyPrint();
   updateGardenNav(); moveInd();
   $("#stage").classList.toggle("home-on", id === "v-home"); camTo(id);
   { const ord = ["v-home", "v-wardrobe", "v-map", "v-album", "v-awards"], d = ord.indexOf(id) - ord.indexOf(showView.last || id); showView.last = id;
@@ -5338,6 +5344,7 @@ function diaryLines(e, first){
   const L = [], P = (k, t) => t && L.push({k, t}), d = new Date(e.t), h = d.getHours(), hm = h + ":" + String(d.getMinutes()).padStart(2, "0");
   const raz = n => n + " " + plural(n, "раз", "раза", "раз");
   if (first) P("first", "Завела дневник. Пишу лапой, поэтому коротко.");
+  for(const id of e.prints||[]) if(printKind(id)) P("print_"+id,printKind(id).note);
   if (h >= 23 || h < 5) P("late", `Ты пришла в ${hm}. Я как раз проснулась.`);
   else if (h < 9) P("early", `Ты пришла в ${hm}, я ещё спала.`);
   if (e.season) P("s_" + e.season, {hw: "Хэллоуин, мой праздник.", ny: "Новый год. Я загадала, чтобы ты приходила почаще.",
@@ -5488,6 +5495,9 @@ function openDiary(){
   openSheet("Дневник Алисы", body => {
     const content = document.createElement("div");
     content.className = "diary-content";
+    const shelf=document.createElement("div");
+    renderPrintShelf(shelf);
+    if(!shelf.hidden) content.append(shelf);
     const box = document.createElement("div"); box.className = "diary";
     content.appendChild(moonDial((k, d) => {
       box.querySelectorAll(".dday.vsel").forEach(x => x.classList.remove("vsel"));
@@ -5506,6 +5516,14 @@ function openDiary(){
         if (n && (key === "earRequest" || key === "concert" || (key.startsWith("vg_") ? notes < 3 : notes < 2 && hashStr(k + key) % 10 < 5))){       /* у сценок пометка Лапули всегда */ notes++; const m = document.createElement("span"); m.className = "lnote"; m.textContent = n;
           m.style.setProperty("--r", ((hashStr(key + k) % 7) - 3) * .9 + "deg"); p.appendChild(m); }
       });
+      for (const id of S.diary[k].prints||[]) {
+        if(!findPrint(id)) continue;
+        const link=document.createElement("button");
+        link.className="diary-print";
+        link.textContent="✦  "+printKind(id).title;
+        link.onclick=()=>openPrint(id,link);
+        day.append(link);
+      }
       box.appendChild(day);
     });
     if (S.concertMemory){
@@ -5674,6 +5692,9 @@ function dataBlob(src){ const [h, b64] = src.split(","), bin = atob(b64), a = ne
 function shareSnap(s){
   const file = new File([dataBlob(s.src)], "alisa-i-lapula.jpg", {type: "image/jpeg"});
   try { if (navigator.canShare && navigator.canShare({files: [file]})){ navigator.share({files: [file]}).catch(() => {}); return; } } catch(e){}
+  downloadPhoto(file);
+}
+function downloadPhoto(file){
   const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 }
@@ -6076,6 +6097,7 @@ function makePink(sec){
   return buf;
 }
 function applyWeather(){
+  renderSkyPrint();
   const w = reduced() ? "" : weatherNow(); let L = $("#wx");
   if (!L){ L = document.createElement("div"); L.id = "wx"; L.className = "wx"; L.setAttribute("aria-hidden", "true"); $("#motes").before(L); }
   app.classList.toggle("rainy", w === "rain"); app.classList.toggle("snowy", w === "snow");
@@ -6704,7 +6726,7 @@ function starHint(n, stars){
     case 4: return [`Верно разложи хотя бы ${SORT_MIN} карточек.`, "Допусти не больше трёх ошибок.", "Разложи все карточки без ошибок."][stars];
     case 5: return stars ? `Добеги до финиша и поймай ${stars === 1 ? 6 : 10} рыбок.` : "Перепрыгни брёвна и сохрани хотя бы одно сердце.";
     case 6: return stars ? `Собери ${stars === 1 ? GARDEN2 : GARDEN3} роз за раунд.` : "Продержись 40 секунд. Не буди летучих мышей.";
-    case 7: return stars ? `Проведи на солнце не больше ${stars === 1 ? "3,5" : "1,2"} с.` : "Начни с солнца слева. У низкой крыши переведи его вправо.";
+    case 7: return ["Собери 4 огонька. Начни с солнца слева. У низкой крыши переведи его вправо.", "Собери 5 огоньков и проведи на солнце не больше 5 с.", "Собери все 6 огоньков. На солнце можно провести до 2,5 с."][stars];
     case 8: return ["Найди гостей в трёх раундах. Сравни пульс над головами.", "На балу можно ошибиться только один раз.", "Не ошибись ни разу за три раунда."][stars];
     case 9: return `Набери в среднем ${SHOT_GOALS[stars]}%. Отпускай, когда огонёк сходит с линии.`;
     case 10: return [`Дай Алисе поймать движущуюся точку ${LASER_NEED} раза.`, "Нужны 6 поимок Алисой и одна передача.", "Алисе нужно 8 поимок. Сделай 3 передачи в обе стороны."][stars];
@@ -6718,6 +6740,13 @@ function finish(stars, text, recorded, bonus = 0, {onBonus, namedNext = false} =
   const panel = $("#result"), tok = gameTok, epoch = ++resultEpoch;
   const visibleResult = () => tok === gameTok && epoch === resultEpoch && panel.classList.contains("on");
   const n = current.n, {reward, extra} = recorded || recordLevel(stars);
+  const printButton=$("#rPrint");
+  printButton.hidden=true; printButton.onclick=null;
+  const print=$("#garea").keepsake;
+  if(stars && print && !recorded && !gardenLayout.matches){
+    const freshPrint=recordPrint(print,stars);
+    paintPrintLink(printButton,print.id,freshPrint?"Новая открытка":"Открытка из сада");
+  }
   if (bonus) text += " За дополнительные секунды: +" + bonus + " капель.";
   $("#rTitle").textContent = stars === 0 ? "Почти" : stars === 3 ? "Идеально" : "Пройдено";
   $("#rText").textContent = (text || "") + extra;
@@ -7976,8 +8005,10 @@ function shutterSnd(open){
 function duckMusic(on){ if (!ctx || !musicBus || !Music.playing) return; musicBus.gain.setTargetAtTime(on ? musicVol*.22 : musicVol, ctx.currentTime, .25); }
 
 /* ---------- 7: без кольца (ведёшь солнце, Лапуля идёт в тени) ---------- */
+/*garden:crossing.js*/
 function lvlSun(area, done){
   const C = setupCanvas(area), {cv, g} = C;
+  const crossing = sunCrossing(area,C);
   const D2R = Math.PI/180, AMIN = 14*D2R, AMAX = 166*D2R, OMEGA = 118*D2R, SPEED = 72;
   const BURN_UP = perk("shades", 7) ? .29 : .42, BURN_DOWN = .1, START = -70, END = 2580;
   const objs = [];
@@ -8021,21 +8052,21 @@ function lvlSun(area, done){
 
   let a = 90*D2R, target = a, t = 0, burn = 0, expT = 0, alive = false, ended = false, last = 0, raf, exposed = false, flash = 0;
   const GRACE = setOn("day") ? 1.2 : 0; let sunT = 0;
-  /* на середине пути небо на 6 с затягивает туча: солнце не жжёт, ожог остывает вдвое быстрее. Одна передышка перед рывком к дому */
-  const STORM_AT = START + (END - START)*.5, STORM_DUR = 6; let storm = -1;      /* -1 ещё не было, 0..STORM_DUR идёт, 99 прошла */          /* сет «Дневные Бродяги»: первые 1,2 с на солнце не жгут */
+  // Шесть секунд на отражения, ещё две на передачу солнца обратно.
+  const STORM_AT = START + (END - START)*.5, STORM_DUR = 8; let storm = -1;
   const smoke = [];
   let smokeClock = 0;
   let hissL = { set(){}, stop(){} };
   const catX = () => Math.min(END, START + SPEED*t);
   const cues = [
     [firstArch - 16, "Солнце к правому краю →"],
-    [STORM_AT + SPEED*3.4, "← Пока туча здесь, сдвинь солнце влево"],
     [lastArch - 16, "Солнце к правому краю →"]
   ];
   const upd = () => stat("🔥", Math.round(burn*100) + "%", "🏠", Math.round((catX()-START)/(END-START)*100) + "%");
   upd();
   const setT = e => {
     const r = cv.getBoundingClientRect();
+    if (crossing.active){ crossing.steer(e.clientX-r.left<r.width/2 ? 0 : 1); return; }
     // Крайние тени доступны без жеста от самой рамки Safari.
     const inset = e.pointerType === "touch" ? Math.min(34, r.width*.09) : 0;
     const k = Math.max(0, Math.min(1, (e.clientX - r.left - inset)/(r.width - 2*inset)));
@@ -8044,7 +8075,12 @@ function lvlSun(area, done){
   const pd = e => { if (e.target.closest && e.target.closest(".overlay")) return; setT(e); };
   const pm = e => { if (alive) setT(e); };
   cv.addEventListener("pointerdown", pd); cv.addEventListener("pointermove", pm);
-  const kd = e => { if (e.key === "ArrowLeft") target = Math.min(AMAX, a + 40*D2R); if (e.key === "ArrowRight") target = Math.max(AMIN, a - 40*D2R); };
+  const kd = e => {
+    if (!alive || levelTime.paused || !["ArrowLeft","ArrowRight"].includes(e.key)) return;
+    if (crossing.active) return crossing.steer(e.key==="ArrowLeft"?0:1);
+    if (e.key === "ArrowLeft") target = Math.min(AMAX, a + 40*D2R);
+    if (e.key === "ArrowRight") target = Math.max(AMIN, a - 40*D2R);
+  };
   addEventListener("keydown", kd);
   const hint = document.createElement("div"); hint.className = "ghint"; hint.textContent = gardenLayout.matches ? "Веди курсор или нажимай ← и →" : "← Сдвинь солнце к левому краю"; area.appendChild(hint);
 
@@ -8110,7 +8146,7 @@ function lvlSun(area, done){
   function draw(dt = 0){
     geo();
     const W = C.W, H = C.H, x = catX();
-    const camX = Math.min(END + 120 - W*.62, x - W*.34);
+    const camX = Math.min(END + 120 - W*.62, x - W*crossing.pos);
     const e = Math.sin(a), k = Math.max(0, Math.min(1, (e - .24)/.76)), sunRight = a < Math.PI/2;
     const [sx, sy] = sunPos(a);
     // Пока палец ведёт солнце, рисуем напрямую. В установившемся положении переиспользуем небо.
@@ -8146,7 +8182,13 @@ function lvlSun(area, done){
     [[.55, 10, .1], [.9, 22, .06], [1.35, 6, .14], [1.7, 34, .04]].forEach(([m, r, al]) => { g.fillStyle = `rgba(255,236,200,${al})`; g.beginPath(); g.arc(sx + fx*m, sy + fy*m, r, 0, 7); g.fill(); });
     // дуга-подсказка и цель
     g.strokeStyle = "rgba(255,255,255,.12)"; g.setLineDash([2, 8]); g.lineWidth = 2; g.beginPath(); g.arc(cxS, G, R, Math.PI + AMIN, 2*Math.PI - AMIN); g.stroke(); g.setLineDash([]);
-    if (Math.abs(target - a) > .02){ const [tx, ty] = sunPos(target); g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = 1.5; g.beginPath(); g.arc(tx, ty, 11, 0, 7); g.stroke(); }
+    if (crossing.active){
+      // Алиса подхватила солнце. Защитный свет отделяет её от тёмной тучи.
+      const xx=Math.max(46,Math.min(W-46,sx)), yy=Math.min(G*.56,Math.max(G*.40,sy-66));
+      g.save();g.fillStyle="#cab6e7";g.beginPath();g.ellipse(xx,yy,43,9,0,0,Math.PI*2);g.fill();
+      g.strokeStyle="#ffe396";g.setLineDash([3,5]);g.beginPath();g.moveTo(xx,yy+6);g.lineTo(sx,sy);g.stroke();g.restore();
+      drawCatCanvas(g,xx,yy-20,CONFIG.alisa,.73);
+    } else if (Math.abs(target - a) > .02){ const [tx, ty] = sunPos(target); g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = 1.5; g.beginPath(); g.arc(tx, ty, 11, 0, 7); g.stroke(); }
     // дальние холмы и деревья
     g.fillStyle = mixHex("#5d3b63", "#7d8fb0", k); g.beginPath(); g.moveTo(0, G);
     for (let px=0; px<=W+8; px+=8) g.lineTo(px, G - 40 - hill(px + camX*.15, 1)); g.lineTo(W, G); g.fill();
@@ -8181,7 +8223,7 @@ function lvlSun(area, done){
       shadowEdge(lo,1); shadowEdge(hi,-1);
     });
     /* превью: куда ляжет ближайшая к Лапуле тень, когда солнце доедет до цели. Пунктир на тропе и луч от вершины препятствия */
-    if (alive && Math.abs(target - a) > .03){
+    if (alive && !crossing.active && Math.abs(target - a) > .03){
       const kt = cot(target); let best = null, bd = 1e9;
       objs.forEach(o => o.polys.forEach(p => { const [lo, hi] = proj(p, kt), d = x < lo ? lo - x : x > hi ? x - hi : 0; if (hi - camX > -40 && lo - camX < W + 40 && d < bd){ bd = d; best = {lo, hi, p}; } }));
       if (best){ const lo = best.lo - camX, hi = best.hi - camX;
@@ -8194,13 +8236,29 @@ function lvlSun(area, done){
     // объекты
     const rimCol = rgba(k < .5 ? "#ffb27a" : "#fff4d6", .9);
     objs.forEach(o => drawObj(o, camX, sunRight, rimCol));
+    // У горизонта диск мог целиком скрыться за деревом. Указатель остаётся над силуэтом.
+    if (sy>G-170){
+      g.save();
+      const aura=g.createRadialGradient(sx,sy,7,sx,sy,39);
+      aura.addColorStop(0,"#ffdf9de0");aura.addColorStop(1,"#ffb45200");
+      g.fillStyle=aura;g.fillRect(sx-39,sy-39,78,78);
+      g.fillStyle="#fff6c4";g.beginPath();g.arc(sx,sy,11,0,Math.PI*2);g.fill();
+      g.lineWidth=1.5;g.strokeStyle="#ffe5ab";g.beginPath();g.arc(sx,sy,16,0,Math.PI*2);g.stroke();
+      g.restore();
+    }
+    crossing.draw(camX,G,storm);
     // Лапуля
     const cx = x - camX, bob = alive ? Math.abs(Math.sin(t*9))*3 : 0;
     if (exposed && sunT <= GRACE){ g.strokeStyle = "rgba(255,226,150,.85)"; g.lineWidth = 3; g.lineCap = "round"; g.beginPath(); g.arc(cx - 6, G - 22, 40, -Math.PI/2, -Math.PI/2 + 6.283*(1 - sunT/GRACE)); g.stroke(); }
     if (exposed && sunT > GRACE) heatGlow(cx,G-28);
     g.save(); g.translate(0, -bob);
     g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(cx, G + 2 + bob, 30, 5, 0, 0, 7); g.fill();
-    drawStride(g,cx,G,alive ? t*9 : 0,false,true);
+    if (crossing.glow>=0 && t-crossing.glow<.48 && !reduced()){
+      g.fillStyle="rgba(255,223,137,"+(.48-(t-crossing.glow))+")";
+      g.beginPath();g.arc(cx,G-25,37+(t-crossing.glow)*19,0,Math.PI*2);g.fill();
+    }
+    g.translate(cx,0);g.scale(crossing.facing,1);
+    drawStride(g,0,G,alive ? t*9 : 0,false,true);
     g.restore();
     // дым
     for (let i = smoke.length - 1; i >= 0; i--){ const p = smoke[i]; p.l -= dt; if (p.l <= 0){ smoke.splice(i, 1); continue; }
@@ -8226,13 +8284,17 @@ function lvlSun(area, done){
     const dt = Math.min(.04, (now - last)/1000); last = now;
     if (alive){
       t += dt;
-      const da = target - a, step = OMEGA*dt; a += Math.abs(da) <= step ? da : Math.sign(da)*step;
       const x = catX();
-      if (storm === -1 && x >= STORM_AT){ storm = 0; flashBanner(area, "Набежала туча. Можно передохнуть", 2600); if (ensureRunning()) noise({type: "lowpass", freq: 180, Q: .7, envOpts: {a: .3, d: 1.5, peak: .07}}); haptic([8, 60, 8]); }
+      if (storm === -1 && x >= STORM_AT){ storm = 0; if (ensureRunning()) noise({type: "lowpass", freq: 180, Q: .7, envOpts: {a: .3, d: 1.5, peak: .07}}); haptic([8, 60, 8]); }
       else if (storm >= 0 && storm < STORM_DUR){ storm += dt; if (storm >= STORM_DUR) storm = 99; }
       const stormy = storm >= 0 && storm < STORM_DUR;
+      const replay = crossing.step(t,dt,storm,(a-AMIN)/(AMAX-AMIN));
+      const da = (replay===null ? target : AMIN+replay*(AMAX-AMIN)) - a, step = OMEGA*dt;
+      a += Math.abs(da) <= step ? da : Math.sign(da)*step;
+      if(t>=3.5 && hint.isConnected) hint.remove();
       if (cues.length && x >= cues[0][0]) flashBanner(area, cues.shift()[1], 2300);
       exposed = !(stormy || shadedAt(x, a) || cloudCover(t, a));
+      crossing.shade(x,dt,t,!exposed,a);
       sunT = exposed ? sunT + dt : 0; const burning = exposed && sunT > GRACE;
       if (burning){ burn += BURN_UP*dt; expT += dt; } else if (!exposed) burn = Math.max(0, burn - BURN_DOWN*dt*(stormy ? 2 : 1));
       hissL.set(burning ? .05 + burn*.05 : 0);
@@ -8247,16 +8309,20 @@ function lvlSun(area, done){
     if (ended) return; ended = true; alive = false; hissL.stop(); upd(); exposed = false; draw();
     if (!ok){ shake(area, 9); return levelTime.delay(() => done(0, "Лапуля перегрелась и вернулась в тень."), 500); }
     flash = 1; snd.collect(true);
-    const st = expT <= 1.2 ? 3 : expT <= 3.5 ? 2 : 1;
+    const count=crossing.count;
+    const st = count<4 ? 0 : count===6 && expT<=2.5 ? 3 : count>=5 && expT<=5 ? 2 : 1;
     const secs = expT.toFixed(1).replace(".", ",");
-    levelTime.delay(() => done(st, "Лапуля дошла до дома Сальваторе. На солнце: " + secs + " с."), 700);
+    levelTime.delay(() => {
+      if(st) area.keepsake={id:crossing.both && crossing.first===0?"moon":"sun",light:crossing.glints,score:count};
+      done(st, "Лапуля у дома Сальваторе. Огоньков — " + count + " из 6. На солнце " + secs + " с.");
+    }, 700);
   }
   const drawPreview = () => { if (!alive && !ended) draw(); };
   drawPreview();
   C.layout = () => {geo(); draw();};
-  area.__sun = { shadedAt, cloudCover, SPEED, START, END, AMIN, AMAX, OMEGA, get a(){ return a; }, get t(){ return t; }, get alive(){ return alive; }, setTarget(v){ target = Math.max(AMIN, Math.min(AMAX, v)); }, get expT(){ return expT; } };
-  intro(area, LEVELS[6], "Веди солнце по небу, чтобы Лапуля шла в тени. Начни у левого края. Под низкими крышами успей перевести солнце на другую сторону.", () => {
-    alive = true; hissL = hissLoop(); hint.animate([{opacity:1}, {opacity:0}], {duration:900, delay:3500, fill:"forwards"});
+  area.__sun = { crossing, shadedAt, cloudCover, SPEED, START, END, AMIN, AMAX, OMEGA, get a(){ return a; }, get t(){ return t; }, get alive(){ return alive; }, setTarget(v){ target = Math.max(AMIN, Math.min(AMAX, v)); }, get expT(){ return expT; } };
+  intro(area, LEVELS[6], "Сдвинь солнце влево. В тени Лапуля собирает огоньки. Под крышей меняй сторону. Когда придёт туча, коснись обоих отражений. Нужно 4 огонька из 6.", () => {
+    alive = true; hissL = hissLoop();
     raf = levelTime.frame(tt => { last = tt; frame(tt); });
   });
   // В заставке сцена неподвижна. Следующий кадр запустит intro при входе в уровень.
@@ -8555,6 +8621,7 @@ function lvlMask(area, done){
 const SHOT_GOALS = [36, 56, 74];
 function lvlShot(area, done){
   const C = setupCanvas(area), {cv, g} = C;
+  const exposures=[];
   const strip = document.createElement("div"); strip.className = "shotstrip"; area.appendChild(strip);
   const slots = [0,1,2].map(i => { const s = document.createElement("div"); s.className = "shotslot"; s.innerHTML = `<div class="sph"></div><span class="num">кадр ${i+1}</span>`; strip.appendChild(s); return s; });
   const SH = [
@@ -8674,6 +8741,11 @@ function lvlShot(area, done){
     trail.forEach(p => { const k = key(p[0], p[1]); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(p); });
     const near = (x, y, r) => { const cx = Math.floor(x/cell), cy = Math.floor(y/cell); for (let i=-1;i<=1;i++) for (let j=-1;j<=1;j++){ const a = grid.get((cx+i) + "," + (cy+j)); if (a) for (const p of a) if (Math.hypot(p[0] - x, p[1] - y) <= r) return true; } return false; };
     const cov = pts.length ? pts.filter(p => near(p[0], p[1], 10)).length/pts.length : 0;
+    // Сохраняется лишь покрытие трафарета. Изображения и координаты касаний не нужны.
+    exposures[shot]=Array.from({length:24},(_,i)=>{
+      const part=pts.slice(Math.floor(i*pts.length/24),Math.floor((i+1)*pts.length/24));
+      return Math.round(15*part.filter(p=>near(p[0],p[1],10)).length/Math.max(1,part.length));
+    });
     const sg2 = new Map(); pts.forEach(p => { const k = key(p[0], p[1]); if (!sg2.has(k)) sg2.set(k, []); sg2.get(k).push(p); });
     const nearS = (x, y, r) => { const cx = Math.floor(x/cell), cy = Math.floor(y/cell); for (let i=-1;i<=1;i++) for (let j=-1;j<=1;j++){ const a = sg2.get((cx+i) + "," + (cy+j)); if (a) for (const p of a) if (Math.hypot(p[0] - x, p[1] - y) <= r) return true; } return false; };
     const spill = trail.length ? trail.filter(p => !nearS(p[0], p[1], 12)).length/trail.length : 0;
@@ -8704,6 +8776,10 @@ function lvlShot(area, done){
     const pct = scores.map(v => Math.round(v*100));
     const avg = Math.round(pct.reduce((a,b) => a+b, 0)/pct.length);
     const st = SHOT_GOALS.filter(goal => avg >= goal).length;
+    if(st) {
+      const cat=pct[2]>=SHOT_GOALS[2];
+      area.keepsake={id:cat?"cat":"film",light:exposures[cat?2:1],film:exposures[1],score:avg};
+    }
     done(st, "Снимки " + pct.join("% · ") + "%. В среднем " + avg + "%.");
   }
   const STARS = Array.from({length:70}, () => [Math.random(), Math.random()*.7, Math.random()*1.2 + .3, Math.random()*6]);
@@ -8822,6 +8898,7 @@ function lvlLaser(area, done){
   const DUR = 40, PH = [6, 20, 30], GOLD_AT = [13, 25, 35];
   let goldIndex = 0, goldUntil = 0, catches = 0;
   const trail=duetTrail(), DELAY=.8, PASS_WINDOW=2.2;
+  const glints=[];
   let previous="", lastCatch=-10, passes=0, directions=0, echo=null, echoOff=0, heart=null;
   let warned=false, fingerId=null;
   const traceAt = tm => {
@@ -9084,6 +9161,8 @@ function lvlLaser(area, done){
       bound(l);
       // не налезают друг на друга
       const sx = l.x - a.x, sy = l.y - a.y, sd = Math.hypot(sx, sy);
+      if (glints.length<24 && t>=(glints.length+1)*DUR/24)
+        glints.push(Math.round(15*(1-Math.min(1,sd/Math.min(C.W,C.H)))));
       if (sd < 70){
         const push = (70 - sd)/2, ux = sd ? sx/sd : 1, uy = sd ? sy/sd : 0;
         a.x -= ux*push; a.y -= uy*push; l.x += ux*push; l.y += uy*push;
@@ -9117,6 +9196,7 @@ function lvlLaser(area, done){
       if (st){
         keepDuet("passes",passes);
         if (heart) S.duet.heart=true;
+        area.keepsake={id:heart?"heart":"loop",light:glints,score:passes};
       }
       done(st,txt);
     },500);
@@ -9562,6 +9642,8 @@ initMini();
   const b = $("#btnStart"); setTimeout(() => { if (b.isConnected){ const r = b.getBoundingClientRect(); look(r.left + r.width/2, r.top + r.height/2); } }, 2400);
 })();
 /*garden:duet.js*/
+/*garden:postcard-art.js*/
+/*garden:keepsakes.js*/
 function enterGarden(hunt=false){
   const splash = $("#splash");
   if (!splash || splash.classList.contains("off")) return;

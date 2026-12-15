@@ -2677,6 +2677,93 @@ body.day .panoramic #duo .pet .nm::before {
 .duet-choice small{display:block;color:#ffefdf;font:500 13px/1.2 -apple-system,system-ui,sans-serif;margin:2px 0}
 .duet-choice button:active{filter:brightness(1.3)}
 .duet-choice i{width:80%;background:#ffde9a;height:2px;border-radius:2px;margin:2px auto -6px}
+/* На тропе нижняя часть поля остаётся доступной над индикатором «Домой». */
+.garea[data-level="7"]{margin-bottom:env(safe-area-inset-bottom)}
+.crossing{position:absolute;bottom:10px;left:0;right:0;z-index:3;display:grid;grid-template-columns:1fr 1fr;justify-items:center;gap:6px 0}
+.crossing[hidden]{display:none}
+.crossing button{display:flex;align-items:center;justify-content:center;gap:9px;width:86%;min-height:48px;
+  color:#fff1d2;background:#271e3e;border:1px solid #bfdefa99;border-radius:26px;font:600 14px/1.35 var(--ui)}
+.crossing button span{font:500 24px/1 system-ui;color:#bce6ff}
+.crossing button:nth-child(2){border-color:#ffce84aa}
+.crossing button:nth-child(2) span{color:#ffdc91}
+.crossing button[aria-pressed=true]{background:#53365b;border-color:#fff1d2}
+.crossing button:active{transform:scale(.97)}
+.crossing button:disabled{background:#27283c;color:#dbf8e0}
+.crossing i{grid-column:1/-1;width:84%;height:2px;background:#ffe19d;border-radius:4px}
+.crossing button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* В саду след живёт в просвете между луной и репликами. */
+#skyPrint{position:absolute;z-index:3;top:calc(env(safe-area-inset-top) + 60px);
+  left:50%;transform:translateX(-50%);width:105px;height:58px;color:#ffdc91;touch-action:manipulation}
+#skyPrint[hidden],.stage:not(.home-on) #skyPrint,.app.moonpill #skyPrint,.app.asking #skyPrint,
+.app.toasting #skyPrint,.app.epi-rise #skyPrint,.app.sheet-on #skyPrint,.app.wd #skyPrint{display:none}
+#skyPrint.dew{color:#cbf5ff}
+body.day #skyPrint{color:#502144}
+body.day #skyPrint.dew{color:#123d5c}
+.print-sign{display:block;width:100%;height:100%;stroke:currentColor;stroke-width:4;stroke-linecap:round;
+  stroke-linejoin:round;fill:none;overflow:visible}
+#skyPrint .print-sign{stroke-width:1.6;filter:drop-shadow(0 0 4px currentColor)}
+#skyPrint .print-sign path:first-child{opacity:.68}
+#skyPrint circle{fill:currentColor;stroke:none}
+#skyPrint .print-sign,.twinkle{pointer-events:none}
+#skyPrint:active .print-sign{transform:scale(.94)}
+.twinkle{stroke-linecap:round;stroke-width:5;stroke:#fff5cb;stroke-dasharray:4 96;animation:drawSpark 3.2s ease-in-out infinite}
+@keyframes drawSpark{from{stroke-dashoffset:4;opacity:0}12%,80%{opacity:1}to{stroke-dashoffset:-96;opacity:0}}
+#albumPrints{margin-bottom:20px}
+.print-link{color:#ffefcf;min-height:58px;width:100%;display:flex;align-items:center;gap:14px;text-align:left;
+ border-radius:20px;padding:8px 14px;background:linear-gradient(112deg,#583550,#372544 65%,#30213c);box-shadow:inset 0 0 0 1px #ffdfa443}
+.print-link[hidden]{display:none}
+.print-link .print-sign{width:53px;height:34px;color:#ffdb91;flex-shrink:0;filter:drop-shadow(0 0 4px #ffbc6566)}
+.print-link strong,.print-link small{display:block;text-wrap:pretty}
+.print-link small{font:500 13px/1.35 -apple-system,system-ui,sans-serif;color:#f5dcca}
+.print-link strong{font:600 14px/1.5 var(--ui)}
+.print-link i{margin-left:auto;font:300 28px/1 system-ui}
+.diary-print{min-height:44px;padding:6px 0;color:#ffdc9c;font:600 13px/1.35 var(--ui)}
+.print-link:active,.diary-print:active,.print-on button:active{filter:brightness(1.25);transform:scale(.97)}
+.viewer.print-on{
+  z-index:75;-webkit-backdrop-filter:none;backdrop-filter:none;
+  --paper-ink:#fff5e0;--paper-gold:#ffdc94;--paper-bed:#382846;
+  padding:max(env(safe-area-inset-top),12px) 16px max(env(safe-area-inset-bottom),14px);
+  grid-template-rows:auto minmax(0,1fr) auto auto auto;gap:10px;justify-content:center;
+  grid-template-columns:min(100%,396px);align-items:center;
+  background:radial-gradient(ellipse at 50% 35%,#482b46,#21172e 64%,#130c1a);color:var(--paper-ink);
+  overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+}
+.print-on header,.print-on footer,.print-phase,.print-shelf{width:100%;display:flex;align-items:center;justify-content:space-between}
+.print-on button{color:inherit;min-height:44px;min-width:44px;border-radius:22px;display:flex;gap:9px;justify-content:center;align-items:center;
+  font:500 13px/1.4 var(--ui);background:var(--paper-bed);touch-action:manipulation}
+.print-on .ico{width:21px;height:21px;stroke-width:1.75;flex-shrink:0}
+.print-on header{gap:16px}
+.print-phase{width:auto;gap:3px;padding:0 3px;border-radius:25px;background:#1a1027}
+.print-phase button{background:none;min-width:88px;padding:0 12px}
+.print-phase [aria-pressed=true]{background:#63445d;box-shadow:inset 0 0 0 1px #ffefa963}
+.print-window{width:100%;height:100%;min-height:0;display:flex;align-items:center;justify-content:center}
+.print-paper{height:min(100%,156vw);aspect-ratio:9/16;position:relative;
+  border-radius:17px;overflow:hidden;background:#261833;box-shadow:0 12px 30px #12091a88}
+.print-paper canvas,.print-shimmer{position:absolute;inset:0;width:100%;height:100%}
+.print-shimmer{fill:none;stroke-width:2;filter:drop-shadow(0 0 4px #ffcf6a);pointer-events:none}
+.print-shimmer .twinkle{stroke-width:3;animation-iteration-count:2;animation-fill-mode:forwards}
+.print-shelf{gap:5px}
+.print-shelf button{width:16%;border-radius:14px;padding:5px;color:var(--paper-gold);box-shadow:inset 0 0 0 1px #ffe4c221}
+.print-shelf button[aria-pressed=true]{color:#52263d;background:var(--paper-gold)}
+.print-shelf .print-sign{width:100%;height:30px;stroke-width:7}
+.print-shelf .locked{color:#dacae1;background:#2c1e39}
+.print-shelf .hinted{box-shadow:inset 0 0 0 1px var(--paper-gold)}
+.print-on .print-hint{min-height:36px;margin:0;color:#f9e3d6;text-align:center;text-wrap:balance;font:500 14px/1.28 -apple-system,system-ui,sans-serif}
+.print-on footer{gap:10px}
+.print-on footer button{font-weight:600;min-height:50px;padding:6px 12px}
+.print-on .print-pin{flex:1}
+.print-on .print-share{background:var(--paper-gold);color:#441d34;flex:1.8}
+.print-on .print-share:disabled{opacity:.65}
+:is(#skyPrint,.print-link,.diary-print,.print-on button):focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (max-height:700px){.viewer.print-on{gap:6px}}
+@media (max-height:540px){.viewer.print-on{grid-template-rows:auto 278px auto auto auto}}
+@media (max-width:350px){.viewer.print-on{padding-inline:10px}.print-shelf{gap:3px}
+ .print-on footer button{font-size:12px;padding:4px 8px}#skyPrint{height:46px}}
+@media (prefers-reduced-motion:reduce){
+ .viewer.print-on{animation:none}
+ .twinkle{display:none}#skyPrint:active .print-sign,.print-on button:active{transform:none}
+}
 </style>
 </head>
 <body>
@@ -2864,6 +2951,7 @@ body.day .panoramic #duo .pet .nm::before {
       <div class="vignette"></div>
       <div class="grain"></div>
     </div>
+    <button id="skyPrint" type="button" hidden></button>
 
     <div class="views">
       <section class="view on" id="v-home" aria-label="Котики">
@@ -2931,6 +3019,7 @@ body.day .panoramic #duo .pet .nm::before {
         <div class="title">Альбом</div>
         <div class="sub">снимки и воспоминания</div>
         <div class="group" id="diaryG"></div>
+        <div id="albumPrints" hidden></div>
         <div id="arenaMemory" hidden>
           <button type="button" class="arena-film" id="arenaFilm">
             <span class="arena-film-print" aria-hidden="true"></span>
@@ -3016,6 +3105,7 @@ body.day .panoramic #duo .pet .nm::before {
         <div id="rReward" class="reward" hidden><svg class="icf cur"><use href="#i-drop"/></svg><span class="num" id="rDrops">+0</span></div>
         <div class="rbtns">
           <button class="btn" id="rNext">Дальше</button>
+          <button type="button" class="print-link" id="rPrint" hidden></button>
           <button class="btn ghost" id="rBonus" hidden>Бонус: ещё 10 секунд</button>
           <div class="rsub"><button class="btn ghost" id="rAgain"><svg class="ico"><use href="#i-replay"/></svg><span>Ещё раз</span></button><button class="btn ghost" id="rHome"><svg class="ico"><use href="#i-cat"/></svg><span>На главную</span></button></div>
         </div>
@@ -3325,6 +3415,8 @@ const progress = (() => {
   }
   function validateMain(o){
     check(record(o) && count(o.drops) && record(o.stars));
+    if ("keepsakes" in o) check(validPrints(o.keepsakes));
+    if ("gardenPrint" in o) check(o.keepsakes?.some(p=>p.id===o.gardenPrint));
     if ("duet" in o){
       check(record(o.duet));
       for (const k of ["echo","streak","passes"]) if (k in o.duet) check(count(o.duet[k]));
@@ -3343,6 +3435,8 @@ const progress = (() => {
     }
     for(const entry of Object.values(o.diary||{})){
       check(record(entry));
+      if ("prints" in entry) check(Array.isArray(entry.prints) && entry.prints.length<=6 &&
+        entry.prints.every(id=>printKind(id)) && new Set(entry.prints).size===entry.prints.length);
       for(const field of ["ach","duo","jl","sp","vg","mem","ans"]){
         if(field in entry) check(Array.isArray(entry[field]) && entry[field].every(x=>typeof x==="string"));
       }
@@ -5827,7 +5921,7 @@ const LEVELS = [
   {n:4, e:"📜",tag:"Дневники вампира",t:"Можно или нельзя",s:"правила вампирской жизни падают сверху. Разложи",     run:lvlRules},
   {n:5, e:"🌲",tag:"Сумерки",         t:"Лес Форкса",      s:"Лапуля бежит через лес и прыгает через брёвна",       run:lvlForks},
   {n:6, e:"🌹",tag:"Сумерки",         t:"Поляна",          s:"розы, колючие розы и ночные воришки",                run:lvlGarden},
-  {n:7, e:"☀️",tag:"Дневники вампира",t:"Без кольца",      s:"ведёшь солнце, чтобы Лапуля шла в тени",              run:lvlSun},
+  {n:7, e:"☀️",tag:"Дневники вампира",t:"Без кольца",      s:"спрячь Лапулю в тени и поймай два отражения",           run:lvlSun},
   {n:8, e:"🎭",tag:"Дневники вампира",t:"Маскарад",        s:"слушай сердца гостей и найди, кто не дышит",          run:lvlMask},
   {n:9, e:"📷",tag:"Финал сезона",    t:"Длинная выдержка",s:"рисуй светом на ночной фотографии",                   run:lvlShot},
   {n:10,e:"🔴",tag:"Ивент · ссора",   t:"Лазерная точка",  s:"две кошки, один след. Передавай огонёк",               run:lvlLaser},
@@ -6073,6 +6167,7 @@ function scratchDevelop(f, ph, backs, onDone){
 }
 function renderAlbum(){
   renderArenaMemory(); renderDiaryCard(); renderSnaps();
+  renderPrintShelf($("#albumPrints"));
   const box = $("#polas"); box.innerHTML = ""; const have = totalStars();
   const W = Math.round((gardenLayout.matches ? (box.clientWidth-18)/2 : box.clientWidth || 358)*1.08), Y0 = 6, SAG = 30;
   const wireY = t => (1-t)*(1-t)*Y0 + 2*(1-t)*t*(Y0 + SAG*2) + t*t*Y0;
@@ -6509,6 +6604,7 @@ function showView(id){
   if (id === "v-wardrobe" && !S.splitWear) id = "v-home";
   const prevV = showView.last;
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === id));
+  if (id==="v-home") renderSkyPrint();
   updateGardenNav(); moveInd();
   $("#stage").classList.toggle("home-on", id === "v-home"); camTo(id);
   { const ord = ["v-home", "v-wardrobe", "v-map", "v-album", "v-awards"], d = ord.indexOf(id) - ord.indexOf(showView.last || id); showView.last = id;
@@ -6948,6 +7044,7 @@ function diaryLines(e, first){
   const L = [], P = (k, t) => t && L.push({k, t}), d = new Date(e.t), h = d.getHours(), hm = h + ":" + String(d.getMinutes()).padStart(2, "0");
   const raz = n => n + " " + plural(n, "раз", "раза", "раз");
   if (first) P("first", "Завела дневник. Пишу лапой, поэтому коротко.");
+  for(const id of e.prints||[]) if(printKind(id)) P("print_"+id,printKind(id).note);
   if (h >= 23 || h < 5) P("late", `Ты пришла в ${hm}. Я как раз проснулась.`);
   else if (h < 9) P("early", `Ты пришла в ${hm}, я ещё спала.`);
   if (e.season) P("s_" + e.season, {hw: "Хэллоуин, мой праздник.", ny: "Новый год. Я загадала, чтобы ты приходила почаще.",
@@ -7098,6 +7195,9 @@ function openDiary(){
   openSheet("Дневник Алисы", body => {
     const content = document.createElement("div");
     content.className = "diary-content";
+    const shelf=document.createElement("div");
+    renderPrintShelf(shelf);
+    if(!shelf.hidden) content.append(shelf);
     const box = document.createElement("div"); box.className = "diary";
     content.appendChild(moonDial((k, d) => {
       box.querySelectorAll(".dday.vsel").forEach(x => x.classList.remove("vsel"));
@@ -7116,6 +7216,14 @@ function openDiary(){
         if (n && (key === "earRequest" || key === "concert" || (key.startsWith("vg_") ? notes < 3 : notes < 2 && hashStr(k + key) % 10 < 5))){       /* у сценок пометка Лапули всегда */ notes++; const m = document.createElement("span"); m.className = "lnote"; m.textContent = n;
           m.style.setProperty("--r", ((hashStr(key + k) % 7) - 3) * .9 + "deg"); p.appendChild(m); }
       });
+      for (const id of S.diary[k].prints||[]) {
+        if(!findPrint(id)) continue;
+        const link=document.createElement("button");
+        link.className="diary-print";
+        link.textContent="✦  "+printKind(id).title;
+        link.onclick=()=>openPrint(id,link);
+        day.append(link);
+      }
       box.appendChild(day);
     });
     if (S.concertMemory){
@@ -7284,6 +7392,9 @@ function dataBlob(src){ const [h, b64] = src.split(","), bin = atob(b64), a = ne
 function shareSnap(s){
   const file = new File([dataBlob(s.src)], "alisa-i-lapula.jpg", {type: "image/jpeg"});
   try { if (navigator.canShare && navigator.canShare({files: [file]})){ navigator.share({files: [file]}).catch(() => {}); return; } } catch(e){}
+  downloadPhoto(file);
+}
+function downloadPhoto(file){
   const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 }
@@ -7686,6 +7797,7 @@ function makePink(sec){
   return buf;
 }
 function applyWeather(){
+  renderSkyPrint();
   const w = reduced() ? "" : weatherNow(); let L = $("#wx");
   if (!L){ L = document.createElement("div"); L.id = "wx"; L.className = "wx"; L.setAttribute("aria-hidden", "true"); $("#motes").before(L); }
   app.classList.toggle("rainy", w === "rain"); app.classList.toggle("snowy", w === "snow");
@@ -8314,7 +8426,7 @@ function starHint(n, stars){
     case 4: return [`Верно разложи хотя бы ${SORT_MIN} карточек.`, "Допусти не больше трёх ошибок.", "Разложи все карточки без ошибок."][stars];
     case 5: return stars ? `Добеги до финиша и поймай ${stars === 1 ? 6 : 10} рыбок.` : "Перепрыгни брёвна и сохрани хотя бы одно сердце.";
     case 6: return stars ? `Собери ${stars === 1 ? GARDEN2 : GARDEN3} роз за раунд.` : "Продержись 40 секунд. Не буди летучих мышей.";
-    case 7: return stars ? `Проведи на солнце не больше ${stars === 1 ? "3,5" : "1,2"} с.` : "Начни с солнца слева. У низкой крыши переведи его вправо.";
+    case 7: return ["Собери 4 огонька. Начни с солнца слева. У низкой крыши переведи его вправо.", "Собери 5 огоньков и проведи на солнце не больше 5 с.", "Собери все 6 огоньков. На солнце можно провести до 2,5 с."][stars];
     case 8: return ["Найди гостей в трёх раундах. Сравни пульс над головами.", "На балу можно ошибиться только один раз.", "Не ошибись ни разу за три раунда."][stars];
     case 9: return `Набери в среднем ${SHOT_GOALS[stars]}%. Отпускай, когда огонёк сходит с линии.`;
     case 10: return [`Дай Алисе поймать движущуюся точку ${LASER_NEED} раза.`, "Нужны 6 поимок Алисой и одна передача.", "Алисе нужно 8 поимок. Сделай 3 передачи в обе стороны."][stars];
@@ -8328,6 +8440,13 @@ function finish(stars, text, recorded, bonus = 0, {onBonus, namedNext = false} =
   const panel = $("#result"), tok = gameTok, epoch = ++resultEpoch;
   const visibleResult = () => tok === gameTok && epoch === resultEpoch && panel.classList.contains("on");
   const n = current.n, {reward, extra} = recorded || recordLevel(stars);
+  const printButton=$("#rPrint");
+  printButton.hidden=true; printButton.onclick=null;
+  const print=$("#garea").keepsake;
+  if(stars && print && !recorded && !gardenLayout.matches){
+    const freshPrint=recordPrint(print,stars);
+    paintPrintLink(printButton,print.id,freshPrint?"Новая открытка":"Открытка из сада");
+  }
   if (bonus) text += " За дополнительные секунды: +" + bonus + " капель.";
   $("#rTitle").textContent = stars === 0 ? "Почти" : stars === 3 ? "Идеально" : "Пройдено";
   $("#rText").textContent = (text || "") + extra;
@@ -9586,8 +9705,163 @@ function shutterSnd(open){
 function duckMusic(on){ if (!ctx || !musicBus || !Music.playing) return; musicBus.gain.setTargetAtTime(on ? musicVol*.22 : musicVol, ctx.currentTime, .25); }
 
 /* ---------- 7: без кольца (ведёшь солнце, Лапуля идёт в тени) ---------- */
+// Пока туча закрывает солнце, Алиса повторяет его движение, а мы ведём Лапулю.
+// Все времена заданы в секундах эпизода. Никаких фоновых таймеров.
+function sunCrossing(area, C){
+  const marks = [344, 988, null, null, 1970, 2395].map(x=>({x,shade:0,done:false,got:false}));
+  const sides = [0.25, 0.75];
+  const trace = duetTrail(), glints = [];
+  let phase = -1, pos = .34, first = -1, aim = -1, dwell = 0, facing = 1, total = 0;
+  let changeAt = -1, lastLight = -1;
+  const lane = document.createElement('div');
+  lane.className = "crossing"; lane.hidden = true;
+  lane.setAttribute("role","group");
+  lane.setAttribute("aria-label","Куда вести Лапулю");
+  lane.innerHTML = '<button><span>☾</span>Месяц</button><button><span>☀︎</span>Солнце</button><i></i>';
+  const buttons = [...lane.querySelectorAll("button")], bar = lane.querySelector("i");
+  buttons.forEach((b,i)=>b.onclick=()=>steer(i));
+  area.append(lane);
+  function steer(i){
+    if (phase!==0 || i===first || marks[3].done) return;
+    if (aim!==i) dwell=0;
+    aim=i;
+    buttons.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i)));
+  }
+  function mark(m,ok,t){
+    if (m.done) return;
+    m.done = true;
+    if (!ok) return;
+    total++;
+    m.got = true;
+    lastLight=t;
+    haptic(8);
+    if(ensureRunning()) voice({f:[392,440,523,587,659,784][total-1],type:"sine",lp:3000,envOpts:{a:.012,d:.38,peak:.075}});
+  }
+  function step(t,dt,storm,sun){
+    if (storm<0){
+      trace.sample(t,sun,0,true);
+      return null;
+    }
+    if (phase<0){
+      phase=0;
+      lane.hidden=false;
+      flashBanner(area,"Алиса ведёт солнце. Выбери отражение для Лапули",3400);
+    }
+    if (phase===0){
+      bar.style.transform="scaleX("+Math.max(0,1-storm/6)+")";
+      const to = aim<0 ? .50 : sides[aim];
+      if (Math.abs(to-pos)>.01) facing=to<pos?-1:1;
+      pos += Math.sign(to-pos)*Math.min(Math.abs(to-pos),dt*.86);
+      if (!marks[3].done && aim>=0 && aim!==first && Math.abs(pos-to)<.045){
+        dwell+=dt;
+        if (dwell>=.42){
+          const second = first>=0;
+          mark(marks[second?3:2],true,t);
+          buttons[aim].querySelector("span").textContent="✓";
+          buttons[aim].disabled=true;
+          dwell=0;
+          if (!second){
+            first=aim;
+            flashBanner(area,first===0?"Теперь к солнцу →":"← Теперь к месяцу",2700);
+          } else {
+            changeAt=storm+1.15;
+            flashBanner(area,"Оба отражения с нами!",1100);
+          }
+        }
+      }
+      if (storm>=6 || (changeAt>0 && storm>=changeAt)){
+        phase=1;
+        if (lane.contains(document.activeElement)) area.focus({preventScroll:true});
+        lane.hidden=true;
+        for(const m of marks.slice(2,4)) m.done=true;
+        flashBanner(area,"← Снова веди солнце влево",2300);
+      } else {
+        // Сначала видим прежний ход солнца, затем Алиса повторяет переход Лапули.
+        trace.sample(t,1-pos,0,true);
+        const back = trace.at(t-2);
+        return back ? back.x : sun;
+      }
+    }
+    pos+=(.34-pos)*Math.min(1,dt*6);
+    facing=1;
+    return null;
+  }
+  function shade(x,dt,t,protectedNow,angle){
+    for (const m of marks){
+      if(m.x===null || m.done || x<m.x-64) continue;
+      if (protectedNow) m.shade+=dt;
+      if (x>=m.x) mark(m,m.shade>=.55,t);
+    }
+    // На открытку идут лишь 24 значения света, упавшего на правую сторону тропы.
+    if (glints.length<24 && x>=-70+2650*glints.length/24)
+      glints.push(Math.round(7.5*(1+Math.cos(angle))));
+  }
+  function draw(camX,ground,storm){
+    const {W,g}=C;
+    g.save();
+    for(const m of marks){
+      if (m.x===null) continue;
+      const x=m.x-camX;
+      if (x < -32 || x>W+32) continue;
+      const y=ground-23, r=13;
+      g.beginPath();g.arc(x,y,r,0,Math.PI*2);
+      g.fillStyle="#21162fdd";g.fill();
+      g.strokeStyle=m.done&&!m.got?"#c1929a":"#ffdc90";g.lineWidth=1.5;g.stroke();
+      g.fillStyle="#ffedbc";g.font="bold 17px system-ui";g.textAlign="center";g.textBaseline="middle";
+      g.fillText(m.got?"✓":m.done?"·":"✦",x,y);
+      if (!m.done && m.shade>0){
+        g.strokeStyle="#fff";g.lineWidth=2;g.beginPath();g.arc(x,y,r+3,-Math.PI/2,Math.min(1,m.shade/.55)*Math.PI*2-Math.PI/2);g.stroke();
+      }
+    }
+    if (phase===0){
+      // Два отражения остаются над кнопками при изменении высоты Safari.
+      for(let i=0;i<2;++i){
+        const x=W*sides[i], y=ground+10;
+        g.fillStyle=i?"#ffcf83":"#b9dfff";
+        for(let j=0;j<4;j++){
+          g.globalAlpha=.7-j*.14;
+          g.beginPath();g.ellipse(x,y+j*4,40-j*7+(reduced()?0:3*Math.sin(storm*4+j)),2.8,0,0,2*Math.PI);g.fill();
+        }
+        g.globalAlpha=1;
+        g.fillStyle=i?"#ffe09b":"#c5edff";g.shadowBlur=15;g.shadowColor=g.fillStyle;
+        g.font="bold 29px system-ui";g.textAlign="center";
+        g.fillText(i===first || marks[3].got ? "✦" : i?"☀︎":"☾",x,ground-74);
+        g.shadowBlur=0;
+        if(aim===i && dwell){
+          g.strokeStyle="#fff2b0";g.lineWidth=3;g.beginPath();
+          g.arc(x,ground-84,22,-Math.PI/2,dwell/.42*Math.PI*2-Math.PI/2);g.stroke();
+        }
+      }
+    }
+    // Виден каждый пройденный участок, даже если экран без звука.
+    const y=Math.min(94,ground*.26), half=66;
+    g.translate(W/2,y);
+    g.fillStyle="#241831eb";g.beginPath();rrect(g,-half,-14,half*2,28,14);g.fill();
+    marks.forEach((m,i)=>{
+      const x=(i-2.5)*20;
+      g.strokeStyle=m.done&&!m.got?"#e8acb6":"#ffe6b4";g.lineWidth=1.4;
+      if(m.got){
+        g.fillStyle="#ffdf91";g.font="bold 17px system-ui";g.textAlign="center";g.textBaseline="middle";
+        g.fillText("✦",x,.5);
+      }else{
+        g.beginPath();
+        if (m.done){g.moveTo(x-3,0);g.lineTo(x+3,0);}
+        else g.arc(x,0,3.8,0,Math.PI*2);
+        g.stroke();
+      }
+    });
+    g.restore();
+  }
+  return {
+    step,shade,steer,draw,
+    get active(){return phase===0;},get pos(){return pos;},get facing(){return facing;},
+    get count(){return total;},get first(){return first;},get both(){return marks[3].got;},
+    get glow(){return lastLight;},get glints(){return glints;}
+  };
+}
 function lvlSun(area, done){
   const C = setupCanvas(area), {cv, g} = C;
+  const crossing = sunCrossing(area,C);
   const D2R = Math.PI/180, AMIN = 14*D2R, AMAX = 166*D2R, OMEGA = 118*D2R, SPEED = 72;
   const BURN_UP = perk("shades", 7) ? .29 : .42, BURN_DOWN = .1, START = -70, END = 2580;
   const objs = [];
@@ -9631,21 +9905,21 @@ function lvlSun(area, done){
 
   let a = 90*D2R, target = a, t = 0, burn = 0, expT = 0, alive = false, ended = false, last = 0, raf, exposed = false, flash = 0;
   const GRACE = setOn("day") ? 1.2 : 0; let sunT = 0;
-  /* на середине пути небо на 6 с затягивает туча: солнце не жжёт, ожог остывает вдвое быстрее. Одна передышка перед рывком к дому */
-  const STORM_AT = START + (END - START)*.5, STORM_DUR = 6; let storm = -1;      /* -1 ещё не было, 0..STORM_DUR идёт, 99 прошла */          /* сет «Дневные Бродяги»: первые 1,2 с на солнце не жгут */
+  // Шесть секунд на отражения, ещё две на передачу солнца обратно.
+  const STORM_AT = START + (END - START)*.5, STORM_DUR = 8; let storm = -1;
   const smoke = [];
   let smokeClock = 0;
   let hissL = { set(){}, stop(){} };
   const catX = () => Math.min(END, START + SPEED*t);
   const cues = [
     [firstArch - 16, "Солнце к правому краю →"],
-    [STORM_AT + SPEED*3.4, "← Пока туча здесь, сдвинь солнце влево"],
     [lastArch - 16, "Солнце к правому краю →"]
   ];
   const upd = () => stat("🔥", Math.round(burn*100) + "%", "🏠", Math.round((catX()-START)/(END-START)*100) + "%");
   upd();
   const setT = e => {
     const r = cv.getBoundingClientRect();
+    if (crossing.active){ crossing.steer(e.clientX-r.left<r.width/2 ? 0 : 1); return; }
     // Крайние тени доступны без жеста от самой рамки Safari.
     const inset = e.pointerType === "touch" ? Math.min(34, r.width*.09) : 0;
     const k = Math.max(0, Math.min(1, (e.clientX - r.left - inset)/(r.width - 2*inset)));
@@ -9654,7 +9928,12 @@ function lvlSun(area, done){
   const pd = e => { if (e.target.closest && e.target.closest(".overlay")) return; setT(e); };
   const pm = e => { if (alive) setT(e); };
   cv.addEventListener("pointerdown", pd); cv.addEventListener("pointermove", pm);
-  const kd = e => { if (e.key === "ArrowLeft") target = Math.min(AMAX, a + 40*D2R); if (e.key === "ArrowRight") target = Math.max(AMIN, a - 40*D2R); };
+  const kd = e => {
+    if (!alive || levelTime.paused || !["ArrowLeft","ArrowRight"].includes(e.key)) return;
+    if (crossing.active) return crossing.steer(e.key==="ArrowLeft"?0:1);
+    if (e.key === "ArrowLeft") target = Math.min(AMAX, a + 40*D2R);
+    if (e.key === "ArrowRight") target = Math.max(AMIN, a - 40*D2R);
+  };
   addEventListener("keydown", kd);
   const hint = document.createElement("div"); hint.className = "ghint"; hint.textContent = gardenLayout.matches ? "Веди курсор или нажимай ← и →" : "← Сдвинь солнце к левому краю"; area.appendChild(hint);
 
@@ -9720,7 +9999,7 @@ function lvlSun(area, done){
   function draw(dt = 0){
     geo();
     const W = C.W, H = C.H, x = catX();
-    const camX = Math.min(END + 120 - W*.62, x - W*.34);
+    const camX = Math.min(END + 120 - W*.62, x - W*crossing.pos);
     const e = Math.sin(a), k = Math.max(0, Math.min(1, (e - .24)/.76)), sunRight = a < Math.PI/2;
     const [sx, sy] = sunPos(a);
     // Пока палец ведёт солнце, рисуем напрямую. В установившемся положении переиспользуем небо.
@@ -9756,7 +10035,13 @@ function lvlSun(area, done){
     [[.55, 10, .1], [.9, 22, .06], [1.35, 6, .14], [1.7, 34, .04]].forEach(([m, r, al]) => { g.fillStyle = `rgba(255,236,200,${al})`; g.beginPath(); g.arc(sx + fx*m, sy + fy*m, r, 0, 7); g.fill(); });
     // дуга-подсказка и цель
     g.strokeStyle = "rgba(255,255,255,.12)"; g.setLineDash([2, 8]); g.lineWidth = 2; g.beginPath(); g.arc(cxS, G, R, Math.PI + AMIN, 2*Math.PI - AMIN); g.stroke(); g.setLineDash([]);
-    if (Math.abs(target - a) > .02){ const [tx, ty] = sunPos(target); g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = 1.5; g.beginPath(); g.arc(tx, ty, 11, 0, 7); g.stroke(); }
+    if (crossing.active){
+      // Алиса подхватила солнце. Защитный свет отделяет её от тёмной тучи.
+      const xx=Math.max(46,Math.min(W-46,sx)), yy=Math.min(G*.56,Math.max(G*.40,sy-66));
+      g.save();g.fillStyle="#cab6e7";g.beginPath();g.ellipse(xx,yy,43,9,0,0,Math.PI*2);g.fill();
+      g.strokeStyle="#ffe396";g.setLineDash([3,5]);g.beginPath();g.moveTo(xx,yy+6);g.lineTo(sx,sy);g.stroke();g.restore();
+      drawCatCanvas(g,xx,yy-20,CONFIG.alisa,.73);
+    } else if (Math.abs(target - a) > .02){ const [tx, ty] = sunPos(target); g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = 1.5; g.beginPath(); g.arc(tx, ty, 11, 0, 7); g.stroke(); }
     // дальние холмы и деревья
     g.fillStyle = mixHex("#5d3b63", "#7d8fb0", k); g.beginPath(); g.moveTo(0, G);
     for (let px=0; px<=W+8; px+=8) g.lineTo(px, G - 40 - hill(px + camX*.15, 1)); g.lineTo(W, G); g.fill();
@@ -9791,7 +10076,7 @@ function lvlSun(area, done){
       shadowEdge(lo,1); shadowEdge(hi,-1);
     });
     /* превью: куда ляжет ближайшая к Лапуле тень, когда солнце доедет до цели. Пунктир на тропе и луч от вершины препятствия */
-    if (alive && Math.abs(target - a) > .03){
+    if (alive && !crossing.active && Math.abs(target - a) > .03){
       const kt = cot(target); let best = null, bd = 1e9;
       objs.forEach(o => o.polys.forEach(p => { const [lo, hi] = proj(p, kt), d = x < lo ? lo - x : x > hi ? x - hi : 0; if (hi - camX > -40 && lo - camX < W + 40 && d < bd){ bd = d; best = {lo, hi, p}; } }));
       if (best){ const lo = best.lo - camX, hi = best.hi - camX;
@@ -9804,13 +10089,29 @@ function lvlSun(area, done){
     // объекты
     const rimCol = rgba(k < .5 ? "#ffb27a" : "#fff4d6", .9);
     objs.forEach(o => drawObj(o, camX, sunRight, rimCol));
+    // У горизонта диск мог целиком скрыться за деревом. Указатель остаётся над силуэтом.
+    if (sy>G-170){
+      g.save();
+      const aura=g.createRadialGradient(sx,sy,7,sx,sy,39);
+      aura.addColorStop(0,"#ffdf9de0");aura.addColorStop(1,"#ffb45200");
+      g.fillStyle=aura;g.fillRect(sx-39,sy-39,78,78);
+      g.fillStyle="#fff6c4";g.beginPath();g.arc(sx,sy,11,0,Math.PI*2);g.fill();
+      g.lineWidth=1.5;g.strokeStyle="#ffe5ab";g.beginPath();g.arc(sx,sy,16,0,Math.PI*2);g.stroke();
+      g.restore();
+    }
+    crossing.draw(camX,G,storm);
     // Лапуля
     const cx = x - camX, bob = alive ? Math.abs(Math.sin(t*9))*3 : 0;
     if (exposed && sunT <= GRACE){ g.strokeStyle = "rgba(255,226,150,.85)"; g.lineWidth = 3; g.lineCap = "round"; g.beginPath(); g.arc(cx - 6, G - 22, 40, -Math.PI/2, -Math.PI/2 + 6.283*(1 - sunT/GRACE)); g.stroke(); }
     if (exposed && sunT > GRACE) heatGlow(cx,G-28);
     g.save(); g.translate(0, -bob);
     g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(cx, G + 2 + bob, 30, 5, 0, 0, 7); g.fill();
-    drawStride(g,cx,G,alive ? t*9 : 0,false,true);
+    if (crossing.glow>=0 && t-crossing.glow<.48 && !reduced()){
+      g.fillStyle="rgba(255,223,137,"+(.48-(t-crossing.glow))+")";
+      g.beginPath();g.arc(cx,G-25,37+(t-crossing.glow)*19,0,Math.PI*2);g.fill();
+    }
+    g.translate(cx,0);g.scale(crossing.facing,1);
+    drawStride(g,0,G,alive ? t*9 : 0,false,true);
     g.restore();
     // дым
     for (let i = smoke.length - 1; i >= 0; i--){ const p = smoke[i]; p.l -= dt; if (p.l <= 0){ smoke.splice(i, 1); continue; }
@@ -9836,13 +10137,17 @@ function lvlSun(area, done){
     const dt = Math.min(.04, (now - last)/1000); last = now;
     if (alive){
       t += dt;
-      const da = target - a, step = OMEGA*dt; a += Math.abs(da) <= step ? da : Math.sign(da)*step;
       const x = catX();
-      if (storm === -1 && x >= STORM_AT){ storm = 0; flashBanner(area, "Набежала туча. Можно передохнуть", 2600); if (ensureRunning()) noise({type: "lowpass", freq: 180, Q: .7, envOpts: {a: .3, d: 1.5, peak: .07}}); haptic([8, 60, 8]); }
+      if (storm === -1 && x >= STORM_AT){ storm = 0; if (ensureRunning()) noise({type: "lowpass", freq: 180, Q: .7, envOpts: {a: .3, d: 1.5, peak: .07}}); haptic([8, 60, 8]); }
       else if (storm >= 0 && storm < STORM_DUR){ storm += dt; if (storm >= STORM_DUR) storm = 99; }
       const stormy = storm >= 0 && storm < STORM_DUR;
+      const replay = crossing.step(t,dt,storm,(a-AMIN)/(AMAX-AMIN));
+      const da = (replay===null ? target : AMIN+replay*(AMAX-AMIN)) - a, step = OMEGA*dt;
+      a += Math.abs(da) <= step ? da : Math.sign(da)*step;
+      if(t>=3.5 && hint.isConnected) hint.remove();
       if (cues.length && x >= cues[0][0]) flashBanner(area, cues.shift()[1], 2300);
       exposed = !(stormy || shadedAt(x, a) || cloudCover(t, a));
+      crossing.shade(x,dt,t,!exposed,a);
       sunT = exposed ? sunT + dt : 0; const burning = exposed && sunT > GRACE;
       if (burning){ burn += BURN_UP*dt; expT += dt; } else if (!exposed) burn = Math.max(0, burn - BURN_DOWN*dt*(stormy ? 2 : 1));
       hissL.set(burning ? .05 + burn*.05 : 0);
@@ -9857,16 +10162,20 @@ function lvlSun(area, done){
     if (ended) return; ended = true; alive = false; hissL.stop(); upd(); exposed = false; draw();
     if (!ok){ shake(area, 9); return levelTime.delay(() => done(0, "Лапуля перегрелась и вернулась в тень."), 500); }
     flash = 1; snd.collect(true);
-    const st = expT <= 1.2 ? 3 : expT <= 3.5 ? 2 : 1;
+    const count=crossing.count;
+    const st = count<4 ? 0 : count===6 && expT<=2.5 ? 3 : count>=5 && expT<=5 ? 2 : 1;
     const secs = expT.toFixed(1).replace(".", ",");
-    levelTime.delay(() => done(st, "Лапуля дошла до дома Сальваторе. На солнце: " + secs + " с."), 700);
+    levelTime.delay(() => {
+      if(st) area.keepsake={id:crossing.both && crossing.first===0?"moon":"sun",light:crossing.glints,score:count};
+      done(st, "Лапуля у дома Сальваторе. Огоньков — " + count + " из 6. На солнце " + secs + " с.");
+    }, 700);
   }
   const drawPreview = () => { if (!alive && !ended) draw(); };
   drawPreview();
   C.layout = () => {geo(); draw();};
-  area.__sun = { shadedAt, cloudCover, SPEED, START, END, AMIN, AMAX, OMEGA, get a(){ return a; }, get t(){ return t; }, get alive(){ return alive; }, setTarget(v){ target = Math.max(AMIN, Math.min(AMAX, v)); }, get expT(){ return expT; } };
-  intro(area, LEVELS[6], "Веди солнце по небу, чтобы Лапуля шла в тени. Начни у левого края. Под низкими крышами успей перевести солнце на другую сторону.", () => {
-    alive = true; hissL = hissLoop(); hint.animate([{opacity:1}, {opacity:0}], {duration:900, delay:3500, fill:"forwards"});
+  area.__sun = { crossing, shadedAt, cloudCover, SPEED, START, END, AMIN, AMAX, OMEGA, get a(){ return a; }, get t(){ return t; }, get alive(){ return alive; }, setTarget(v){ target = Math.max(AMIN, Math.min(AMAX, v)); }, get expT(){ return expT; } };
+  intro(area, LEVELS[6], "Сдвинь солнце влево. В тени Лапуля собирает огоньки. Под крышей меняй сторону. Когда придёт туча, коснись обоих отражений. Нужно 4 огонька из 6.", () => {
+    alive = true; hissL = hissLoop();
     raf = levelTime.frame(tt => { last = tt; frame(tt); });
   });
   // В заставке сцена неподвижна. Следующий кадр запустит intro при входе в уровень.
@@ -10165,6 +10474,7 @@ function lvlMask(area, done){
 const SHOT_GOALS = [36, 56, 74];
 function lvlShot(area, done){
   const C = setupCanvas(area), {cv, g} = C;
+  const exposures=[];
   const strip = document.createElement("div"); strip.className = "shotstrip"; area.appendChild(strip);
   const slots = [0,1,2].map(i => { const s = document.createElement("div"); s.className = "shotslot"; s.innerHTML = `<div class="sph"></div><span class="num">кадр ${i+1}</span>`; strip.appendChild(s); return s; });
   const SH = [
@@ -10284,6 +10594,11 @@ function lvlShot(area, done){
     trail.forEach(p => { const k = key(p[0], p[1]); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(p); });
     const near = (x, y, r) => { const cx = Math.floor(x/cell), cy = Math.floor(y/cell); for (let i=-1;i<=1;i++) for (let j=-1;j<=1;j++){ const a = grid.get((cx+i) + "," + (cy+j)); if (a) for (const p of a) if (Math.hypot(p[0] - x, p[1] - y) <= r) return true; } return false; };
     const cov = pts.length ? pts.filter(p => near(p[0], p[1], 10)).length/pts.length : 0;
+    // Сохраняется лишь покрытие трафарета. Изображения и координаты касаний не нужны.
+    exposures[shot]=Array.from({length:24},(_,i)=>{
+      const part=pts.slice(Math.floor(i*pts.length/24),Math.floor((i+1)*pts.length/24));
+      return Math.round(15*part.filter(p=>near(p[0],p[1],10)).length/Math.max(1,part.length));
+    });
     const sg2 = new Map(); pts.forEach(p => { const k = key(p[0], p[1]); if (!sg2.has(k)) sg2.set(k, []); sg2.get(k).push(p); });
     const nearS = (x, y, r) => { const cx = Math.floor(x/cell), cy = Math.floor(y/cell); for (let i=-1;i<=1;i++) for (let j=-1;j<=1;j++){ const a = sg2.get((cx+i) + "," + (cy+j)); if (a) for (const p of a) if (Math.hypot(p[0] - x, p[1] - y) <= r) return true; } return false; };
     const spill = trail.length ? trail.filter(p => !nearS(p[0], p[1], 12)).length/trail.length : 0;
@@ -10314,6 +10629,10 @@ function lvlShot(area, done){
     const pct = scores.map(v => Math.round(v*100));
     const avg = Math.round(pct.reduce((a,b) => a+b, 0)/pct.length);
     const st = SHOT_GOALS.filter(goal => avg >= goal).length;
+    if(st) {
+      const cat=pct[2]>=SHOT_GOALS[2];
+      area.keepsake={id:cat?"cat":"film",light:exposures[cat?2:1],film:exposures[1],score:avg};
+    }
     done(st, "Снимки " + pct.join("% · ") + "%. В среднем " + avg + "%.");
   }
   const STARS = Array.from({length:70}, () => [Math.random(), Math.random()*.7, Math.random()*1.2 + .3, Math.random()*6]);
@@ -10432,6 +10751,7 @@ function lvlLaser(area, done){
   const DUR = 40, PH = [6, 20, 30], GOLD_AT = [13, 25, 35];
   let goldIndex = 0, goldUntil = 0, catches = 0;
   const trail=duetTrail(), DELAY=.8, PASS_WINDOW=2.2;
+  const glints=[];
   let previous="", lastCatch=-10, passes=0, directions=0, echo=null, echoOff=0, heart=null;
   let warned=false, fingerId=null;
   const traceAt = tm => {
@@ -10694,6 +11014,8 @@ function lvlLaser(area, done){
       bound(l);
       // не налезают друг на друга
       const sx = l.x - a.x, sy = l.y - a.y, sd = Math.hypot(sx, sy);
+      if (glints.length<24 && t>=(glints.length+1)*DUR/24)
+        glints.push(Math.round(15*(1-Math.min(1,sd/Math.min(C.W,C.H)))));
       if (sd < 70){
         const push = (70 - sd)/2, ux = sd ? sx/sd : 1, uy = sd ? sy/sd : 0;
         a.x -= ux*push; a.y -= uy*push; l.x += ux*push; l.y += uy*push;
@@ -10727,6 +11049,7 @@ function lvlLaser(area, done){
       if (st){
         keepDuet("passes",passes);
         if (heart) S.duet.heart=true;
+        area.keepsake={id:heart?"heart":"loop",light:glints,score:passes};
       }
       done(st,txt);
     },500);
@@ -11414,6 +11737,394 @@ function huntSky(C){
     for(let i=0;i<w;i+=33){g.fillStyle="#140e236b";g.fillRect(i,base+2,2,9);}
     return layer;
   };
+}
+// Открытка 9:16. Рисуем только сцену и свет — без снимков, текста дневника и элементов интерфейса.
+function drawPostcard(canvas,record,kind,morning){
+  const g=canvas.getContext("2d"), rnd=mulberry32(21001+kind.level);
+  const day=morning, park=kind.level===9, river=kind.level===7;
+  const colors=day ?
+    ["#705489","#ad7497","#e8a08d","#ffdfad","#eab886"] :
+    river ? ["#111934","#233761","#446285","#a08093","#ffc48e"] :
+    park ? ["#16132e","#3b2357","#714475","#c27388","#ffcca2"] :
+    ["#130e28","#31224c","#753c64","#c36b81","#ffb984"];
+  const star=day?"#fffce0":"#ffe6a5";
+  const shadow=day?"#59334c":"#211632", roof=day?"#86516a":"#36213d";
+  const script=getComputedStyle(document.documentElement).getPropertyValue("--script");
+  g.save();g.setTransform(3,0,0,3,0,0);
+  function path(d,fill,stroke,width=1){
+    const p=new Path2D(d);
+    if(fill){g.fillStyle=fill;g.fill(p);}
+    if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke(p);}
+  }
+  function dot(x,y,r,c){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=c;g.fill();
+  }
+  function glow(x,y,r,c){
+    const gl=g.createRadialGradient(x,y,0,x,y,r);
+    gl.addColorStop(0,c);gl.addColorStop(1,c.slice(0,7)+"00");
+    g.fillStyle=gl;g.fillRect(x-r,y-r,2*r,2*r);
+  }
+  function sparkle(x,y,r,c){
+    g.save();g.translate(x,y);g.scale(r,r);
+    path("M0 -1Q.08 -.08 .78 0Q.08 .08 0 1Q-.08 .08 -.78 0Q-.08 -.08 0 -1",c);g.restore();
+  }
+  function gradient(y,h,stops){
+    const f=g.createLinearGradient(0,y,0,y+h);
+    stops.forEach((s,i)=>f.addColorStop(i/(stops.length-1),s));return f;
+  }
+  function villa(x,y,w,h,body){
+    g.save();g.translate(x,y);
+    g.fillStyle=body;g.fillRect(0,-h,w,h+1);
+    path("M-3 "+(-h)+"L"+w*.5+" "+(-h-w*.4)+"L"+(w+3)+" "+(-h)+"Z",body);
+    g.fillRect(w*.72,-h-w*.37,w*.10,w*.34);
+    for(let i=4;i<w-3;i+=8)for(let j=7;j<h;j+=11){
+      g.fillStyle=rnd()>.46 ? "#ffe0a2ce":"#21132c69";
+      g.fillRect(i,-j,3,5);
+    }
+    g.restore();
+  }
+  g.fillStyle=gradient(0,382,colors);g.fillRect(0,0,360,640);
+  // Слой дальней дымки, тонкие облака, блики рассвета.
+  const sunX=river?257:76;
+  glow(sunX,305,146,day?"#ffe68ca0":"#ffd08d50");
+  dot(sunX,305,day?29:19,day?"#fff1c1":"#ffdeb4");
+  for(let j=0;j<21;j++){
+    const x=rnd()*420-30,y=254+rnd()*90;
+    g.beginPath();g.ellipse(x,y,25+rnd()*78,1+rnd()*3,-.05,0,Math.PI*2);g.fillStyle="#fff5c91d";g.fill();
+  }
+  for(let j=0;j<148;j++){
+    const x=12+rnd()*336,y=15+rnd()*290;
+    if(y<110 && x>46 && x<314) continue;
+    if(j%13===0)sparkle(x,y,2+rnd()*4,"#fff9c6c4");
+    else dot(x,y,.37+.76*rnd(),day?"#fff5cf88":"#ffe7c2ac");
+  }
+  for(let i=0;i<3;i++){
+    const y=317+i*19;
+    g.beginPath();g.moveTo(0,430);
+    for(let x=0;x<=366;x+=3) g.lineTo(x,y+14*Math.sin(x/46+2*i)+8*Math.sin(x/31+i)+2*Math.sin(x/6+i)-Math.abs(180-x)*.14);
+    g.lineTo(360,430);g.closePath();g.fillStyle=[colors[1]+"66",colors[1]+"ac",roof][i];g.fill();
+  }
+  if(park){
+    // Набережная и колесо из «Длинной выдержки».
+    g.save();g.translate(261,317);
+    path("M-19 53L0 0L19 53M-12 33H12",null,shadow,3);
+    for(let i=0;i<16;i++){
+      g.rotate(Math.PI/8);
+      path("M0 0V-56",null,shadow,1);
+      dot(0,-56,4.2,shadow);dot(0,-56,2,star);glow(0,-56,8,"#ffca698f");
+    }
+    for(const radius of [10,49,54]){
+      g.beginPath();g.arc(0,0,radius,0,2*Math.PI);
+      g.strokeStyle=shadow;g.lineWidth=1.6;g.stroke();
+    }
+    dot(0,0,3,star);g.restore();
+  }
+  if(river){
+    for(let i=0;i<38;i++){
+      const x=rnd()*360,y=373+rnd()*10,h=14+Math.abs(180-x)*rnd()*.46;
+      path("M"+(x-8)+" "+y+" Q"+x+" "+(y-h*1.35)+" "+(x+6)+" "+y,shadow);
+    }
+    // Берег и арки, под которыми Лапуля меняет сторону.
+    g.fillStyle=gradient(368,164,[colors[3],colors[2],shadow]);g.fillRect(0,368,360,164);
+    path("M0 351Q180 326 360 351V387H317C313 337 228 339 221 387H148C141 339 55 337 48 387H0Z",shadow);
+    path("M0 350Q180 325 360 350",null,star,1.8);
+    for(let i=0;i<122;i++){
+      g.fillStyle=i%3?"#ffedcd56":"#34132e3b";
+      g.fillRect(rnd()*360,376+rnd()*136,rnd()*17+3,rnd()*1.7+.3);
+    }
+    for(const x of [25,172,332]){
+      const y=x===172?338:347;
+      g.fillStyle=shadow;g.fillRect(x,y-20,2,21);dot(x+1,y-20,4,star);glow(x,y-20,24,"#ffb25baa");
+    }
+  }else{
+    for(let x=-6;x<366;){
+      const w=17+rnd()*21;
+      villa(x,398,w,19+rnd()*(park?23:48),shadow);x+=w;
+    }
+    if(park){
+      g.fillStyle=gradient(395,124,[colors[2],roof,shadow]);g.fillRect(0,395,360,124);
+      for(let j=0;j<142;j++){
+        g.fillStyle=j%4?"#ffe5ab65":"#ffe5abac";g.fillRect(rnd()*360,397+rnd()*85,3+rnd()*15,1);
+      }
+    }else{
+      villa(235,399,47,83,shadow);
+      path("M230 316L258 265L287 316Z",shadow);
+      dot(258,326,10,star);
+      path("M258 319V326L263 328",null,shadow,1.5);
+      g.fillStyle=gradient(396,85,[roof,shadow]);g.fillRect(0,396,360,85);
+      for(let x=-22;x<365;x+=64) villa(x,490,62,54+rnd()*46,roof);
+    }
+  }
+  // Низкие фонари и тёплая черепица объединяют три разных места.
+  g.fillStyle=gradient(474,166,[roof,shadow,"#170e24"]);g.fillRect(0,474,360,166);
+  for(let j=0;j<3;j++){
+    const y=477+j*12;
+    g.fillStyle="#ffddb333";g.fillRect(0,y,360,1);
+    g.fillStyle="#190c2360";
+    for(let x=-40+(j%2)*18;x<360;x+=36) g.fillRect(x,y,1,11);
+  }
+  for(const x of [26,334]){
+    g.fillStyle=shadow;g.fillRect(x-4,442,8,33);
+    dot(x,441,8,"#ffe8ac");glow(x,441,38,"#ffbd67ab");
+  }
+  for(const [x,cat,side] of [[121,CONFIG.lapula,-1],[237,CONFIG.alisa,1]]){
+    g.save();g.translate(x,476);
+    g.fillStyle="#170c24aa";g.beginPath();g.ellipse(0,1,47,6,0,0,Math.PI*2);g.fill();
+    g.scale(1.34,1.34);
+    drawSeated(g,cat,side,-side*.65);g.restore();
+  }
+  // Для свечения на отпечатке используем дискретные показания уровня.
+  g.save();g.translate(180,199);g.scale(1.48,1.48);
+  const curve=document.createElementNS("http://www.w3.org/2000/svg","path");
+  curve.setAttribute("d",kind.path);
+  const length=curve.getTotalLength();
+  g.lineJoin="round";g.lineCap="round";
+  path(kind.path,null,day?"#763152a6":"#ffffd962",day?2.8:2.4);
+  path(kind.path,null,"#fff8dd",.95);
+  if(kind.id==="cat") path("M-36 0L-26 -3M26 -3L36 0M-4 9L0 12L4 9M-34 12L-69 7M-34 18L-65 22M34 12L69 7M34 18L65 22",null,star,1.2);
+  if(kind.id==="sun") for(let i=0;i<6;i++) sparkle(-60+i*20,24+6*Math.sin(i),4,star);
+  for(const [i,v] of record.light.entries()){
+    const pt=curve.getPointAtLength(length*i/24), k=v/15;
+    glow(pt.x,pt.y,6+9*k,day?"#fff6b873":"#ffb349b0");
+    if(day)dot(pt.x,pt.y,1.9+1.4*k,"#92435fc2");
+    if (i%4===0) sparkle(pt.x,pt.y,4+4*k,star);
+    dot(pt.x,pt.y,1.3+1.4*k,"#fffdee");
+  }
+  g.restore();
+  if(record.weather){
+    for(let i=0;i<68;i++){
+      const x=15+rnd()*329,y=98+rnd()*394;
+      if(record.weather==="snow")dot(x,y,.6+rnd()*1.6,"#fff9ed9e");
+      else path("M"+x+" "+y+"l-2 7",null,"#f1f3ff70",.8);
+    }
+  }
+  // Парные ветви на полях, золотой кант и подпись.
+  for(const right of [false,true]){
+    g.save();
+    if(right){g.translate(360,0);g.scale(-1,1);}
+    path("M0 529Q22 499 13 405M12 459Q26 440 50 435",null,shadow,2);
+    for(let i=0;i<11;i++){
+      const x=i<7?12:14+(i-7)*9,y=i<7?415+i*12:457-(i-7)*6;
+      g.save();g.translate(x,y);g.rotate(i%2?-.7:.68);path("M0 1Q-10 -8 0 -21 Q9 -10 0 1",shadow);g.restore();
+    }
+    g.restore();
+  }
+  g.strokeStyle="#ffe8b688";g.lineWidth=.85;g.beginPath();rrect(g,10,10,340,620,19);g.stroke();
+  g.textAlign="center";g.textBaseline="middle";
+  g.fillStyle="#fff5dc";g.shadowColor="#260f35";g.shadowBlur=12;
+  g.font="400 46px "+script;g.fillText(kind.title,180,69,301);
+  g.shadowBlur=0;
+  sparkle(180,536,9,"#ffe4ae");
+  path("M106 536H163 M197 536H254",null,"#ffe4ae9e",1);
+  g.font="400 35px "+script;g.fillStyle="#ffedcd";g.fillText("Дневники Алисы",180,579,292);
+  g.restore();
+}
+// Набор открыток ограничен шестью рисунками. Картинка создаётся по требованию.
+// В хранилище попадают значения яркости игрового света, без снимков, имён и координат ввода.
+const PRINTS = [
+  {id:"sun",level:7,title:"Тёплый след",clue:"В «Без кольца» первым поймай солнце и доберись до дома.",
+    note:"По лужам мы бежали в разном темпе. Солнце добежало первым.",
+    path:"M-54 18 C-89 16 -86 -25 -51 -22 C-28 -49 1 -49 20 -26 C59 -39 83 -7 63 18 C43 46 -14 40 -16 6 C-19 -16 12 -23 23 -6 Q34 15 11 19 Q-4 19 -1 5"},
+  {id:"moon",level:7,title:"Лунная тропа",clue:"В «Без кольца» поймай сначала месяц, потом солнце.",
+    note:"Лапуля поймала месяц. Из лужи он оказался совсем не холодным.",
+    path:"M-79 14 Q-39 -67 0 -7 T79 -9 M-81 23 Q-39 -46 0 7 T80 0"},
+  {id:"film",level:9,title:"Полумесяц",clue:"Пройди «Длинную выдержку». На разрывах отпускай палец.",
+    note:"Пока Лапуля держала фотоаппарат, я повесила месяц пониже.",
+    path:"M22 -42 C-58 -53 -64 50 9 44 Q44 42 51 9 C15 41 -36 -13 22 -42Z"},
+  {id:"cat",level:9,title:"Ушки в небе",clue:"Получи 74% за третий кадр и пройди «Длинную выдержку».",
+    note:"В небе проявились уши. Лапуля уверяет, что её. Но у меня такие же.",
+    path:"M-52 -7 L-58 -41 Q-41 -42 -26 -23 Q0 -30 24 -23 Q40 -41 57 -41 L52 -5 C78 57 -74 61 -52 -7 Z"},
+  {id:"loop",level:10,title:"Два огонька",clue:"Пройди «Лазерную точку». Дай Алисе поймать свет трижды.",
+    note:"Лапуля сказала, что это две звезды. По-моему, одна просто очень быстро бегает.",
+    path:"M0 0 C-107 -111 -109 111 0 0 C109 -111 107 111 0 0Z"},
+  {id:"heart",level:10,title:"Одно сердце",clue:"Передай свет и в финале «Лазерной точки» замкни петлю.",
+    note:"Я рисовала левую половинку. Лапуля правую. Посередине мы столкнулись носами.",
+    path:"M0 45 C-124 -13 -45 -76 0 -25 C45 -76 124 -13 0 45Z"}
+];
+const printKind = id => PRINTS.find(kind=>kind.id===id);
+function validPrints(list){
+  return Array.isArray(list) && list.length<=PRINTS.length && list.every(p=>
+    p && printKind(p.id) && Number.isInteger(p.score) && p.score>=0 && p.score<=({7:6,9:100,10:150})[printKind(p.id).level] &&
+    [1,2,3].includes(p.stars) && ["","rain","snow"].includes(p.weather) &&
+    Array.isArray(p.light) && p.light.length===24 && p.light.every(v=>Number.isInteger(v)&&v>=0&&v<=15)
+  ) && new Set(list.map(p=>p.id)).size===list.length;
+}
+if(!validPrints(S.keepsakes)){delete S.keepsakes;delete S.gardenPrint;}
+const findPrint = id => S.keepsakes?.find(p=>p.id===id);
+const latestPrint = () => S.keepsakes?.[S.keepsakes.length-1];
+function recordPrint(outcome,stars){
+  const fresh=!findPrint(outcome.id);
+  const add=({id,light,score})=>{
+    const item={id,light,score,stars,weather:weatherNow()};
+    if(!validPrints([item])) return;
+    if(!findPrint(id)) noteList("prints",id);
+    S.keepsakes=(S.keepsakes||[]).filter(p=>p.id!==id).concat(item);
+  };
+  // За сложный рисунок открывается также основной, без намеренного ухудшения результата.
+  if(outcome.id==="heart" && !findPrint("loop")) add({...outcome,id:"loop"});
+  if(outcome.id==="cat" && !findPrint("film")) add({...outcome,id:"film",light:outcome.film});
+  add(outcome);
+  save();
+  renderSkyPrint();
+  return fresh;
+}
+function printIsMorning(){
+  const h=new Date().getHours();
+  return h>=5 && h<18;
+}
+function printSign(kind,twinkle=false){
+  return '<svg aria-hidden="true" viewBox="-90 -52 180 104" class="print-sign"><path d="'+kind.path+'"/>'+
+    (twinkle?'<path class="twinkle" pathLength="100" d="'+kind.path+'"/>':'')+'</svg>';
+}
+function renderSkyPrint(){
+  const btn=$("#skyPrint"), p=findPrint(S.gardenPrint)||latestPrint();
+  btn.hidden=!p || gardenLayout.matches;
+  if(btn.hidden) return;
+  const kind=printKind(p.id), morning=printIsMorning();
+  btn.classList.toggle("dew",morning);
+  const pattern=p.light.join("-");
+  if(btn.dataset.id===p.id && btn.dataset.pattern===pattern) return;
+  btn.dataset.id=p.id;
+  btn.dataset.pattern=pattern;
+  btn.setAttribute("aria-label","Открыть созвездие «"+kind.title+"»");
+  btn.innerHTML=printSign(kind,true);
+  const svg=btn.firstElementChild, curve=svg.firstElementChild;
+  const length=curve.getTotalLength();
+  for(const [i,level] of p.light.entries()){
+    const star=document.createElementNS(svg.namespaceURI,"circle");
+    const point=curve.getPointAtLength(length*i/p.light.length);
+    star.setAttribute("cx",point.x);star.setAttribute("cy",point.y);
+    star.setAttribute("r",1.3+level/8);
+    svg.append(star);
+  }
+  btn.onclick=()=>openPrint(kind.id,btn);
+}
+function paintPrintLink(b,id,title){
+  const kind=printKind(id);
+  b.className="print-link";
+  b.hidden=false;
+  b.innerHTML=printSign(kind)+'<span><small>'+title+' · '+S.keepsakes.length+' из 6</small><strong>'+kind.title+'</strong></span><i aria-hidden="true">›</i>';
+  b.onclick=()=>openPrint(id,b);
+}
+function renderPrintShelf(shelf){
+  const last=latestPrint();
+  shelf.hidden=!last||gardenLayout.matches;
+  if(shelf.hidden) return;
+  const btn=document.createElement("button");
+  paintPrintLink(btn,last.id,"Открытки");
+  shelf.replaceChildren(btn);
+}
+
+function openPrint(id,origin){
+  const v=$("#viewer");
+  if(!findPrint(id) || v.classList.contains("on")) return;
+  const oldLabel=v.getAttribute("aria-label");
+  const covered=[$("#stage"),$("#game"),openSh].filter(Boolean).map(el=>[el,el.inert]);
+  for(const [el] of covered) el.inert=true;
+  const icon=i=>'<svg class="ico" aria-hidden="true"><use href="#i-'+i+'"/></svg>';
+  v.classList.add("on","print-on");
+  v.setAttribute("aria-label","Открытки из сада");
+  v.innerHTML='<header><div class="print-phase" role="group" aria-label="Свет на открытке"><button>Утро</button><button>Вечер</button></div>'+
+    '<button class="print-close" aria-label="Закрыть открытку">'+icon('x')+'</button></header>'+
+    '<div class="print-window"><div class="print-paper"><canvas width="1080" height="1920" role="img"></canvas>'+
+    '<svg class="print-shimmer" aria-hidden="true" viewBox="0 0 360 640"></svg></div></div>'+
+    '<div class="print-shelf" role="group" aria-label="Выбрать открытку"></div>'+
+    '<p class="print-hint" role="status"></p><footer><button class="print-pin"></button><button class="print-share" disabled>Сохранить</button></footer>';
+  const canvas=v.querySelector("canvas"), shine=v.querySelector(".print-shimmer");
+  const phases=[...v.querySelectorAll(".print-phase button")], hint=v.querySelector(".print-hint");
+  const pin=v.querySelector(".print-pin"), send=v.querySelector(".print-share"), close=v.querySelector(".print-close");
+  let morning=printIsMorning(), active=true, generation=0, file=null, canShare=false;
+  const pickers=PRINTS.map(kind=>{
+    const b=document.createElement("button"), got=findPrint(kind.id);
+    b.innerHTML=got?printSign(kind):icon("lock");
+    b.setAttribute("aria-label",got?kind.title:"Как открыть «"+kind.title+"»");
+    b.classList.toggle("locked",!got);
+    b.onclick=()=>{
+      if(!got){
+        hint.textContent=kind.clue;
+        pickers.forEach(item=>item.classList.toggle("hinted",item===b));
+        return;
+      }
+      id=kind.id;
+      draw();
+    };
+    v.querySelector(".print-shelf").appendChild(b);
+    return b;
+  });
+  function pinState(){
+    const fixed=S.gardenPrint===id;
+    pin.setAttribute("aria-pressed",String(fixed));
+    pin.textContent=fixed?"✓ В небе":"На небо";
+    pin.setAttribute("aria-label",fixed?"Снова показывать последнюю открытку в саду":"Закрепить это созвездие в саду");
+  }
+  pin.onclick=()=>{
+    if(S.gardenPrint===id) {delete S.gardenPrint;hint.textContent="В саду появится след последней игры.";}
+    else {S.gardenPrint=id;hint.textContent="Созвездие «"+printKind(id).title+"» теперь в саду.";}
+    pinState();renderSkyPrint();save();haptic(8);
+  };
+  function action(){
+    send.innerHTML=icon("share")+(canShare?"Поделиться":"Сохранить");
+    send.disabled=false;
+  }
+  send.onclick=async()=>{
+    if(!file || send.disabled) return;
+    if(!canShare) {downloadPhoto(file);return;}
+    const ticket=generation;
+    send.disabled=true;
+    try{ await navigator.share({files:[file]}); }
+    catch(err){
+      if(active && generation===ticket && err.name!=="AbortError"){
+        canShare=false;
+        hint.textContent="Отправка недоступна. Можно сохранить открытку на устройство.";
+      }
+    }finally{if(active && generation===ticket) action();}
+  };
+  async function draw(){
+    const ticket=++generation, p=findPrint(id), kind=printKind(id);
+    const valid=()=>active && generation===ticket;
+    file=null;send.disabled=true;
+    pinState();
+    phases.forEach((b,i)=>b.setAttribute("aria-pressed",String(morning===(i===0))));
+    pickers.forEach((b,i)=>{
+      b.classList.remove("hinted");
+      b.setAttribute("aria-pressed",String(PRINTS[i].id===id));
+    });
+    const result=kind.level===7?p.score+" из 6 огоньков":kind.level===9?"Точность "+p.score+"%":"Передач света — "+p.score;
+    const label=kind.title+" · "+result;
+    canvas.setAttribute("aria-label",label+(morning?" · утро":" · вечер"));
+    hint.textContent=label;
+    shine.replaceChildren();
+    // Готовим файл заранее. На iPhone системное меню можно открыть только в самом обработчике касания.
+    try{
+      await Promise.all([document.fonts.ready,levelCats.alisa.ready,levelCats.lapula.ready]);
+      if(!valid()) return;
+      drawPostcard(canvas,p,kind,morning);
+      shine.innerHTML='<path class="twinkle" pathLength="100" transform="translate(180 199) scale(1.48)" d="'+kind.path+'"/>';
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.94));
+      if(!valid()) return;
+      if(!blob) throw Error("canvas");
+      file=new File([blob],"alisa-"+id+(morning?"-dawn":"-dusk")+".jpg",{type:"image/jpeg"});
+      canShare=false;
+      try{canShare=Boolean(navigator.share && navigator.canShare?.({files:[file]}));}catch(_){}
+      action();
+    }catch(error){
+      if(valid()) hint.textContent="Не удалось создать файл. Попробуй выбрать открытку ещё раз.";
+    }
+  }
+  phases.forEach((b,i)=>b.onclick=()=>{morning=i===0;draw();});
+  function dismiss(){
+    if(!active) return;
+    active=false;file=null;
+    v.classList.remove("on","print-on"); v.onclick=null;
+    v.setAttribute("aria-label",oldLabel);
+    canvas.width=canvas.height=1;
+    v.replaceChildren();
+    for(const [el,previous] of covered) el.inert=previous;
+    if(origin?.isConnected) origin.focus({preventScroll:true});
+  }
+  close.onclick=dismiss;
+  v.onclick=e=>{if(e.target===v || e.target.classList.contains("print-window"))dismiss();};
+  draw();close.focus({preventScroll:true});
 }
 function enterGarden(hunt=false){
   const splash = $("#splash");
