@@ -2601,6 +2601,82 @@ body.day .panoramic #duo .pet .nm::before {
 .sheet .transfer-status:empty { display:none }
 .sheet .codein { user-select:text; -webkit-user-select:text }
 .recovery-error { position:fixed; z-index:999; inset:25vh 15%; padding:28px; border-radius:20px; color:white; background:#271d38 }
+/* Первый визит. Декорации и освещение остаются частью живого сада. */
+.app.meeting .stage > :not(.world){visibility:hidden}
+.splash .meet-replay{position:relative;min-height:44px;padding:8px 18px;font:500 13px/1.5 var(--ui);
+  color:#ffe7ab;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ffe7ab70}
+.splash.meeting{
+  --gold-light:#ffe790;
+  background:linear-gradient(180deg,#100b21a8,#22132e18 42%,#150e27a8 72%,#0e091ce6);
+  padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
+  gap:0;justify-content:center;transition:opacity .42s ease;touch-action:none
+}
+.meeting .glowbg{top:45%;background:radial-gradient(closest-side,#ffc19330,transparent)}
+.splash.meeting.off{transform:none}
+.splash.meeting .t{font-size:clamp(44px,13.4vw,70px);margin:0;padding:0 .06em .12em;line-height:1.28;animation:none;color:#fff4db}
+.splash.meeting .s{display:flex;align-items:center;gap:12px;order:-1;position:relative;
+  color:var(--moon);font:600 10px/1.5 var(--ui);letter-spacing:.23em;text-transform:uppercase;animation:none;margin:0 0 9px}
+.meeting .s::before,.meeting .s::after{content:"";width:32px;height:1px;background:linear-gradient(90deg,transparent,#ffdf94)}
+.meeting .s::after{transform:rotate(180deg)}
+.meet-pair{position:relative;width:min(100%,372px,55vh);margin:clamp(24px,5vh,50px) 0 0;isolation:isolate;touch-action:none}
+.splash.meeting .duo{max-width:none;gap:0;animation:none;pointer-events:none;margin:0}
+.splash.meeting .pet{max-width:none}
+.meeting .pet .nm{order:-1;font-size:30px;margin:0 0 -19px;color:#ffefe8;line-height:1.12}
+.meet-pair::before{content:"";position:absolute;inset:auto 0 -1% 0;height:12%;
+  background:radial-gradient(ellipse,#fca6c34d 3%,#39172f4d 43%,transparent 69%);filter:blur(3px)}
+.meet-pair::after{content:"";position:absolute;bottom:2.6%;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#dbad9d70 28%,#fff0c650 70%,transparent)}
+.meet-orbit{position:absolute;left:0;bottom:-13%;width:100%;height:auto;overflow:visible;z-index:3;pointer-events:none}
+.meet-guide{fill:none;stroke:#ffe998bb;stroke-dasharray:1 8;stroke-linecap:round;stroke-width:2}
+.meet-path{fill:none;stroke:#fff2ab;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #ffae46)}
+.meet-dot{position:absolute;bottom:1%;width:60px;height:60px;margin:0 0 -30px -30px;z-index:4;
+  border-radius:50%;touch-action:none;background:radial-gradient(circle,#fff 0 3%,#fff4c6 6%,#ffc554bd 13%,#fd93422a 41%,transparent 70%)}
+.meet-dot::before,.meet-dot::after{content:"";position:absolute;inset:13px;border:1px solid #ffdc988c;border-radius:50%}
+.meet-dot::after{animation:meetRipple 2.4s ease-out infinite}
+@keyframes meetRipple{from{transform:scale(.62);opacity:.85}to{transform:scale(1.7);opacity:0}}
+.meet-dot[data-side="0"]{left:28%}
+.meet-dot[data-side="1"]{left:72%}
+.meet-dot:not(.lit){filter:saturate(.6);opacity:.72}
+.meet-dot:not(.lit)::after{animation:none}
+.meeting .pet .paw{transition:transform .28s var(--spring-soft)}
+.meeting .pet.offering .paw.pr{transform:translate(8px,-9px) rotate(15deg)}
+.meeting .pet.offering[data-cat=alisa] .paw.pr{transform:none}
+.meeting .pet.offering[data-cat=alisa] .paw.pl{transform:translate(-8px,-9px) rotate(-15deg)}
+.meet-fish{position:absolute;left:50%;bottom:-6%;width:62px;height:46px;transform:translate(-50%,50%);z-index:5;pointer-events:none;
+  filter:drop-shadow(0 0 10px #ffbb4a);animation:meetFish .56s var(--spring-soft) both}
+@keyframes meetFish{from{opacity:0;transform:translate(-50%,50%) scale(.25) rotate(-30deg)}}
+.meeting [hidden]{display:none!important}
+.meeting .meet-note{position:relative;font:600 13px/1.5 var(--ui);text-align:center;min-height:44px;
+  max-width:342px;text-wrap:balance;color:#fff7e2;text-shadow:0 1px 5px #0f0518;margin:clamp(43px,7.3vh,76px) auto 4px}
+.meet-actions{position:relative;display:flex;justify-content:center;gap:10px;width:min(100%,344px);min-height:54px}
+.meeting .meet-actions .btn{min-width:0;flex:1;min-height:52px;font:600 14px/1.2 var(--ui);padding-inline:10px;animation:none}
+.meeting .meet-actions #btnStart{flex:none;padding-inline:30px;color:var(--moon);background:#201629b3;min-height:48px}
+.meeting .meet-actions #stayWish{background:#251830c4}
+@media (max-height:610px){
+  .meet-pair{width:min(100%,270px);margin-top:12px}
+  .splash.meeting .t{font-size:40px}
+  .meeting .pet .nm{font-size:25px}
+  .meeting .meet-note{margin-top:38px;font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .meeting .pet .paw{transition:none}
+  .meet-dot::after,.meet-fish{animation:none}
+}
+
+/* Пальцем можно вести по всему полю, не задевая индикатор «Домой». */
+.garea[data-level="1"],.garea[data-level="10"]{margin-bottom:env(safe-area-inset-bottom)}
+.duet-choice{position:absolute;z-index:6;top:10px;left:50%;transform:translateX(-50%);
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:min(368px,calc(100% - 24px));
+  background:linear-gradient(150deg,#382447,#1c132f);box-shadow:0 6px 24px #10071f66,inset 0 0 0 1px #ffedad36;
+  border-radius:26px;padding:12px;overflow:hidden;text-align:center}
+.duet-choice[hidden]{display:none}
+.duet-choice strong,.duet-choice i{grid-column:1/-1}
+.duet-choice strong{width:100%;font:600 13px/1.35 var(--ui);color:#fff1cd}
+.duet-choice button{width:100%;min-width:0;min-height:56px;padding:6px 3px;border-radius:17px;font:600 13px/1.35 var(--ui);color:#fff;
+  background:linear-gradient(#92521c80,#a9502555);box-shadow:inset 0 0 0 1px #ffdb854d}
+.duet-choice button:last-of-type{background:linear-gradient(#7353aa84,#6b478759);box-shadow:inset 0 0 0 1px #e6bfff4a}
+.duet-choice small{display:block;color:#ffefdf;font:500 13px/1.2 -apple-system,system-ui,sans-serif;margin:2px 0}
+.duet-choice button:active{filter:brightness(1.3)}
+.duet-choice i{width:80%;background:#ffde9a;height:2px;border-radius:2px;margin:2px auto -6px}
 </style>
 </head>
 <body>
@@ -3249,6 +3325,12 @@ const progress = (() => {
   }
   function validateMain(o){
     check(record(o) && count(o.drops) && record(o.stars));
+    if ("duet" in o){
+      check(record(o.duet));
+      for (const k of ["echo","streak","passes"]) if (k in o.duet) check(count(o.duet[k]));
+      if ("route" in o.duet) check([null,"echo","streak"].includes(o.duet.route));
+      if ("heart" in o.duet) check(typeof o.duet.heart==="boolean");
+    }
     for (const k of ["stars","legacy","runStars"]){
       if (!(k in o)) continue;
       check(record(o[k]) && Object.entries(o[k]).every(([n,v])=>/^([1-9]|1[01])$/.test(n) && count(v) && v<=3));
@@ -5748,7 +5830,7 @@ const LEVELS = [
   {n:7, e:"☀️",tag:"Дневники вампира",t:"Без кольца",      s:"ведёшь солнце, чтобы Лапуля шла в тени",              run:lvlSun},
   {n:8, e:"🎭",tag:"Дневники вампира",t:"Маскарад",        s:"слушай сердца гостей и найди, кто не дышит",          run:lvlMask},
   {n:9, e:"📷",tag:"Финал сезона",    t:"Длинная выдержка",s:"рисуй светом на ночной фотографии",                   run:lvlShot},
-  {n:10,e:"🔴",tag:"Ивент · ссора",   t:"Лазерная точка",  s:"одна точка на двоих. Играешь за Алису",               run:lvlLaser},
+  {n:10,e:"🔴",tag:"Ивент · ссора",   t:"Лазерная точка",  s:"две кошки, один след. Передавай огонёк",               run:lvlLaser},
   {n:11,e:"⛈️",tag:"Ивент · ссора",   t:"Гроза",           s:"веди тёплую нить от одной к другой. Медленно",        run:lvlStorm}
 ];
 const unlocked = n => n === 1 || (S.stars[n-1] || 0) > 0;
@@ -8118,7 +8200,7 @@ function resetGameArea(){
   $("#garea").replaceWith(area);
   return area;
 }
-function startLevel(L, fromEl){
+function startLevel(L, fromEl, options = {}){
   stopLevel(); rainSound(false);
   current = L;
   const P = POSTER[L.n], game = $("#game");
@@ -8134,7 +8216,7 @@ function startLevel(L, fromEl){
     game.classList.add("on"); setTimeout(() => { if (tok === gameTok && game.classList.contains("on")) app.classList.add("game-on"); }, 650);
     if (S.music) Music.start(L.n * 7);
     requestAnimationFrame(() => { if (tok !== gameTok) return;
-      cleanup = L.run(area, (...result) => { if (tok === gameTok) finish(...result); }) || null; });
+      cleanup = L.run(area, (...result) => { if (tok === gameTok) finish(...result); }, options) || null; });
   };
   if (!fromEl || reduced()) return open();
   // карточка эпизода раскрывается в уровень
@@ -8213,7 +8295,7 @@ function recordLevel(stars){
   // Ссора начинается вместе с открытием «Грозы». Отмена и проигрыш её не запускают.
   if (n === 10 && stars > 0 && !S.event && !S.quarrelOver){
     S.event = "quarrel"; S.fxQuarrel = 1; S.fxQInfo = "quarrel"; note("q");
-    extra += " Кошки поссорились. Загляни в сад, чтобы узнать, как их помирить.";
+    extra += S.duet?.passes>=3 ? " Даже дружные кошки не поделили последнюю искру." : " Кошки поссорились. Загляни в сад, чтобы их помирить.";
   }
   if (n === 10 && stars === 3 && !S.splitWear){ S.splitWear = 1; S.fxSplit = 1; extra += " Открыт раздельный гардероб."; }
   if (n === 11 && stars > 0 && S.event === "quarrel"){ S.event = null; S.quarrelOver = 1; S.fxMakeup = 1; note("mk"); extra += " Ивент окончен: помирились."; }
@@ -8235,7 +8317,7 @@ function starHint(n, stars){
     case 7: return stars ? `Проведи на солнце не больше ${stars === 1 ? "3,5" : "1,2"} с.` : "Начни с солнца слева. У низкой крыши переведи его вправо.";
     case 8: return ["Найди гостей в трёх раундах. Сравни пульс над головами.", "На балу можно ошибиться только один раз.", "Не ошибись ни разу за три раунда."][stars];
     case 9: return `Набери в среднем ${SHOT_GOALS[stars]}%. Отпускай, когда огонёк сходит с линии.`;
-    case 10: return [`Дай Алисе поймать движущуюся точку ${LASER_NEED} раза.`, "Помоги Алисе обойти Лапулю по очкам.", "Набери 8 очков и опереди Лапулю хотя бы на 4."][stars];
+    case 10: return [`Дай Алисе поймать движущуюся точку ${LASER_NEED} раза.`, "Нужны 6 поимок Алисой и одна передача.", "Алисе нужно 8 поимок. Сделай 3 передачи в обе стороны."][stars];
     case 11: return stars === 1 ? "Доведи нить до конца. Допустимо до трёх обрывов." : "Уложись в 80 секунд. Допустим один обрыв.";
   }
 }
@@ -8344,9 +8426,10 @@ function levelGlow(g,inner,r,color,hot){
   };
 }
 function drawCatCanvas(g, x, y, c, s=1, sx=1, sy=1){
-  g.save(); g.translate(x, y); g.scale(s*sx, s*sy);
-  g.translate(0,-14); g.scale(.55,.55);
-  levelCats[c.id].head(g);
+  g.save(); g.translate(x, y+20);
+  g.fillStyle="rgba(13,5,21,.36)"; g.beginPath(); g.ellipse(0,1,29,5,0,0,Math.PI*2); g.fill();
+  g.scale(s*sx*.86,s*sy*.86);
+  drawSeated(g,c,c===CONFIG.alisa ? -1 : 1,0);
   g.restore();
 }
 function setupCanvas(area){
@@ -8394,15 +8477,20 @@ function goldFish(){
   return goldFishSprite = c;
 }
 let HUNT2 = 65, HUNT3 = 125; /* пороги звёзд: стартовые значения, подобраны ботом (аккуратный бот 107–180, идеальный 146–200) */
-function lvlHunt(area, done){
+function lvlHunt(area, done, {fromGarden=false} = {}){
   const C = setupCanvas(area), {cv, g} = C;
   const TREATS = [{e:"🐟",v:1,p:.55},{e:"🦐",v:2,p:.25},{e:"🍣",v:3,p:.12}];
   const bonus = extraRound(area, done, "Вербены вдвое больше. За лакомство — 1 капля.", {resultFirst:true});
   const DUR = 34, COMBO_T = 2.2, LAP_IN = 14, LAP_OUT = 23, FINALE = 4;
   let px = C.W/2, tx = C.W/2, items = [], score = 0, lives = 3, time = DUR, spawn = 0, last = 0, raf, keys = {}, freeze = 0, tilt = 0, squash = 0;
-  let hurt = 0, ringFlash = 0, combo = 0, comboT = 0, bestCombo = 0, mint = 0, slow = 0, stolen = 0, goldOk = false, finale = false, clock = 0;
+  let hurt = 0, ringFlash = 0, combo = 0, comboT = 0, bestCombo = 0, mint = 0, slow = 0, goldOk = false, finale = false, clock = 0;
   /* мини-твист на последних 12 секундах: очки ×2 и ритм быстрее (падение ×1,25, интервал ×0,6) */
   let blood = false;
+  const choice = huntChoice(area), trace = duetTrail(), wish = wishSprite(), skyline = huntSky(C);
+  let shared = 0, helped = 0, firstCatch = false;
+  const duoActive = () => lap.on && !lap.out && !bonus.active;
+  const echoActive = () => duoActive() && choice.route === "echo";
+  const comboWindow = () => duoActive() && choice.route === "streak" ? COMBO_T + 1.6 : COMBO_T;
   let capeUp = perk("cape", 1);
   const mintAt = [9.5 + Math.random()*2, 18 + Math.random()*2.5], goldAt = 24.5 + Math.random()*2.5; let mintN = 0, goldN = 0;
   const lap = {x: C.W + 50, tx: C.W + 50, on: false, gone: false, out: false, squash: 0, run: 0};
@@ -8424,10 +8512,20 @@ function lvlHunt(area, done){
   const mult = () => combo >= 10 ? 3 : combo >= 5 ? 2 : 1;
   const upd = () => bonus.hud(time, "🍽️", score, "❤️", Math.max(0,lives));
   upd();
-  area.__hunt = { get items(){ return items; }, get px(){ return px; }, get cy(){ return C.H - 40; }, get W(){ return C.W; }, lap, get e(){ return DUR - time; }, get slow(){ return slow; }, set tx(v){ tx = Math.max(30, Math.min(C.W-30, v)); } };
+  area.__hunt = { get items(){ return items; }, get px(){ return px; }, get cy(){ return C.H - 40; }, get W(){ return C.W; }, lap, get route(){return choice.route;}, get shared(){return shared;}, get helped(){return helped;}, get firstCatch(){return firstCatch;}, get e(){ return DUR - time; }, get slow(){ return slow; }, set tx(v){ tx = Math.max(30, Math.min(C.W-30, v)); } };
   const arp = (fs, step = .06, type = "triangle", peak = .06) => { if (!ensureRunning()) return; const t = ctx.currentTime; fs.forEach((f, i) => voice({type, f, t: t + i*step, lp: 4200, send: .18, envOpts: {a:.004, d:.16, peak}})); };
   function draw(){
     g.clearRect(0,0,C.W,C.H);
+    if (!gardenLayout.matches){
+      g.drawImage(skyline(),0,0,C.W,C.H);
+      g.save();
+      for (let i=1;i<=38;i++){
+        const x=(i*.618%1)*C.W, y=(i*i*.317%1)*(C.H-100);
+        g.fillStyle="rgba(255,235,192,"+(.23+.09*Math.sin(i+(reduced()?0:clock*1.6)))+")";
+        g.beginPath();g.arc(x,y,.6+i%3*.38,0,Math.PI*2);g.fill();
+      }
+      g.restore();
+    }
     const grd = g.createLinearGradient(0,C.H-80,0,C.H); grd.addColorStop(0,"rgba(255,255,255,0)"); grd.addColorStop(1,"rgba(255,255,255,.06)");
     g.fillStyle = grd; g.fillRect(0, C.H-80, C.W, 80);
     if (slow > 0){ /* золотое замедление */
@@ -8435,7 +8533,10 @@ function lvlHunt(area, done){
       vg.addColorStop(0, "rgba(243,210,122,0)"); vg.addColorStop(1, `rgba(243,200,100,${a.toFixed(3)})`); g.fillStyle = vg; g.fillRect(0, 0, C.W, C.H);
     }
     items.forEach(it => {
-      if (it.kind === "gold"){
+      if (it.kind === "wish"){
+        g.save();g.translate(it.x,it.y);g.rotate(reduced()?0:.19*Math.sin(it.age*4));
+        g.drawImage(wish,-38,-29,76,58);g.restore();
+      } else if (it.kind === "gold"){
         const sp = goldFish(), w = 34*1.35; g.save(); g.translate(it.x, it.y); g.rotate(Math.sin(it.age*3.2)*.35);
         g.shadowColor = "rgba(255,214,110,.9)"; g.shadowBlur = 16; g.drawImage(sp, -w/2, -w/2, w, w); g.restore();
         if (Math.random() < .07){
@@ -8445,6 +8546,12 @@ function lvlHunt(area, done){
       } else drawEmoji(g, it.e, it.x, it.y, it.kind === "mint" ? 30 : 34, Math.sin(it.y/40)*.25);
     });
     const cy = C.H - 40;
+    if (duoActive()){
+      g.save();g.beginPath();g.moveTo(lap.x,cy-40);
+      g.quadraticCurveTo((lap.x+px)*.5,cy-112,px,cy-40);
+      g.strokeStyle=echoActive()?"#ffdb85b0":"#e6b4ffb0";g.lineWidth=2;g.setLineDash([3,5]);g.stroke();
+      g.restore();
+    }
     if (lap.on){ /* Лапуля сзади */
       const bob = Math.abs(Math.sin(lap.run)) * 4 * Math.min(1, Math.abs(lap.tx - lap.x)/20), s = lap.squash;
       drawCatCanvas(g, lap.x, cy + 4 - bob, CONFIG.lapula, .9, 1 + s*.16, 1 - s*.16);
@@ -8460,7 +8567,7 @@ function lvlHunt(area, done){
       g.save(); g.lineCap = "round";
       g.strokeStyle = `rgba(${col},.16)`; g.lineWidth = 3; g.beginPath(); g.arc(px, cy - 12, r, 0, 6.2832); g.stroke();
       if (ringFlash > 0){ g.strokeStyle = `rgba(${col},${(ringFlash*.5).toFixed(3)})`; g.lineWidth = 2; g.beginPath(); g.arc(px, cy - 12, r + (1 - ringFlash)*26, 0, 6.2832); g.stroke(); }
-      g.strokeStyle = `rgba(${col},${m > 1 ? .95 : .6})`; g.lineWidth = m > 1 ? 3.6 : 2.6; g.beginPath(); g.arc(px, cy - 12, r, -1.5708, -1.5708 + 6.2832 * (comboT / COMBO_T)); g.stroke();
+      g.strokeStyle = `rgba(${col},${m > 1 ? .95 : .6})`; g.lineWidth = m > 1 ? 3.6 : 2.6; g.beginPath(); g.arc(px, cy - 12, r, -1.5708, -1.5708 + 6.2832 * (Math.min(1,comboT / comboWindow()))); g.stroke();
       g.font = "600 12px Unbounded, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = `rgba(${col},${m > 1 ? 1 : .7})`;
       g.fillText(m > 1 ? "×" + m : String(combo), px + 34, cy - 50);
       g.restore();
@@ -8472,21 +8579,29 @@ function lvlHunt(area, done){
   }
   function lapThink(dt, ts, cy){
     const e = DUR - time;
-    if (!lap.on && !lap.gone && e >= LAP_IN){ lap.on = true; lap.x = C.W + 40; lap.tx = C.W * .72; flashBanner(area, "Лапуля проснулась. Делиться не будет", 2600); arp([392, 330, 262], .09, "sine", .07); }
+    if (!lap.on && !lap.gone && e >= LAP_IN){ lap.on = true; lap.x = C.W + 40; lap.tx = C.W * .72; flashBanner(area, echoActive() ? "Лапуля идёт по следу Алисы. Ловите вместе!" : "Серия длится дольше. Лапуля прикроет от вербены", 2600); arp([392, 330, 262], .09, "sine", .07); }
     if (!lap.on) return;
     if (!lap.out && e >= LAP_OUT){ lap.out = true; lap.tx = C.W + 60;
-      flashBanner(area, stolen ? "Лапуля наелась. Утащила " + stolen : "Лапуля ушла ни с чем", 2400); }
-    if (!lap.out){
+      comboT=Math.min(comboT,COMBO_T);
+      if (!blood) flashBanner(area,"Снова одна",1400); }
+    if (echoActive()){
+      const point=trace.at(e-.8);
+      if (point) lap.tx=point.x*C.W;
+    } else if (!lap.out && !helped){
       let best = null, bt = 1e9;
-      for (const it of items){ if (!(it.v > 0)) continue;
+      for (const it of items){ if (it.v || it.kind) continue;
         const tl = (cy - 30 - it.y) / (it.vy * ts * fallScale()); if (tl < -.05) continue;
         if (Math.abs(it.x - lap.x) / 175 > tl + .12) continue;
-        if (Math.abs(it.x - px) < 60) continue; /* то, что падает на Алису, она не трогает */
-        if ((lap.x - px) * (it.x - px) < 0) continue; /* через Алису не пробежать */
+        if (Math.abs(it.x - px) > 85) continue;
         if (tl < bt){ bt = tl; best = it; } }
       if (best) lap.tx = Math.max(26, Math.min(C.W - 26, best.x));
     }
-    const d = lap.tx - lap.x, stp = Math.max(175,C.W*.42) * dt * (lap.out ? 1.5 : 1);
+    if (!lap.out && Math.abs(lap.tx-px)<62){
+      let side=Math.sign(lap.x-px)||1;
+      if (px+side*62<26 || px+side*62>C.W-26) side=-side;
+      lap.tx=px+side*62;
+    }
+    const d = lap.tx - lap.x, stp = Math.max(echoActive() ? 380 : 230,C.W*.42) * dt * (lap.out ? 1.5 : 1);
     lap.x += Math.abs(d) < stp ? d : Math.sign(d) * stp; if (Math.abs(d) > 2) lap.run += dt * 16;
     /* две кошки не стоят друг в друге: Алиса отодвигает Лапулю, у стены та перебегает на другую сторону */
     if (!lap.out && Math.abs(lap.x - px) < 62){ let side = Math.sign(lap.x - px) || 1, nx = px + side*62;
@@ -8507,6 +8622,10 @@ function lvlHunt(area, done){
     if (ringFlash > 0) ringFlash = Math.max(0, ringFlash - dt*2.2);
     if (hurt > 0) hurt = Math.max(0, hurt - dt);
     time -= dt; const e = DUR - time, k = Math.min(1, e/DUR);
+    if (!bonus.active && e<LAP_OUT){
+      trace.sample(e,px/C.W,0,true);
+      choice.update(e,LAP_IN);
+    }
     if (comboT > 0){ comboT -= dt; if (comboT <= 0){ combo = 0; snd.resetCombo(); } }
     if (mint > 0) mint = Math.max(0, mint - dt);
     if (slow > 0) slow = Math.max(0, slow - dt);
@@ -8517,9 +8636,15 @@ function lvlHunt(area, done){
     if (spawn <= 0){
       spawn = (finale ? .24 : .62 - .24*k) * (blood && !finale ? .6 : 1);
       let e2 = "🪻", v = 0;
-      const verb = bonus.active ? .44 : finale ? 0 : e < 8 ? .12 : .22;
+      const verb = bonus.active ? .44 : finale || (fromGarden && e < 5) ? 0 : e < 8 ? .12 : .22;
       if (Math.random() >= verb){ const r = Math.random(), tot = TREATS.reduce((a,b)=>a+b.p,0); let acc = 0; for (const t of TREATS){ acc += t.p/tot; if (r <= acc){ e2 = t.e; v = t.v; break; } } }
-      items.push({x: 24 + Math.random()*(C.W-48), y: -20, vy: (150 + 130*k + Math.random()*40) * (blood ? 1.25 : 1), e: e2, v, age: 0});
+      // В дуэте лакомства чередуют стороны, на серии идут короткими дорожками.
+      let lane = Math.random();
+      if (v && duoActive()){
+        if (echoActive()) lane = (Math.floor(e*2)%2 ? .6 : 0) + .4*lane;
+        else lane = .5 + .32*Math.sin((e-LAP_IN)*1.5) + .2*(lane-.5);
+      }
+      items.push({x: 24 + lane*(C.W-48), y: -20, vy: (150 + 130*k + Math.random()*40) * (blood ? 1.25 : 1), e: e2, v, age: 0});
     }
     if (mintN < mintAt.length && e >= mintAt[mintN]){ mintN++; items.push({x: 40 + Math.random()*(C.W-80), y: -20, vy: 140, e: "🌿", v: 0, kind: "mint", age: 0}); }
     if (!goldN && e >= goldAt){ goldN = 1; const x0 = 60 + Math.random()*(C.W - 120); items.push({x: x0, x0, y: -20, vy: 165, e: "🐟", v: 5, kind: "gold", age: 0}); }
@@ -8527,8 +8652,18 @@ function lvlHunt(area, done){
     lapThink(dt, ts, cy);
     items = items.filter(it => {
       it.age += dt * ts; it.y += it.vy*dt*ts*fallScale();
-      if (it.kind === "gold") it.x = Math.max(24, Math.min(C.W - 24, it.x0 + Math.sin(it.age*3.2) * Math.min(70, C.W*.18)));
+      if (it.kind === "wish") it.x = C.W*(.5+.155*Math.sin(Math.min(1,it.age/2.35)*Math.PI/2));
+      else if (it.kind === "gold") it.x = Math.max(24, Math.min(C.W - 24, it.x0 + Math.sin(it.age*3.2) * Math.min(70, C.W*.18)));
       else if (mint > 0 && it.v > 0 && it.y > 40) it.x += (px - it.x) * Math.min(1, dt*2.6);
+      // Одна защита на серию. Убираем угрозу до столкновения с Алисой, не тратим плащ и жизнь.
+      if (duoActive() && !echoActive() && !helped && !it.v && !it.kind &&
+          it.y > cy-110 && it.y <= cy-50 && Math.abs(it.x-px)<38 && Math.abs(it.x-lap.x)<94){
+        helped++; lap.squash=1;
+        const r0=cv.getBoundingClientRect();
+        popNum("Спасла!",r0.left+lap.x,r0.top+cy-64);
+        snd.collect(true); haptic(10);
+        return false;
+      }
       if (it.y > cy - 50 && it.y < cy + 6 && Math.abs(it.x - px) < 38){
         const r0 = cv.getBoundingClientRect();
         if (it.kind === "mint"){
@@ -8541,7 +8676,8 @@ function lvlHunt(area, done){
         else {
           if (bonus.failed) return false;
           if (bonus.active) bonus.gain(1);
-          combo++; comboT = COMBO_T; bestCombo = Math.max(bestCombo, combo);
+          if (it.kind==="wish"){ firstCatch=true; arp([523,659,784],.08); flashBanner(area,"Первая рыбка у Алисы!",1400); }
+          combo++; comboT = comboWindow(); bestCombo = Math.max(bestCombo, combo);
           const m = mult(), got = it.v * m * (blood ? 2 : 1); score += got; snd.combo(); haptic(6); squash = 1;
           if (it.kind === "gold"){ goldOk = true; slow = 2.6; haptic(20); FX.burst(r0.left+it.x, r0.top+it.y, {emojis:["✨","⭐"], n:12, size:[12,20], grav:120}); arp([1046.5, 783.99, 659.25, 523.25, 392], .08, "sine", .08); }
           else FX.burst(r0.left+it.x, r0.top+it.y, {emojis:["✨"],n:4,size:[10,16],grav:200});
@@ -8550,9 +8686,12 @@ function lvlHunt(area, done){
         }
         upd(); return false;
       }
-      if (lap.on && !lap.out && it.v > 0 && it.y > cy - 46 && it.y < cy + 8 && Math.abs(it.x - lap.x) < 30){
+      if (echoActive() && it.v > 0 && it.y > cy - 46 && it.y < cy + 8 && Math.abs(it.x - lap.x) < 30){
         const r0 = cv.getBoundingClientRect();
-        stolen++; lap.squash = 1; popNum("ам", r0.left + lap.x, r0.top + cy - 64);
+        lap.squash = 1;
+        const points = it.v * (blood ? 2 : 1);
+        score += points; shared += points; upd();
+        popNum("+"+points,r0.left+lap.x,r0.top+cy-64,"gold");
         if (ensureRunning()) voice({type:"sine", f:300, f2:180, glide:.08, t:ctx.currentTime, envOpts:{a:.004, d:.1, peak:.12}});
         return false;
       }
@@ -8563,9 +8702,11 @@ function lvlHunt(area, done){
     if (bonus.active && (bonus.failed || time <= 0)) return bonus.end();
     if (lives <= 0 || time <= 0){
       const st = lives <= 0 ? 0 : score >= HUNT3 ? 3 : score >= HUNT2 ? 2 : 1;
-      const tail = (bestCombo >= 5 ? " Лучшая серия: " + bestCombo + "." : "") + (stolen ? " Лапуля утащила " + stolen + "." : "");
+      if (st && choice.route) keepDuet(choice.route,score);
+      const tail = choice.route==="echo" ? " Из них у Лапули — " + shared + "." :
+        " Лучшая серия — " + bestCombo + "." + (helped ? " Лапуля спасла Алису от вербены!" : "");
       bonus.offer(st, lives <= 0 ? "Вербена победила. Набрано " + score + "." : "Набрано " + score + "." + tail, () => {
-        items = []; time = 10; spawn = 0; finale = blood = false; mint = slow = hurt = 0;
+        items = []; lap.on=false; lap.gone=true; time = 10; spawn = 0; finale = blood = false; mint = slow = hurt = 0;
         area.classList.remove("bloodmoon");
         upd(); raf = levelTime.frame(now => { last = now; frame(now); });
       });
@@ -8574,9 +8715,18 @@ function lvlHunt(area, done){
     raf = levelTime.frame(frame);
   }
   draw();
-  intro(area, LEVELS[0], "Веди Алису пальцем и лови лакомства: 🐟 +1, 🦐 +2, 🍣 +3. Вербена 🪻 отнимает сердце. Лови без пауз: с пятого подряд ×2, с десятого ×3. Мята 🌿 притягивает еду.", () => {
-    raf = levelTime.frame(t => { last = t; frame(t); });
-  });
+  const begin = () => { raf = levelTime.frame(t => { last = t; frame(t); }); };
+  if (fromGarden){
+    area.tabIndex=0;
+    area.focus({preventScroll:true});
+    items.push({kind:"wish",x:C.W*.5,y:C.H*.23,vy:(C.H*.77-78)/2.35,v:3,age:0});
+    spawn=.9;
+    flashBanner(area,"Веди Алису пальцем под рыбку",3600);
+    levelTime.delay(()=>flashBanner(area,"Обходи вербену 🪻 — она отнимает сердце",3000),4300);
+    draw(); begin();
+  } else {
+    intro(area, LEVELS[0], "Веди Алису за лакомствами. Лови подряд, чтобы умножать очки. Мята притягивает еду, вербена отнимает сердце. Когда придёт Лапуля, выбери, с кем поделиться рыбкой.", begin);
+  }
   return () => { levelTime.cancel(raf); removeEventListener("keydown", kd); removeEventListener("keyup", ku); };
 }
 
@@ -10280,7 +10430,14 @@ const LASER_NEED = 3;
 function lvlLaser(area, done){
   const C = setupCanvas(area), {cv, g} = C;
   const DUR = 40, PH = [6, 20, 30], GOLD_AT = [13, 25, 35];
-  let goldIndex = 0, goldUntil = 0, lead = 0, catches = 0;
+  let goldIndex = 0, goldUntil = 0, catches = 0;
+  const trail=duetTrail(), DELAY=.8, PASS_WINDOW=2.2;
+  let previous="", lastCatch=-10, passes=0, directions=0, echo=null, echoOff=0, heart=null;
+  let warned=false, fingerId=null;
+  const traceAt = tm => {
+    const p=trail.at(tm);
+    return p && {x:p.x*C.W,y:p.y*C.H,stroke:p.stroke};
+  };
   let t = 0, last = 0, raf, alive = false, ended = false, A = 0, Lp = 0, phase = 0, updT = 0;
   const mk = (c, x, y, ang) => ({c, x, y, vx:0, vy:0, ang, cd:0, bored:0, pounce:0, pvx:0, pvy:0, sq:0, joy:0});
   const cats = {a: mk(CONFIG.alisa, 0, 0, -Math.PI/2), l: mk(CONFIG.lapula, 0, 0, Math.PI/2)};
@@ -10315,6 +10472,8 @@ function lvlLaser(area, done){
     for(const o of [cats.a,cats.l,dot]){o.x*=sx; o.y*=sy; bound(o);}
     dot.px=dot.x; dot.py=dot.y;
     if(finger){finger[0]*=sx;finger[1]*=sy;}
+    if(echo) echo=traceAt(t-DELAY);
+    if(heart){ heart.x*=sx; heart.y*=sy; }
     draw();
   };
   fieldKey(area,key=>{
@@ -10328,28 +10487,84 @@ function lvlLaser(area, done){
       finger[1]=Math.max(40+M,Math.min(C.H-M,finger[1]+d[1]*C.H*.04));
     }
   });
-  cv.addEventListener("pointerdown", e => { if (!alive) return; finger = loc(e); dot.on = true; dot.x = finger[0]; dot.y = finger[1]; dot.px = dot.x; dot.py = dot.y; try { cv.setPointerCapture(e.pointerId); } catch(_){} });
-  cv.addEventListener("pointermove", e => { if (finger) finger = loc(e); });
-  const up = () => { finger = null; dot.on = false; };
+  cv.addEventListener("pointerdown", e => { if (!alive || fingerId!==null) return; fingerId=e.pointerId; finger = loc(e); dot.on = true; dot.x = finger[0]; dot.y = finger[1]; dot.px = dot.x; dot.py = dot.y; try { cv.setPointerCapture(e.pointerId); } catch(_){} });
+  cv.addEventListener("pointermove", e => { if (e.pointerId===fingerId) finger = loc(e); });
+  const up = e => {
+    if (fingerId!==e.pointerId) return;
+    fingerId=null; finger=null; dot.on=false;
+    trail.sample(t,0,0,false);
+  };
+  cv.addEventListener("lostpointercapture",up);
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
   const hint = document.createElement("div"); hint.className = "ghint"; hint.textContent = gardenLayout.matches ? "Веди точку мышью с зажатой кнопкой или стрелками" : "Веди точку перед Алисой"; area.appendChild(hint);
-  const upd = () => stat("🐾", catches < LASER_NEED ? catches + "/" + LASER_NEED : catches, "⏱️", Math.ceil(Math.max(0, DUR - t)));
+  const upd = () => stat("🐾", catches < LASER_NEED ? catches + "/" + LASER_NEED : catches, "⇄", passes, "⏱️", Math.ceil(Math.max(0, DUR - t)));
   upd();
   const vis = () => dot.on && dot.off <= 0;
   const steer = (o, tx, ty, maxv, acc, dt) => { const dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy) || 1; const dvx = dx/d*maxv - o.vx, dvy = dy/d*maxv - o.vy, dl = Math.hypot(dvx, dvy) || 1, k = Math.min(1, acc*dt/dl); o.vx += dvx*k; o.vy += dvy*k; };
   const brake = (o, k, dt) => { const f = Math.pow(k, dt*60); o.vx *= f; o.vy *= f; };
-  function caught(who){
-    const gold = t < goldUntil, mult = (phase === 3 ? 2 : 1) + (gold ? 1 : 0), o = cats[who], r0 = cv.getBoundingClientRect();
-    if (who === "a"){ catches++; A += mult; upd(); snd.combo(); haptic(10); FX.burst(r0.left + dot.x, r0.top + dot.y, {emojis:["✨","💗"], n:7, size:[12,20], grav:120}); popNum("+" + mult, r0.left + dot.x, r0.top + dot.y - 26); }
-    else { Lp += mult; snd.land(.6); if (ensureRunning()) voice({type:"triangle", f:700, f2:420, glide:.18, t:ctx.currentTime, lp:1800, envOpts:{a:.01, d:.2, peak:.08}}); FX.burst(r0.left + dot.x, r0.top + dot.y, {emojis:["🐾"], n:4, size:[14,20], grav:60}); popNum("Лапуля +" + mult, r0.left + dot.x - 20, r0.top + dot.y - 26); }
-    if (gold){ goldUntil = 0; snd.collect(true); }
-    const nextLead = Math.sign(A - Lp);
-    if (nextLead && lead && nextLead !== lead){
-      popNum(nextLead > 0 ? "Алиса обгоняет!" : "Лапуля обгоняет!", r0.left + C.W/2, r0.top + 117, "gold");
-      haptic(12);
+  function caught(who, target){
+    const gold = t < goldUntil, mult = (phase === 3 ? 2 : 1) + (gold ? 1 : 0), o=cats[who];
+    const pass=previous && who!==previous && t-lastCatch<=PASS_WINDOW;
+    if (pass){
+      passes++;
+      directions |= who==="l" ? 1 : 2;
+      if (ensureRunning()) voice({type:"sine",f:who==="l"?659:784,send:.24,envOpts:{a:.01,d:.3,peak:.08}});
     }
-    if (nextLead) lead = nextLead;
-    o.cd = .65; o.joy = .6; o.sq = 1; dot.off = .48; const other = cats[who === "a" ? "l" : "a"]; other.cd = Math.max(other.cd, .35);
+    previous=who; lastCatch=t;
+    if (who==="a"){ catches++; A+=mult; snd.combo(); }
+    else { Lp+=mult; snd.land(.6); }
+    if (gold){ goldUntil=0; snd.collect(true); }
+    haptic(pass?15:7);
+    if (!reduced()){
+      const rect=cv.getBoundingClientRect();
+      FX.burst(rect.left+target.x,rect.top+target.y,{emojis:pass?["✨","💗"]:["🐾"],n:pass?5:3,size:[12,18],grav:96});
+    }
+    o.reward=pass?"⇄ "+passes:"+"+mult;
+    o.cd=.65; o.joy=.6; o.sq=1;
+    if (target===dot) dot.off=.48;
+    else echoOff=.48;
+    // Одна поимка за такт. Второй огонёк не гаснет при передаче.
+    const other=cats[who==="a"?"l":"a"];
+    other.cd=Math.max(other.cd,.28);
+    upd();
+  }
+  function drawTrace(){
+    if (phase<2) return;
+    g.save();
+    // Отпускание пальца разрывает линию. После ресайза точки остаются на своих долях поля.
+    let prev=null;
+    for(let i=40;i>=0;i--){
+      const p=traceAt(t-i*.05);
+      if (p && prev && prev.stroke===p.stroke){
+        g.strokeStyle=i>16?"#ffd896":"#ff93a1";
+        g.lineWidth=i===16?4:2.4;
+        g.globalAlpha=.72-i*.013;g.lineCap="round";
+        g.beginPath();g.moveTo(prev.x,prev.y);g.lineTo(p.x,p.y);g.stroke();
+      }
+      prev=p;
+    }
+    g.globalAlpha=1;
+    if(echo){
+      if(echoOff<=0) goldDot(echo.x,echo.y);
+      else g.globalAlpha=.5;
+      g.strokeStyle="#ffe399";g.lineWidth=1.5;
+      g.beginPath();g.arc(echo.x,echo.y,12,0,2*Math.PI);g.stroke();
+    }
+    g.restore();
+  }
+  function drawLink(){
+    const age=t-lastCatch;
+    if(phase===0 || age>PASS_WINDOW) return;
+    const a=cats.a,l=cats.l,c=previous==="a"?l:a;
+    g.save();
+    g.beginPath();g.arc(c.x,c.y,39,-Math.PI/2,Math.PI*(1.5-2*age/PASS_WINDOW));
+    g.strokeStyle="#ffe298ba";g.lineWidth=2;g.stroke();
+    if (passes && age<.5 && !reduced()){
+      g.beginPath();g.moveTo(a.x,a.y);
+      g.quadraticCurveTo((a.x+l.x)/2,(a.y+l.y)/2-36,l.x,l.y);
+      g.globalAlpha=.9-age*1.7;g.stroke();
+    }
+    g.restore();
   }
   const redDot = levelGlow(g,0,22,"rgba(255,40,60,.95)",true);
   const goldDot = levelGlow(g,0,22,"#ffd05a",true);
@@ -10379,13 +10594,23 @@ function lvlLaser(area, done){
     // Учитываем и вытяжение при рывке, и направление носа. Подпись не закрывает глаза.
     const along = Math.sin(o.ang)*st;
     const bottom = 1.25*Math.max(20,19*along+18*st,-18*along-25*Math.sin(o.ang-wag)*st+4);
-    const labelY = o.y + bottom + 21;
-    g.font = "400 21px " + scriptFont; g.textAlign = "center"; g.fillStyle = "rgba(255,255,255,.75)";
-    g.fillText(name,o.x,labelY < C.H-6 ? labelY : o.y-73);
+    const x=Math.max(38,Math.min(C.W-38,o.x)), other=o===cats.a?cats.l:cats.a;
+    const clear=y=>y>=132 && y<C.H-6 && Math.hypot(x-other.x,y-other.y)>65 &&
+      (!echo || Math.hypot(x-echo.x,y-echo.y)>37) && (!dot.on || Math.hypot(x-dot.x,y-dot.y)>37);
+    let y=o.y+bottom+21;
+    if(!clear(y)) y=o.y-73;
+    if(!clear(y)) return;
+    g.save();
+    g.font=o.joy>0 ? "600 15px Unbounded, sans-serif" : "400 21px "+scriptFont;
+    g.textAlign="center";g.fillStyle=o.joy>0?"#ffe09a":"#fff2e4";
+    g.shadowColor="#140b18";g.shadowBlur=5;
+    g.fillText(o.joy>0?o.reward:name,x,y);
+    g.restore();
   }
   function draw(){
     buildFloor();
     g.drawImage(floor, 0, 0, C.W, C.H);
+    drawTrace(); drawLink();
     const sleeping = phase === 0;
     drawCatTop(cats.l, CONFIG.lapula.name, sleeping);
     drawCatTop(cats.a, CONFIG.alisa.name, false);
@@ -10394,12 +10619,18 @@ function lvlLaser(area, done){
     if (vis()){
       (t < goldUntil ? goldDot : redDot)(dot.x,dot.y);
     } else if (dot.off > 0){ g.strokeStyle = `rgba(255,60,80,${dot.off})`; g.lineWidth = 2; g.beginPath(); g.arc(dot.x, dot.y, 26*(1.4 - dot.off), 0, 7); g.stroke(); }
+    if (heart && t-heart.t<2){
+      g.save();g.fillStyle="#ffbbc0";g.font="bold 38px system-ui";g.textAlign="center";
+      g.fillText("♥",heart.x,heart.y-(reduced()?0:14*(t-heart.t)));g.restore();
+    }
     // табло
-    const cx = C.W/2, y0 = 76;
+    const cx = C.W/2, y0 = 90;
     g.textAlign = "center"; g.textBaseline = "middle";
-    g.font = "600 26px Unbounded, sans-serif"; g.fillStyle = "#fff"; g.fillText(A + " : " + Lp, cx, y0);
+    const tally=A + " : " + Lp;
+    g.font = "600 26px Unbounded, sans-serif"; g.fillStyle = "#fff"; g.fillText(tally, cx, y0);
+    const offset=g.measureText(tally).width/2+14;
     g.font = "400 22px " + scriptFont;
-    g.fillStyle = "rgba(255,255,255,.8)"; g.textAlign = "right"; g.fillText(CONFIG.alisa.name, cx - 44, y0 + 2); g.textAlign = "left"; g.fillText(CONFIG.lapula.name, cx + 44, y0 + 2);
+    g.fillStyle = "rgba(255,255,255,.9)"; g.textAlign = "right"; g.fillText(CONFIG.alisa.name, cx - offset, y0 + 2); g.textAlign = "left"; g.fillText(CONFIG.lapula.name, cx + offset, y0 + 2);
     g.textBaseline = "alphabetic"; g.textAlign = "left";
     if (phase === 3){ g.font = "600 11px Unbounded, sans-serif"; g.fillStyle = "#f5c84c"; g.textAlign = "center"; g.fillText("×2", cx, y0 + 26); g.textAlign = "left"; }
   }
@@ -10408,16 +10639,35 @@ function lvlLaser(area, done){
     const dt = Math.min(.04, (now - last)/1000); last = now;
     if (alive){
       t += dt;
+      if (t>=5 && hint.isConnected){
+        if (t>=5.9 || reduced()) hint.remove();
+        else hint.style.opacity=String((5.9-t)/.9);
+      }
       const np = t < PH[0] ? 0 : t < PH[1] ? 1 : t < PH[2] ? 2 : 3;
+      if (!warned && t>=PH[1]-1.6){
+        warned=true;
+        flashBanner(area,"Сейчас Лапуля побежит по твоему следу",1450);
+      }
       if (np !== phase){ phase = np; snd.collect(true);
-        lvBanner(area, ["", "Лапуля проснулась: она ловит замершую точку", "Лапуля поняла правила: теперь бегут обе", "Последний рывок: за поимку ×2"][phase]);
+        flashBanner(area, ["", "Замри рядом с Лапулей и передай ей точку", "Веди дугу. Лапуля ловит золотой след", "Сведи огоньки в сердце. Очки ×2"][phase],3100);
         if (phase === 1){ cats.l.sq = 1; } }
       if (goldIndex < GOLD_AT.length && t >= GOLD_AT[goldIndex]){
-        goldIndex++; goldUntil = t + 3; lvBanner(area, "Золотая точка: +1 очко"); snd.collect(true);
+        goldIndex++; goldUntil = t + 3; flashBanner(area, "Золотая точка даёт ещё одно очко",1900); snd.collect(true);
       }
       if (finger){ const nx = Math.max(M, Math.min(C.W - M, finger[0])), ny = Math.max(M + 40, Math.min(C.H - M, finger[1])); dot.x = nx; dot.y = ny; }
       const ins = Math.hypot(dot.x - dot.px, dot.y - dot.py)/Math.max(dt, .001); dot.sp = dot.sp*.8 + ins*.2; dot.px = dot.x; dot.py = dot.y;
       if (dot.off > 0) dot.off -= dt;
+      echoOff=Math.max(0,echoOff-dt);
+      trail.sample(t,dot.x/C.W,dot.y/C.H,dot.on);
+      echo=phase>=2 ? traceAt(t-DELAY) : null;
+      if(phase===3 && !heart && passes>0 && echo && dot.on &&
+         Math.hypot(dot.x-echo.x,dot.y-echo.y)<=48){
+        const mid=traceAt(t-DELAY/2);
+        if (mid && mid.stroke===echo.stroke && mid.stroke===trail.at(t)?.stroke && Math.hypot(dot.x-mid.x,dot.y-mid.y)>70){
+          heart={x:dot.x,y:dot.y,t};snd.collect(true);haptic(16);
+          flashBanner(area,"Получилось сердце!",1800);
+        }
+      }
       const a = cats.a, l = cats.l;
       // Алиса: бежит за убегающей точкой, скучает от замершей
       a.cd -= dt; a.sq = Math.max(0, a.sq - dt*4); a.joy = Math.max(0, a.joy - dt);
@@ -10427,28 +10677,40 @@ function lvlLaser(area, done){
       } else brake(a, .88, dt);
       a.x += a.vx*dt; a.y += a.vy*dt; bound(a);
       // Лапуля
-      l.cd -= dt; l.sq = Math.max(0, l.sq - dt*4);
+      l.cd -= dt; l.sq = Math.max(0, l.sq - dt*4); l.joy = Math.max(0, l.joy - dt);
       if (phase === 0){ l.vx = l.vy = 0; }
+      else if (phase>=2){
+        l.pounce=0;
+        if (echo && l.cd<=0) steer(l,echo.x,echo.y,phase===3?346:308,1300,dt);
+        else brake(l,.88,dt);
+      }
       else if (l.pounce > 0){ l.pounce -= dt; l.x += l.pvx*dt; l.y += l.pvy*dt; l.vx = l.pvx; l.vy = l.pvy; if (l.pounce <= 0){ l.cd = .8; l.vx *= .2; l.vy *= .2; } }
       else if (vis() && l.cd <= 0){
         const d = Math.hypot(dot.x - l.x, dot.y - l.y);
-        if (phase >= 2) steer(l, dot.x, dot.y, 274 + (phase - 2)*42, 1050, dt);
-        else {
-          steer(l, dot.x, dot.y, 155, 650, dt);
-          if (dot.sp < 70 && d < 150 && d > 30){ const k = 560/d; l.pounce = .3; l.pvx = (dot.x - l.x)*k; l.pvy = (dot.y - l.y)*k; l.sq = 1; if (ensureRunning()) noise({type:"bandpass", freq:1400, Q:1, envOpts:{a:.005, d:.08, peak:.05}}); }
-        }
+        steer(l, dot.x, dot.y, 155, 650, dt);
+        if (dot.sp < 70 && d < 150 && d > 30){ const k = 560/d; l.pounce = .3; l.pvx = (dot.x - l.x)*k; l.pvy = (dot.y - l.y)*k; l.sq = 1; if (ensureRunning()) noise({type:"bandpass", freq:1400, Q:1, envOpts:{a:.005, d:.08, peak:.05}}); }
       } else brake(l, .9, dt);
       if (l.pounce <= 0){ l.x += l.vx*dt; l.y += l.vy*dt; }
       bound(l);
       // не налезают друг на друга
       const sx = l.x - a.x, sy = l.y - a.y, sd = Math.hypot(sx, sy);
-      if (sd < 44 && sd > 0){ const push = (44 - sd)/2, ux = sx/sd, uy = sy/sd; a.x -= ux*push; a.y -= uy*push; l.x += ux*push; l.y += uy*push; }
+      if (sd < 70){
+        const push = (70 - sd)/2, ux = sd ? sx/sd : 1, uy = sd ? sy/sd : 0;
+        a.x -= ux*push; a.y -= uy*push; l.x += ux*push; l.y += uy*push;
+        bound(a); bound(l);
+      }
       // поимка
       if (vis()){
         const da = Math.hypot(dot.x - a.x - Math.cos(a.ang)*18, dot.y - a.y - Math.sin(a.ang)*18), sa = Math.hypot(a.vx, a.vy);
         const dl = Math.hypot(dot.x - l.x - Math.cos(l.ang)*18, dot.y - l.y - Math.sin(l.ang)*18), sl = Math.hypot(l.vx, l.vy);
-        if (a.cd <= 0 && da < 24 && sa > 110) caught("a");
-        else if (phase > 0 && l.cd <= 0 && dl < (phase >= 2 ? 24 : 30) && (phase >= 2 ? sl > 110 : true)) caught("l");
+        if (a.cd <= 0 && da < 24 && sa > 110 && a.bored<1.3) caught("a",dot);
+        else if (phase===1 && l.cd <= 0 && dl<30 && sl>70) caught("l",dot);
+      }
+      if (echo && echoOff<=0 && l.cd<=0){
+        const back=traceAt(t-DELAY-.20);
+        const moving=back && back.stroke===echo.stroke && Math.hypot(back.x-echo.x,back.y-echo.y)>5;
+        if (moving && Math.hypot(echo.x-l.x-Math.cos(l.ang)*18,echo.y-l.y-Math.sin(l.ang)*18)<29)
+          caught("l",echo);
       }
       updT -= dt; if (updT <= 0){ upd(); updT = .25; }
       if (t >= DUR) return end();
@@ -10459,14 +10721,20 @@ function lvlLaser(area, done){
   function end(){
     if (ended) return; ended = true; alive = false; levelTime.cancel(raf); upd(); draw();
     // Золотая точка и финальный множитель дают очки, но только одну поимку.
-    const st = catches < LASER_NEED ? 0 : A >= 8 && A - Lp >= 4 ? 3 : A > Lp ? 2 : 1;
-    const txt = `Алиса ${A} · Лапуля ${Lp}. Поимок у Алисы — ${catches}.`;
-    levelTime.delay(() => done(st, txt), 500);
+    const st = catches<LASER_NEED ? 0 : catches>=8 && passes>=3 && directions===3 ? 3 : catches>=6 && passes ? 2 : 1;
+    const txt = `Алиса поймала точку ${catches} ${plural(catches,"раз","раза","раз")}. Передач — ${passes}.` + (heart?" Вместе зажгли сердце!":"");
+    levelTime.delay(() => {
+      if (st){
+        keepDuet("passes",passes);
+        if (heart) S.duet.heart=true;
+      }
+      done(st,txt);
+    },500);
   }
-  area.__laser = { cats, dot, C, get t(){ return t; }, get phase(){ return phase; }, get alive(){ return alive; }, get score(){ return [A, Lp]; } };
+  area.__laser = { cats, dot, C, get t(){ return t; }, get phase(){ return phase; }, get alive(){ return alive; }, get score(){ return [A, Lp]; }, get duet(){return {catches, passes, directions, echo, heart};} };
   raf = levelTime.frame(tt => { last = tt; frame(tt); });
-  intro(area, LEVELS[9], `Веди пальцем по полу. Точка светится чуть выше пальца. Алиса ловит её в погоне, Лапуля — когда она замирает. Помоги Алисе поймать точку ${LASER_NEED} раза.`, () => {
-    alive = true; hint.animate([{opacity:1}, {opacity:0}], {duration:900, delay:5000, fill:"forwards"});
+  intro(area, LEVELS[9], "Веди свет перед Алисой. Дай ей поймать его трижды. Для передачи смени кошку за 2,2 секунды. Когда свет раздвоится, Лапуля побежит по твоему следу.", () => {
+    alive = true;
   });
   return () => { alive = false; ended = true; levelTime.cancel(raf); };
 }
@@ -10749,7 +11017,9 @@ function lvlStorm(area, done){
   area.__storm = { L, R, halves, get seatY(){ return seatY; }, get stage(){ return stage; }, get succ(){ return succ; }, get snaps(){ return snaps; }, get alive(){ return alive; }, get t(){ return t; },
     get src(){ return chest(src()); }, get dst(){ return chest(dst()); }, get thread(){ return th; }, get dark(){ return dark; } };
   raf = levelTime.frame(tt => { last = tt; frame(tt); });
-  intro(area, LEVELS[10], "Гроза. Алиса и Лапуля дуются по краям дивана. Зажми палец на той, что светится, и медленно веди тёплую нить к другой. Дёрнешь резко, и нить порвётся. В конце сведи половинки снимка.", () => {
+  const memory=S.duet?.heart ? "Помнишь сердце из двух огоньков? Теперь соедини кошек." :
+    S.duet?.passes>=3 ? "Помнишь, как вы передавали огонёк? Помоги им снова быть вместе." : "Алиса и Лапуля дуются по краям дивана.";
+  intro(area, LEVELS[10], memory + " Медленно веди нить от светящейся кошки к другой. В конце сведи половинки снимка.", () => {
     alive = true; rainStart(); musicMuffle(1, .6); lvBanner(area, "Веди нить от Алисы. Медленно");
   });
   return () => { alive = false; ended = true; levelTime.cancel(raf); restore(); };
@@ -10901,16 +11171,274 @@ initMini();
   sp.addEventListener("pointerdown", e => look(e.clientX, e.clientY), {passive:true});
   const b = $("#btnStart"); setTimeout(() => { if (b.isConnected){ const r = b.getBoundingClientRect(); look(r.left + r.width/2, r.top + r.height/2); } }, 2400);
 })();
-$("#btnStart").onclick = () => {
-  if (!reduced()) document.querySelectorAll("#splashDuo .pet").forEach((p, i) => p.animate([{transform:"none"}, {transform:"translateY(-12px)", offset:.4}, {transform:"translateY(2px)", offset:.75}, {transform:"none"}], {duration:520, easing:"ease-out", delay:i*90}));
-  unlock(); setTimeout(() => { snd.fanfare(); Music.start(0); }, 60);
-  const [x,y] = centerOf($("#btnStart")); FX.burst(x, y, {emojis:["✨","🌙","⭐"], n:14, size:[14,24]});
-  $("#splash").classList.add("off"); setTimeout(() => $("#splash").remove(), 1000); setTimeout(pickTerraceEncounter, 3800);
+// Последние две секунды жеста в координатах поля. В сохранение не попадают движения пальца.
+function duetTrail(){
+  const samples = [];
+  let stroke = 0, down = false;
+  function sample(t, x, y, active){
+    while (samples.length>1 && samples[1].t < t-2) samples.shift();
+    if (!down && samples.length===1 && samples[0].t<t-2) samples.length=0;
+    if (!active && !down) return;
+    if (active && !down) stroke++;
+    down = active;
+    const prev = samples[samples.length-1];
+    if (prev && prev.down === down && t-prev.t < .016) return;
+    samples.push({t,x,y,down,stroke});
+  }
+  function at(t){
+    if (!samples.length || t < samples[0].t) return null;
+    let i = samples.length-1;
+    while (i && samples[i].t > t) i--;
+    const p = samples[i], q = samples[i+1];
+    if (!p.down) return null;
+    if (!q || !q.down || p.stroke !== q.stroke) return p;
+    const k = (t-p.t)/(q.t-p.t);
+    return {x:p.x+(q.x-p.x)*k,y:p.y+(q.y-p.y)*k,stroke:p.stroke};
+  }
+  return {sample,at};
+}
+
+function meetDuo(){
+  const root = $("#splash"), duo = $("#splashDuo"), start = $("#btnStart");
+  app.classList.add("meeting");
+  root.classList.add("meeting");
+  $("#stage").inert = true;
+  const pair = document.createElement("div");
+  pair.className = "meet-pair";
+  duo.before(pair);
+  pair.append(duo);
+  const pets = [...duo.querySelectorAll(".pet")];
+  pets.forEach(p => {p.tabIndex=-1; p.removeAttribute("role");});
+  pair.insertAdjacentHTML("beforeend", `
+    <svg class="meet-orbit" viewBox="0 0 360 100" aria-hidden="true">
+      <path class="meet-guide" d="M101 50 Q180 94 259 50"/>
+      <path class="meet-path"/>
+    </svg>
+    <button class="meet-dot" data-side="0" aria-label="Лапуля, огонёк у левой лапки"></button>
+    <button class="meet-dot lit" data-side="1" aria-label="Алиса, огонёк у правой лапки"></button>
+    <svg class="meet-fish" viewBox="0 0 72 52" hidden aria-hidden="true">
+      <defs><linearGradient id="wishGold" x2="0" y2="1"><stop stop-color="#fff5c3"/><stop offset="1" stop-color="#ffab49"/></linearGradient></defs>
+      <path d="M20 24Q7 14 2 15L6 26L2 38Q8 38 20 29 Q44 54 68 26 Q46 0 20 24Z" fill="url(#wishGold)" stroke="#ffeca1" stroke-width="1.5"/>
+      <path d="M29 17Q30 9 44 6L46 13M34 35Q39 46 49 44L45 38" fill="#ffbf60"/>
+      <path d="M48 17Q41 26 48 35M38 20Q32 26 38 32" stroke="#fff9db" stroke-width="2" fill="none"/>
+      <circle cx="55" cy="24" r="3" fill="#522b39"/>
+    </svg>`);
+  const note = document.createElement("p"), actions = document.createElement("div");
+  note.className = "meet-note"; note.setAttribute("role","status");
+  note.textContent = "Соедини огоньки под лапками";
+  actions.className = "meet-actions";
+  start.before(note,actions);
+  start.classList.add("ghost");
+  start.lastChild.textContent = "Сразу в сад";
+  actions.append(start);
+  actions.insertAdjacentHTML("beforeend", '<button class="btn" id="catchWish" hidden>Поймать</button><button class="btn ghost" id="stayWish" hidden>Остаться</button>');
+  const dots = [...pair.querySelectorAll(".meet-dot")], line = pair.querySelector(".meet-path");
+  let from = null, pointer = null, connected = false, stroke = [], rect;
+  const point = side => [side ? 259 : 101, 50];
+  const draw = () => line.setAttribute("d","M"+stroke.join(" L"));
+  function ring(f){
+    if (ensureRunning()) voice({f,type:"sine",lp:3000,send:.23,envOpts:{a:.008,d:.48,peak:.1}});
+    haptic(8);
+  }
+  function source(side){
+    from = side; stroke=[point(side)]; draw();
+    pets.forEach((p,i)=>p.classList.toggle("offering",i!==from));
+    dots.forEach((d,i)=>d.classList.toggle("lit",i!==from));
+    note.textContent = from ? "Проведи свет к Лапуле или коснись её огонька" : "Проведи свет к Алисе или коснись её огонька";
+    ring(523.25);
+  }
+  function join(){
+    if (connected) return;
+    connected=true;
+    const end=point(1-from);
+    if (stroke.length<3) line.setAttribute("d","M"+point(from)+" Q180 94 "+end);
+    else {stroke.push(end);draw();}
+    ring(783.99);
+    for(const pet of pets){
+      pet.classList.add("offering");
+      if (!reduced()) pet.animate([{transform:"translateY(0)"},{transform:"translateY(-9px)"},{transform:"translateY(0)"}],{duration:420,easing:"ease-out"});
+    }
+    note.textContent="Из двух искр родилась рыбка!";
+    pair.querySelector(".meet-fish").removeAttribute("hidden");
+    dots.forEach(d=>d.hidden=true);
+    start.hidden=true;
+    $("#catchWish").hidden=$("#stayWish").hidden=false;
+    $("#catchWish").focus({preventScroll:true});
+  }
+  function track(e){
+    if (connected || e.pointerId!==pointer) return;
+    const x=(e.clientX-rect.left)*360/rect.width,y=(e.clientY-rect.top)*100/rect.height;
+    const [ex,ey]=point(1-from), last=stroke[stroke.length-1];
+    if (Math.hypot(x-ex,y-ey)<38) return join();
+    if (Math.hypot(x-last[0],y-last[1])<3) return;
+    stroke.push([Math.round(Math.max(0,Math.min(360,x))),Math.round(Math.max(-65,Math.min(98,y)))]);
+    if (stroke.length>100) stroke=stroke.filter((_,i)=>!(i%2));
+    draw();
+  }
+  dots.forEach((b,i)=>{
+    b.onpointerdown=e=>{
+      if (connected || pointer!==null || !e.isPrimary || e.button!==0) return;
+      if (from!==null && i!==from) return join();
+      pointer=e.pointerId;
+      rect=pair.querySelector(".meet-orbit").getBoundingClientRect();
+      b.setPointerCapture(pointer);
+      source(i);
+    };
+    b.onpointermove=track;
+    b.onpointerup=e=>{track(e); if (pointer===e.pointerId) pointer=null;};
+    b.onlostpointercapture=b.onpointercancel=e=>{
+      if (pointer===e.pointerId){
+        pointer=null;
+        if (!connected){stroke=[point(from)];draw();}
+      }
+    };
+    // VoiceOver, клавиатура и два обычных касания дают ту же рыбку.
+    b.onclick=()=>{if (connected || pointer!==null) return; if(from===null) source(i); else if(i!==from) join();};
+  });
+  $("#catchWish").onclick=()=>enterGarden(true);
+  $("#stayWish").onclick=()=>enterGarden();
+}
+
+// У каждого маршрута свой рекорд. Прежние звёзды и снимки остаются в основных хранилищах.
+function keepDuet(key, value){
+  const old = S.duet || {};
+  const best = k => Number.isSafeInteger(old[k]) && old[k]>0 ? old[k] : 0;
+  S.duet = {echo:best("echo"), streak:best("streak"), passes:best("passes"), heart:old.heart===true,
+    route:old.route==="echo" || old.route==="streak" ? old.route : null};
+  S.duet[key] = Math.max(S.duet[key],value);
+  if (key !== "passes") S.duet.route=key;
+}
+
+function huntChoice(area){
+  const box=document.createElement("div");
+  box.className="duet-choice"; box.hidden=true;
+  box.setAttribute("role","group");
+  box.setAttribute("aria-label","Кому отдать рыбку?");
+  box.innerHTML=`<strong>Кому отдать рыбку?</strong>
+    <button data-route="echo">Лапуле<small>Ловим вдвоём</small></button>
+    <button data-route="streak">Алисе<small>Серия дольше</small></button>
+    <i aria-hidden="true"></i>`;
+  area.appendChild(box);
+  const bar=box.querySelector("i");
+  let route="";
+  function choose(id){
+    if (route) return;
+    route=id;
+    if (box.contains(document.activeElement)) area.focus({preventScroll:true});
+    box.remove();
+    haptic(8); snd.collect(true);
+  }
+  for(const button of box.querySelectorAll("button")){
+    const best = S.duet?.[button.dataset.route];
+    if (Number.isSafeInteger(best) && best>0){
+      const record=document.createElement("small");
+      record.textContent="Рекорд "+best;
+      button.append(record);
+    }
+    button.onclick=()=>{
+      const id=button.dataset.route;
+      choose(id);
+      flashBanner(area,id==="echo"?"Рыбка для Лапули":"Рыбка для Алисы",1350);
+    };
+  }
+  return {
+    get route(){return route;},
+    update(e,arrival){
+      if (route || e<arrival-5.5) return;
+      if (e>=arrival){choose("echo");return;}
+      box.hidden=false;
+      bar.style.transform="scaleX("+((arrival-e)/5.5)+")";
+    }
+  };
+}
+
+// Та же золотая рыбка, что родилась на линии между лапками.
+function wishSprite(){
+  const fish=document.createElement("canvas");
+  fish.width=168;fish.height=128;
+  const g=fish.getContext("2d");g.scale(2,2);g.translate(6,6);
+  const fill=g.createLinearGradient(0,8,0,45);
+  fill.addColorStop(0,"#fff9c9");fill.addColorStop(1,"#ffaa46");
+  g.fillStyle=fill;g.shadowColor="#ffaa32";g.shadowBlur=14;
+  g.fill(new Path2D("M20 24Q7 14 2 15L6 26L2 38Q8 38 20 29 Q44 54 68 26 Q46 0 20 24Z"));
+  g.shadowBlur=0;g.fillStyle="#ffbf60";g.fill(new Path2D("M29 17Q30 9 44 6L46 13M34 35Q39 46 49 44L45 38"));
+  g.lineWidth=2;g.strokeStyle="#fff9db";g.stroke(new Path2D("M48 17Q41 26 48 35M38 20Q32 26 38 32"));
+  g.fillStyle="#522b39";g.beginPath();g.arc(55,24,3,0,Math.PI*2);g.fill();
+  return fish;
+}
+
+// Неподвижные детали ночного сада перерисовываются только при изменении размера поля.
+function huntSky(C){
+  const layer=document.createElement("canvas");
+  return ()=>{
+    if (layer.width===C.cv.width && layer.height===C.cv.height) return layer;
+    const w=C.W,h=C.H,g=layer.getContext("2d");
+    layer.width=C.cv.width;layer.height=C.cv.height;
+    g.scale(C.dpr,C.dpr);
+    const x=w*.79, y=h*.185, r=Math.min(w*.084,36);
+    const glow=g.createRadialGradient(x,y,0,x,y,r*3.8);
+    glow.addColorStop(0,"#ffdfae48");glow.addColorStop(1,"#ffb89000");
+    g.fillStyle=glow;g.fillRect(0,0,w,h);
+    g.fillStyle="#ffe6bf9e";g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+    g.globalCompositeOperation="destination-out";g.beginPath();g.arc(x-r*.43,y-r*.22,r*.91,0,Math.PI*2);g.fill();g.globalCompositeOperation="source-over";
+    const base=h-20, horizon=h*.72;
+    for(let i=0;i<3;i++){
+      g.fillStyle=["#6442689c","#482a56b3","#2c1a42ca"][i];
+      g.beginPath();g.moveTo(0,h);
+      for(let j=0;j<w+8;j+=6){
+        const ridge=horizon-50+i*44+Math.sin(j*.012+i*2)*27+Math.sin(j*.036+i)*6;
+        g.lineTo(j,ridge);
+      }
+      g.lineTo(w,h);g.fill();
+    }
+    const water=g.createLinearGradient(0,horizon,0,h);
+    water.addColorStop(0,"#cf8c9a");water.addColorStop(.4,"#724d77");water.addColorStop(1,"#281c3b");
+    g.fillStyle=water;g.fillRect(0,horizon,w,h-horizon);
+    const rnd=mulberry32(718);
+    for(let i=0;i<82;i++){
+      g.fillStyle=i%4?"#f6d2c344":"#fff7dd88";
+      g.fillRect(i%2?rnd()*w:x+(rnd()-.5)*68,horizon+2+rnd()*(h-horizon-25),5+17*rnd(),1.1);
+    }
+    for(let i=0;i<w+40;){
+      const size=20+rnd()*24, top=horizon-10-rnd()*22;
+      g.fillStyle="#35223f";g.beginPath();g.moveTo(i,top);
+      g.lineTo(i+size*.45,top-size*.31);g.lineTo(i+size,top);g.lineTo(i+size,horizon);g.lineTo(i,horizon);g.fill();
+      if(rnd()<.6)g.fillRect(i+6,top-12,4,14);
+      g.fillStyle="#ffcc86b0";
+      for(let j=i+5;j<i+size-4;j+=8)if(rnd()<.55)g.fillRect(j,top+4,3.8,5);
+      i+=size;
+    }
+    g.fillStyle="#2a172e";g.fillRect(0,base,w,20);
+    g.fillStyle="#ad7386";g.fillRect(0,base,w,2);
+    g.fillStyle="#4a2d49";g.fillRect(0,base+3,w,7);
+    for(let i=0;i<w;i+=33){g.fillStyle="#140e236b";g.fillRect(i,base+2,2,9);}
+    return layer;
+  };
+}
+function enterGarden(hunt=false){
+  const splash = $("#splash");
+  if (!splash || splash.classList.contains("off")) return;
+  unlock();
+  if (splash.classList.contains("meeting")) S.metDuo = true;
+  app.classList.remove("meeting");
+  $("#stage").inert = false;
+  splash.inert = true;
+  splash.classList.add("off");
+  setTimeout(() => splash.remove(), reduced() ? 0 : 680);
   dayNote(); save();
-  setTimeout(() => paintDailyRequest(true), 1150);
-  setTimeout(() => rainSound(app.classList.contains("rainy")), 900);
+  if (hunt){
+    showView("v-map");
+    startLevel(LEVELS[0], null, {fromGarden:true});
+  } else {
+    snd.fanfare(); Music.start(0);
+    $("#btnPlay").focus({preventScroll:true});
+  }
+  setTimeout(() => { if (homeLive()) pickTerraceEncounter(); }, 3800);
+  setTimeout(() => paintDailyRequest(!hunt), 1150);
+  setTimeout(() => rainSound(homeLive() && app.classList.contains("rainy")), 900);
   setTimeout(() => { timeLines(); eventFx(); queueGift(5200); }, 1300);
-};
+}
+$("#btnStart").onclick = () => enterGarden();
 // Only episode callbacks use this clock. Garden, dialogs and audio teardown run in real time.
 const levelTime = (() => {
   const jobs = new Map();
@@ -11131,6 +11659,14 @@ if (location.hash === ARENA_HASH){
   $("#splash").remove();
   addEventListener("click", () => { if (S.music) Music.start(0); }, {once:true});
   restoreArenaStop();
+} else if (!gardenLayout.matches && !S.metDuo && !S.pets && !totalStars() && !S.seenFirstPet && !S.event){
+  meetDuo();
+} else if (!gardenLayout.matches && !S.event){
+  const replay=document.createElement("button");
+  replay.className="meet-replay";
+  replay.textContent="Соединить огоньки";
+  replay.onclick=()=>{replay.remove();meetDuo();};
+  $("#splash").append(replay);
 }
 // Только по ссылке ?fps=1. Частота вызовов requestAnimationFrame за последнюю секунду.
 if (new URLSearchParams(location.search).get("fps") === "1"){

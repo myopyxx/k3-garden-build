@@ -66,22 +66,7 @@ async function layout(model, standalone) {
   });
 }
 
-// Ускоряем только игровые часы. Уровни сами считают попадания, выдают награды и сохраняют результат.
-function installClock() {
-  S.dailyRequest = {day:dayKey(), kind:'level', level:2, target:1, count:0, done:false, text:'Кольцо'};
-  let now = 0, id = 0;
-  const jobs = new Map(), reset = levelTime.reset.bind(levelTime);
-  function add(fn, ms=0) {
-    jobs.set(++id, {fn, at:now+ms});
-    return id;
-  }
-  Object.assign(levelTime, {now:()=>now, delay:add, frame:add, cancel:i=>jobs.delete(i),
-    reset(){ jobs.clear(); reset(); }});
-  window.tick = ms => {
-    now += ms;
-    for (const [i, job] of [...jobs]) if (job.at <= now && jobs.delete(i)) job.fn(now);
-  };
-}
+const {installClock} = require('./episode-clock');
 
 async function play({n, mode}) {
   const area = document.querySelector('#garea'), canvas = area.querySelector('canvas');
@@ -158,6 +143,7 @@ async function play({n, mode}) {
 
 async function gameplay(p) {
   await p.evaluate(installClock);
+  await p.evaluate(()=>{ S.dailyRequest={day:dayKey(),kind:'level',level:2,target:1,count:0,done:false,text:'Кольцо'}; });
   await start(p, 10);
   await p.evaluate(() => exitLevel());
   assert.equal(await p.evaluate(() => Boolean(S.event || unlocked(11))), false);

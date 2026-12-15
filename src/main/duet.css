@@ -1,0 +1,76 @@
+/* Первый визит. Декорации и освещение остаются частью живого сада. */
+.app.meeting .stage > :not(.world){visibility:hidden}
+.splash .meet-replay{position:relative;min-height:44px;padding:8px 18px;font:500 13px/1.5 var(--ui);
+  color:#ffe7ab;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ffe7ab70}
+.splash.meeting{
+  --gold-light:#ffe790;
+  background:linear-gradient(180deg,#100b21a8,#22132e18 42%,#150e27a8 72%,#0e091ce6);
+  padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
+  gap:0;justify-content:center;transition:opacity .42s ease;touch-action:none
+}
+.meeting .glowbg{top:45%;background:radial-gradient(closest-side,#ffc19330,transparent)}
+.splash.meeting.off{transform:none}
+.splash.meeting .t{font-size:clamp(44px,13.4vw,70px);margin:0;padding:0 .06em .12em;line-height:1.28;animation:none;color:#fff4db}
+.splash.meeting .s{display:flex;align-items:center;gap:12px;order:-1;position:relative;
+  color:var(--moon);font:600 10px/1.5 var(--ui);letter-spacing:.23em;text-transform:uppercase;animation:none;margin:0 0 9px}
+.meeting .s::before,.meeting .s::after{content:"";width:32px;height:1px;background:linear-gradient(90deg,transparent,#ffdf94)}
+.meeting .s::after{transform:rotate(180deg)}
+.meet-pair{position:relative;width:min(100%,372px,55vh);margin:clamp(24px,5vh,50px) 0 0;isolation:isolate;touch-action:none}
+.splash.meeting .duo{max-width:none;gap:0;animation:none;pointer-events:none;margin:0}
+.splash.meeting .pet{max-width:none}
+.meeting .pet .nm{order:-1;font-size:30px;margin:0 0 -19px;color:#ffefe8;line-height:1.12}
+.meet-pair::before{content:"";position:absolute;inset:auto 0 -1% 0;height:12%;
+  background:radial-gradient(ellipse,#fca6c34d 3%,#39172f4d 43%,transparent 69%);filter:blur(3px)}
+.meet-pair::after{content:"";position:absolute;bottom:2.6%;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#dbad9d70 28%,#fff0c650 70%,transparent)}
+.meet-orbit{position:absolute;left:0;bottom:-13%;width:100%;height:auto;overflow:visible;z-index:3;pointer-events:none}
+.meet-guide{fill:none;stroke:#ffe998bb;stroke-dasharray:1 8;stroke-linecap:round;stroke-width:2}
+.meet-path{fill:none;stroke:#fff2ab;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #ffae46)}
+.meet-dot{position:absolute;bottom:1%;width:60px;height:60px;margin:0 0 -30px -30px;z-index:4;
+  border-radius:50%;touch-action:none;background:radial-gradient(circle,#fff 0 3%,#fff4c6 6%,#ffc554bd 13%,#fd93422a 41%,transparent 70%)}
+.meet-dot::before,.meet-dot::after{content:"";position:absolute;inset:13px;border:1px solid #ffdc988c;border-radius:50%}
+.meet-dot::after{animation:meetRipple 2.4s ease-out infinite}
+@keyframes meetRipple{from{transform:scale(.62);opacity:.85}to{transform:scale(1.7);opacity:0}}
+.meet-dot[data-side="0"]{left:28%}
+.meet-dot[data-side="1"]{left:72%}
+.meet-dot:not(.lit){filter:saturate(.6);opacity:.72}
+.meet-dot:not(.lit)::after{animation:none}
+.meeting .pet .paw{transition:transform .28s var(--spring-soft)}
+.meeting .pet.offering .paw.pr{transform:translate(8px,-9px) rotate(15deg)}
+.meeting .pet.offering[data-cat=alisa] .paw.pr{transform:none}
+.meeting .pet.offering[data-cat=alisa] .paw.pl{transform:translate(-8px,-9px) rotate(-15deg)}
+.meet-fish{position:absolute;left:50%;bottom:-6%;width:62px;height:46px;transform:translate(-50%,50%);z-index:5;pointer-events:none;
+  filter:drop-shadow(0 0 10px #ffbb4a);animation:meetFish .56s var(--spring-soft) both}
+@keyframes meetFish{from{opacity:0;transform:translate(-50%,50%) scale(.25) rotate(-30deg)}}
+.meeting [hidden]{display:none!important}
+.meeting .meet-note{position:relative;font:600 13px/1.5 var(--ui);text-align:center;min-height:44px;
+  max-width:342px;text-wrap:balance;color:#fff7e2;text-shadow:0 1px 5px #0f0518;margin:clamp(43px,7.3vh,76px) auto 4px}
+.meet-actions{position:relative;display:flex;justify-content:center;gap:10px;width:min(100%,344px);min-height:54px}
+.meeting .meet-actions .btn{min-width:0;flex:1;min-height:52px;font:600 14px/1.2 var(--ui);padding-inline:10px;animation:none}
+.meeting .meet-actions #btnStart{flex:none;padding-inline:30px;color:var(--moon);background:#201629b3;min-height:48px}
+.meeting .meet-actions #stayWish{background:#251830c4}
+@media (max-height:610px){
+  .meet-pair{width:min(100%,270px);margin-top:12px}
+  .splash.meeting .t{font-size:40px}
+  .meeting .pet .nm{font-size:25px}
+  .meeting .meet-note{margin-top:38px;font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .meeting .pet .paw{transition:none}
+  .meet-dot::after,.meet-fish{animation:none}
+}
+
+/* Пальцем можно вести по всему полю, не задевая индикатор «Домой». */
+.garea[data-level="1"],.garea[data-level="10"]{margin-bottom:env(safe-area-inset-bottom)}
+.duet-choice{position:absolute;z-index:6;top:10px;left:50%;transform:translateX(-50%);
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:min(368px,calc(100% - 24px));
+  background:linear-gradient(150deg,#382447,#1c132f);box-shadow:0 6px 24px #10071f66,inset 0 0 0 1px #ffedad36;
+  border-radius:26px;padding:12px;overflow:hidden;text-align:center}
+.duet-choice[hidden]{display:none}
+.duet-choice strong,.duet-choice i{grid-column:1/-1}
+.duet-choice strong{width:100%;font:600 13px/1.35 var(--ui);color:#fff1cd}
+.duet-choice button{width:100%;min-width:0;min-height:56px;padding:6px 3px;border-radius:17px;font:600 13px/1.35 var(--ui);color:#fff;
+  background:linear-gradient(#92521c80,#a9502555);box-shadow:inset 0 0 0 1px #ffdb854d}
+.duet-choice button:last-of-type{background:linear-gradient(#7353aa84,#6b478759);box-shadow:inset 0 0 0 1px #e6bfff4a}
+.duet-choice small{display:block;color:#ffefdf;font:500 13px/1.2 -apple-system,system-ui,sans-serif;margin:2px 0}
+.duet-choice button:active{filter:brightness(1.3)}
+.duet-choice i{width:80%;background:#ffde9a;height:2px;border-radius:2px;margin:2px auto -6px}

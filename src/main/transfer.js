@@ -21,6 +21,12 @@ const progress = (() => {
   }
   function validateMain(o){
     check(record(o) && count(o.drops) && record(o.stars));
+    if ("duet" in o){
+      check(record(o.duet));
+      for (const k of ["echo","streak","passes"]) if (k in o.duet) check(count(o.duet[k]));
+      if ("route" in o.duet) check([null,"echo","streak"].includes(o.duet.route));
+      if ("heart" in o.duet) check(typeof o.duet.heart==="boolean");
+    }
     for (const k of ["stars","legacy","runStars"]){
       if (!(k in o)) continue;
       check(record(o[k]) && Object.entries(o[k]).every(([n,v])=>/^([1-9]|1[01])$/.test(n) && count(v) && v<=3));
