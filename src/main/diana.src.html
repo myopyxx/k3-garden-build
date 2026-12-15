@@ -2856,6 +2856,8 @@ const FX = (() => {
     g.setTransform(dpr,0,0,dpr,0,0);
   };
   fit(); addEventListener("resize", fit);
+  // The wide layout can change the app size after the initial window resize.
+  new ResizeObserver(fit).observe(app);
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   function mark(x, y, radius){
     x0 = Math.min(x0, x - radius); x1 = Math.max(x1, x + radius);
