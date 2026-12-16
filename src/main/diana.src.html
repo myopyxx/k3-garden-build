@@ -1615,32 +1615,7 @@ html,body{background:#0f0a17}
 .gnext{text-align:center;margin:-4px 0 6px;color:var(--muted)}
 .app.rainy .moon{opacity:.6;transition:opacity 3s}
 .app.rainy .stars{opacity:.45;transition:opacity 3s}
-/* уровень 2: бокалы */
-.shell{position:absolute;inset:0;overflow:hidden}
-.sh-glow{position:absolute;left:50%;top:6%;width:120%;height:60%;transform:translateX(-50%);pointer-events:none;
-  background:radial-gradient(ellipse at 50% 40%,rgba(255,190,120,.16),rgba(255,190,120,0) 62%)}
-.sh-table{position:absolute;left:-12%;right:-12%;top:52%;bottom:-10%;border-radius:50% 50% 0 0/26% 26% 0 0;
-  background:radial-gradient(ellipse at 50% 0%,#6b2f33 0%,#43191f 42%,#230b11 100%);box-shadow:inset 0 2px 0 rgba(255,214,170,.18),inset 0 30px 60px rgba(255,170,120,.08)}
-.sh-table::after{content:"";position:absolute;left:12%;right:12%;top:0;height:3px;border-radius:2px;background:linear-gradient(90deg,rgba(243,210,122,0),rgba(243,210,122,.35),rgba(243,210,122,0))}
-.gob{position:absolute;left:0;top:0;z-index:2;width:var(--gw);height:calc(var(--gw)*1.3);padding:0;border:0;background:none;will-change:transform;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.gob svg{position:relative;z-index:1;display:block;width:100%;height:100%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.4))}
-.gob.ringhint::after{content:"";position:absolute;left:50%;bottom:4%;z-index:2;width:64%;height:24%;margin-left:-32%;border-radius:50%;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(255,240,180,.95),rgba(245,200,76,.45) 55%,rgba(245,200,76,0));animation:gobGlint .95s ease-out both}
-@keyframes gobGlint{0%{opacity:0}25%{opacity:1}60%{opacity:.75}100%{opacity:0}}
-.gob .gsh{position:absolute;left:8%;right:8%;bottom:-5%;height:14%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.5),rgba(0,0,0,0))}
-.shell.pick .gob svg{animation:gobAsk 1.6s ease-in-out infinite}
-.shell.pick .gob:nth-child(odd) svg{animation-delay:-.8s}
-@keyframes gobAsk{0%,100%{filter:drop-shadow(0 6px 6px rgba(0,0,0,.4))}50%{filter:drop-shadow(0 6px 6px rgba(0,0,0,.4)) drop-shadow(0 0 10px rgba(243,210,122,.55))}}
-.sh-candle{position:absolute;top:21%;font-size:34px;line-height:1;pointer-events:none;filter:drop-shadow(0 0 14px rgba(255,190,110,.7));animation:shFlick 2.6s ease-in-out infinite}
-.sh-candle.l{left:7%}.sh-candle.r{right:7%;animation-delay:-1.3s}
-@keyframes shFlick{50%{filter:drop-shadow(0 0 22px rgba(255,190,110,.95))}}
-.sh-ring{position:absolute;left:0;top:0;z-index:1;opacity:0;pointer-events:none;transition:opacity .18s}
-.sh-ring.on{opacity:1}
-.sh-ring svg{display:block;width:100%;filter:drop-shadow(0 0 8px rgba(245,200,76,.7))}
-.sh-paw{position:absolute;right:0;top:var(--py,60%);z-index:4;width:calc(var(--gw)*1.7);transform:translateX(110%);transition:transform .38s cubic-bezier(.2,.9,.3,1.1);pointer-events:none}
-.sh-paw.in{transform:translateX(18%)}
-.sh-paw svg{display:block;width:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
-@media (prefers-reduced-motion:reduce){.shell.pick .gob svg{animation:none}}
+/*garden:salon.css*/
 /* уровень 3: тёмный дом */
 .astral{position:absolute;inset:0;overflow:hidden;touch-action:none}
 .aroom{position:absolute;left:0;top:0;bottom:0;will-change:transform}
@@ -1671,33 +1646,6 @@ html,body{background:#0f0a17}
 .aglint{position:absolute;z-index:4;width:22px;height:8px;margin:-4px 0 0 -11px;pointer-events:none;animation:gl 1.2s both;opacity:0}
 .aglint b{position:absolute;top:0;width:6px;height:6px;border-radius:50%;background:var(--ge);box-shadow:0 0 9px var(--ge)}
 .aglint b:first-child{left:2px}.aglint b:last-child{right:2px}
-/* уровень 4: сортировка */
-.sorter{position:absolute;inset:0;overflow:hidden;touch-action:none}
-.so-lane{position:absolute;left:50%;top:0;bottom:130px;width:180px;margin-left:-90px;border-radius:0 0 40px 40px;
-  background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.04));box-shadow:inset 1px 0 0 rgba(255,255,255,.05),inset -1px 0 0 rgba(255,255,255,.05)}
-.so-card{position:absolute;left:0;top:0;z-index:2;width:150px;min-height:92px;justify-content:center;padding:12px 10px 11px;border-radius:20px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,250,244,.96),rgba(236,222,214,.95));color:#2a1a2e;box-shadow:0 12px 26px rgba(0,0,0,.4);will-change:transform;transition:box-shadow .2s}
-.so-card .e{font-size:40px;line-height:1}
-.so-card b{font:600 12px/1.25 var(--ui)}
-.so-card.cur{box-shadow:0 12px 26px rgba(0,0,0,.4),0 0 0 2.5px rgba(243,210,122,.9),0 0 22px rgba(243,210,122,.45)}
-.so-chest{position:absolute;left:0;bottom:calc(14px + env(safe-area-inset-bottom)*.3);z-index:3;width:var(--cw,150px);height:96px;padding:0;border:0;border-radius:18px 18px 22px 22px;color:#fff;
-  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding-bottom:12px;transition:transform .55s var(--spring-soft);touch-action:manipulation;-webkit-tap-highlight-color:transparent;
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.2),inset 0 -6px 12px rgba(0,0,0,.3),0 12px 22px rgba(0,0,0,.4)}
-.so-chest b{font:600 13px/1 var(--ui);letter-spacing:.02em}
-.so-chest .so-ico{font:700 22px/1 var(--ui);opacity:.9}
-.so-chest .so-lid{position:absolute;left:-4px;right:-4px;top:-8px;height:22px;border-radius:14px 14px 6px 6px;background:inherit;box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 3px 6px rgba(0,0,0,.3);transform-origin:50% 100%}
-.so-chest.yes{background:linear-gradient(180deg,#d8566f,#8f1f38)}
-.so-chest.no{background:linear-gradient(180deg,#5d6a8c,#2b3150)}
-.so-chest.ok .so-lid{animation:lidOk .5s var(--spring-pop)}
-.so-chest.ok{animation:chestOk .5s ease-out}
-@keyframes lidOk{40%{transform:rotate(-16deg) translateY(-6px)}}
-@keyframes chestOk{40%{filter:brightness(1.35)}}
-.so-chest.bad{animation:chestBad .5s ease-out}
-@keyframes chestBad{30%{filter:brightness(1.2) saturate(1.6) hue-rotate(-20deg)}}
-.so-chest.hop .so-lid{animation:lidOk .6s var(--spring-pop)}
-.so-why{position:absolute;left:16px;right:16px;bottom:126px;z-index:4;text-align:center;font:500 11.5px/1.4 var(--ui);color:rgba(255,244,236,.9);opacity:0;transform:translateY(6px);transition:opacity .25s,transform .35s var(--spring-soft);pointer-events:none}
-.so-why.on{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.so-chest{transition:none}}
 /* уровень 6: новые розы */
 .bush .item.gold{filter:sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.15) drop-shadow(0 0 12px rgba(255,210,90,.9));animation:popIn .55s var(--spring-pop),goldBob 1s ease-in-out infinite alternate}
 @keyframes goldBob{to{transform:translateY(-5px) scale(1.06)}}
@@ -2303,6 +2251,7 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
         <div class="sub">снимки и воспоминания</div>
         <div class="group" id="diaryG"></div>
         <div id="albumPrints" hidden></div>
+        <section id="albumSeals" aria-label="Печати кошек" hidden></section>
         <div id="arenaMemory" hidden>
           <button type="button" class="arena-film" id="arenaFilm">
             <span class="arena-film-print" aria-hidden="true"></span>
@@ -2384,6 +2333,7 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
         <h4 id="rTitle"></h4>
         <div class="rstars" id="rStars" role="img"></div>
         <p id="rText"></p>
+        <div id="rSeal" hidden></div>
         <p id="rGoal" hidden></p>
         <div id="rReward" class="reward" hidden><svg class="icf cur"><use href="#i-drop"/></svg><span class="num" id="rDrops">+0</span></div>
         <div class="rbtns">
@@ -3200,7 +3150,7 @@ const ACH = [
   {id:"hunt",  e:"🌙", t:"Охотница",          s:"три звезды в «Ночной охоте»",     ok:()=>runS(1)>=3},
   {id:"ring",  e:"💍", t:"Можно на солнце",   s:"получить кольцо дневного света",  ok:()=>runS(2)>=1},
   {id:"astral",e:"🔦", t:"Не испугалась",     s:"пройти «Астрал»",                 ok:()=>runS(3)>=1},
-  {id:"rules", e:"📜", t:"Знает правила",     s:"без ошибок в «Можно или нельзя»", ok:()=>runS(4)>=3},
+  {id:"rules", e:"📜", t:"Знает правила",     s:"три звезды в «Можно или нельзя»", ok:()=>runS(4)>=3},
   {id:"forks", e:"🌲", t:"Форкс пройден",     s:"пробежать лес с Лапулей",         ok:()=>runS(5)>=1},
   {id:"r51",   e:"🌹", t:"51 роза",           s:"собрать 51 розу на поляне",       ok:()=>S.roses>=51, p:()=>[S.roses||0, 51]},
   {id:"style", e:"👑", t:"Икона стиля",       s:"надеть на котика всё сразу",      ok:()=>["a","l"].some(k => ["cape","bow","ring","tiara","wreath"].every(x => wearOf(k)[x]))},
@@ -4319,9 +4269,9 @@ function tearTrack(t, it){
 /* ---------- уровни: тропа ---------- */
 const LEVELS = [
   {n:1, e:"🌙",tag:"Дневники вампира",t:"Ночная охота",    s:"Алиса ловит лакомства. Вербену не трогать",           run:lvlHunt},
-  {n:2, e:"💍",tag:"Дневники вампира",t:"Кольцо",          s:"кольцо дневного света под бокалом. Следи, пока тасуют",run:lvlShell},
+  {n:2, e:"💍",tag:"Дневники вампира",t:"Кольцо",          s:"Следи за кольцом и его отражением вместе с Алисой",run:lvlShell},
   {n:3, e:"🔦",tag:"Астрал",          t:"Свет погас",      s:"Алиса прячется в тёмном доме. Найди её фонариком",   run:lvlAstral},
-  {n:4, e:"📜",tag:"Дневники вампира",t:"Можно или нельзя",s:"правила вампирской жизни падают сверху. Разложи",     run:lvlRules},
+  {n:4, e:"📜",tag:"Дневники вампира",t:"Можно или нельзя",s:"Разбери письма кошек. Под луной они делятся вещами",     run:lvlRules},
   {n:5, e:"🌲",tag:"Сумерки",         t:"Лес Форкса",      s:"Лапуля бежит через лес и прыгает через брёвна",       run:lvlForks},
   {n:6, e:"🌹",tag:"Сумерки",         t:"Поляна",          s:"розы, колючие розы и ночные воришки",                run:lvlGarden},
   {n:7, e:"☀️",tag:"Дневники вампира",t:"Без кольца",      s:"спрячь Лапулю в тени и поймай два отражения",           run:lvlSun},
@@ -4571,6 +4521,7 @@ function scratchDevelop(f, ph, backs, onDone){
 function renderAlbum(){
   renderArenaMemory(); renderDiaryCard(); renderSnaps();
   renderPrintShelf($("#albumPrints"));
+  renderSeals($("#albumSeals"));
   const box = $("#polas"); box.innerHTML = ""; const have = totalStars();
   const W = Math.round((gardenLayout.matches ? (box.clientWidth-18)/2 : box.clientWidth || 358)*1.08), Y0 = 6, SAG = 30;
   const wireY = t => (1-t)*(1-t)*Y0 + 2*(1-t)*t*(Y0 + SAG*2) + t*t*Y0;
@@ -5344,6 +5295,7 @@ function diaryLines(e, first){
   const L = [], P = (k, t) => t && L.push({k, t}), d = new Date(e.t), h = d.getHours(), hm = h + ":" + String(d.getMinutes()).padStart(2, "0");
   const raz = n => n + " " + plural(n, "раз", "раза", "раз");
   if (first) P("first", "Завела дневник. Пишу лапой, поэтому коротко.");
+  for(const id of e.seals||[]) if(salonSeal(id)) P("seal_"+id,salonSeal(id).note);
   for(const id of e.prints||[]) if(printKind(id)) P("print_"+id,printKind(id).note);
   if (h >= 23 || h < 5) P("late", `Ты пришла в ${hm}. Я как раз проснулась.`);
   else if (h < 9) P("early", `Ты пришла в ${hm}, я ещё спала.`);
@@ -6625,6 +6577,8 @@ function startLevel(L, fromEl, options = {}){
   area.dataset.level = L.n;
   const open = () => {
     if (tok !== gameTok) return;
+    // Уведомление с предыдущего результата не должно перехватить выход из раунда.
+    if ($("#toast").classList.contains("open")) toastClose(true);
     game.classList.add("on"); setTimeout(() => { if (tok === gameTok && game.classList.contains("on")) app.classList.add("game-on"); }, 650);
     if (S.music) Music.start(L.n * 7);
     requestAnimationFrame(() => { if (tok !== gameTok) return;
@@ -6674,7 +6628,7 @@ function stat(...fields){
 }
 
 function intro(area, L, text, onGo){
-  if (gardenLayout.matches) text=desktopRules[L.n-1] || text;
+  if (gardenLayout.matches && L.n!==2 && L.n!==4) text=desktopRules[L.n-1] || text;
   const d = document.createElement("div"); d.className = "overlay on";
   d.innerHTML = '<div class="panel"><span class="big e"></span><div class="ptag"></div><h4></h4><p></p><div class="row-btns"><button class="btn go">Поехали</button></div></div>';
   d.querySelector(".big").textContent = L.e; d.querySelector(".ptag").textContent = "Эпизод " + L.n; d.querySelector("h4").textContent = L.t; d.querySelector("p").textContent = text;
@@ -6721,9 +6675,9 @@ function starHint(n, stars){
   if (stars >= 3) return "";
   switch (n){
     case 1: return stars ? `Набери ${stars === 1 ? HUNT2 : HUNT3} очков за раунд.` : "Чтобы получить первую звезду, доживи до конца раунда.";
-    case 2: return `Найди кольцо ${RING_GOALS[stars]} ${plural(RING_GOALS[stars], "раз", "раза", "раз")} за семь раундов.`;
+    case 2: return stars===2 ? "Найди кольцо 6 раз. Хотя бы один раз — под тканью, по отражению." : `Найди кольцо ${RING_GOALS[stars]} ${plural(RING_GOALS[stars], "раз", "раза", "раз")} за семь раундов.`;
     case 3: return stars ? `Оставь в запасе ${stars === 1 ? 12 : 26} с.` : "Найди Алису четыре раза. Тёплый луч подскажет, где она.";
-    case 4: return [`Верно разложи хотя бы ${SORT_MIN} карточек.`, "Допусти не больше трёх ошибок.", "Разложи все карточки без ошибок."][stars];
+    case 4: return ["Разбери верно 12 писем из 24.", "Разбери верно 18 писем из 24.", "Нужны 22 верных ответа, в том числе 6 из 8 под луной."][stars];
     case 5: return stars ? `Добеги до финиша и поймай ${stars === 1 ? 6 : 10} рыбок.` : "Перепрыгни брёвна и сохрани хотя бы одно сердце.";
     case 6: return stars ? `Собери ${stars === 1 ? GARDEN2 : GARDEN3} роз за раунд.` : "Продержись 40 секунд. Не буди летучих мышей.";
     case 7: return ["Собери 4 огонька. Начни с солнца слева. У низкой крыши переведи его вправо.", "Собери 5 огоньков и проведи на солнце не больше 5 с.", "Собери все 6 огоньков. На солнце можно провести до 2,5 с."][stars];
@@ -6740,6 +6694,7 @@ function finish(stars, text, recorded, bonus = 0, {onBonus, namedNext = false} =
   const panel = $("#result"), tok = gameTok, epoch = ++resultEpoch;
   const visibleResult = () => tok === gameTok && epoch === resultEpoch && panel.classList.contains("on");
   const n = current.n, {reward, extra} = recorded || recordLevel(stars);
+  resultSeal($("#rSeal"),$("#garea").seal);
   const printButton=$("#rPrint");
   printButton.hidden=true; printButton.onclick=null;
   const print=$("#garea").keepsake;
@@ -7149,144 +7104,8 @@ function lvlHunt(area, done, {fromGarden=false} = {}){
   return () => { levelTime.cancel(raf); removeEventListener("keydown", kd); removeEventListener("keyup", ku); };
 }
 
-/* ---------- 2: кольцо (напёрстки) ---------- */
-/* Деймон прячет кольцо дневного света под рубиновый бокал и тасует. Ки: 3 бокала медленно; Сё: 4 бокала, двойные обмены; Тэн: Лапуля лапой меняет два бокала сама; Кэцу: последний быстрый раунд */
-const RING_GOALS = [3, 5, 6];
-const SHELL_ROUNDS = [
-  {n: 3, swaps: 3, ms: 560}, {n: 3, swaps: 4, ms: 480}, {n: 3, swaps: 6, ms: 420},
-  {n: 4, swaps: 6, ms: 440}, {n: 4, swaps: 7, ms: 390, dbl: true}, {n: 4, swaps: 6, ms: 380, paw: true}, {n: 4, swaps: 9, ms: 340, dbl: true}
-];
-const GOBLET_SVG = '<svg viewBox="0 0 80 104" aria-hidden="true"><defs>'
-  + '<linearGradient id="gbRuby" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a0712"/><stop offset=".28" stop-color="#9c1a32"/><stop offset=".5" stop-color="#c8324d"/><stop offset=".78" stop-color="#7a1024"/><stop offset="1" stop-color="#2c050e"/></linearGradient>'
-  + '<linearGradient id="gbSilver" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6d6676"/><stop offset=".45" stop-color="#f1ebf4"/><stop offset="1" stop-color="#5d5667"/></linearGradient></defs>'
-  + '<ellipse cx="40" cy="9" rx="21" ry="5" fill="url(#gbSilver)"/><rect x="36.5" y="9" width="7" height="25" fill="url(#gbSilver)"/><ellipse cx="40" cy="35" rx="8" ry="4" fill="url(#gbSilver)"/>'
-  + '<path d="M11 97 C11 70 21 43 40 41 C59 43 69 70 69 97 Z" fill="url(#gbRuby)"/>'
-  + '<path d="M19 90 C19 70 25 54 34 47" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="3" stroke-linecap="round"/>'
-  + '<ellipse cx="40" cy="97" rx="29" ry="5.5" fill="#3a0a14"/><ellipse cx="40" cy="96" rx="29" ry="5" fill="none" stroke="#f3d27a" stroke-opacity=".55" stroke-width="1.4"/></svg>';
-const RING_SVG = '<svg viewBox="0 0 44 30" aria-hidden="true"><ellipse cx="22" cy="19" rx="15" ry="7.5" fill="none" stroke="#f5c84c" stroke-width="4.4"/><ellipse cx="22" cy="17.6" rx="15" ry="7.5" fill="none" stroke="#fff1c2" stroke-opacity=".6" stroke-width="1.2"/>'
-  + '<path d="M16 11 L22 3 L28 11 L22 15 Z" fill="#2f6fd8"/><path d="M22 3 L28 11 L22 9 Z" fill="#7fb2ff"/></svg>';
-const PAW_SVG = shellPaw();
-function lvlShell(area, done){
-  const wrap = document.createElement("div"); wrap.className = "shell"; area.appendChild(wrap);
-  wrap.innerHTML = '<div class="sh-glow"></div><div class="sh-table"></div><span class="sh-candle l e">🕯️</span><span class="sh-candle r e">🕯️</span><div class="sh-ring">' + RING_SVG + '</div><div class="sh-paw">' + PAW_SVG + '</div>';
-  const ringEl = wrap.querySelector(".sh-ring"), pawEl = wrap.querySelector(".sh-paw");
-  let gobs = [], round = -1, found = 0, state = "idle", alive = true, tok = 0, W = 0, H = 0, gw = 80;
-  const upd = () => stat("💍", found + "/" + SHELL_ROUNDS.length, "🍷", Math.max(1, round + 1) + "/" + SHELL_ROUNDS.length); upd();
-  const wait = ms => new Promise(r => levelTime.delay(r, ms));
-  const alivep = t => alive && t === tok;
-  const slotX = (i, n) => { const gap = Math.min(gw*1.32, (W - 24)/n); return W/2 + (i - (n - 1)/2)*gap; };
-  const baseY = () => H*.6;
-  const place = (g, x, lift = 0) => { g.x = x; g.el.style.transform = `translate(${(x - gw/2).toFixed(1)}px,${(baseY() - gw*1.3 - lift).toFixed(1)}px)`; };
-  function layout(){
-    W = wrap.clientWidth; H = wrap.clientHeight; gw = Math.max(66, Math.min(gardenLayout.matches ? 192 : 116, W/(gobs.length > 3 ? 4.5 : 3.5), H*.2));
-    wrap.style.setProperty("--gw", gw + "px");
-    gobs.forEach(g => {
-      place(g,slotX(g.slot,gobs.length),g.up ? gw*.62 : 0);
-      if (g.up && g.ring) showRing(g);
-      // A resize during a shuffle must never restore the old pixel endpoints.
-      if (g.motion){
-        if (levelTime.paused) g.motion.effect.setKeyframes([]);
-        else g.motion.finish();
-      }
-    });
-  }
-  function build(n){
-    gobs.forEach(g => g.el.remove()); gobs = [];
-    for (let i = 0; i < n; i++){
-      const el = document.createElement("button"); el.className = "gob"; el.setAttribute("aria-label", "Бокал " + (i + 1)); el.innerHTML = GOBLET_SVG + '<i class="gsh"></i>';
-      const g = {el, slot: i, ring: false, x: 0}; el.onclick = () => pick(g); wrap.appendChild(el); gobs.push(g);
-    }
-    layout();
-  }
-  const whoosh = (k = 0) => { if (ensureRunning()) noise({type: "bandpass", freq: 900 + k*120, Q: 1.2, envOpts: {a: .02, d: .12, peak: .05}}); };
-  const clink = () => { if (ensureRunning()) fmBell({f: 1975*rnd(.02), ratio: 3.2, index: 1.2, dur: .5, peak: .06, send: .25}); };
-  /* поднять бокал: под ним видно кольцо или пусто */
-  async function lift(g, up, ms = 320){
-    const from = g.el.style.transform, x = g.x, y0 = baseY() - gw*1.3;
-    if (up){ if (g.ring) showRing(g); clink(); }
-    g.up = up;
-    const a = g.motion = g.el.animate([{transform: from}, {transform: `translate(${(x - gw/2).toFixed(1)}px,${(y0 - (up ? gw*.62 : 0)).toFixed(1)}px) rotate(${up ? -6 : 0}deg)`}], {duration: reduced() ? 1 : ms, easing: up ? "cubic-bezier(.2,.9,.3,1.2)" : "cubic-bezier(.5,0,.8,.4)", fill: "forwards"});
-    await a.finished.catch(() => {}); a.cancel(); g.motion = null;
-    place(g,slotX(g.slot,gobs.length),up ? gw*.62 : 0);
-    if (!up) hideRing();
-  }
-  function showRing(g){ ringEl.style.width = (gw*.52) + "px"; ringEl.style.transform = `translate(${(g.x - gw*.26).toFixed(1)}px,${(baseY() - gw*.38).toFixed(1)}px)`; ringEl.classList.add("on"); }
-  function hideRing(){ ringEl.classList.remove("on"); }
-  /* обмен двух бокалов по дугам: один идёт перед другим */
-  function swap(a, b, ms){
-    const n = gobs.length, xa = slotX(a.slot, n), xb = slotX(b.slot, n), y0 = baseY() - gw*1.3, arc = Math.min(46, Math.abs(xb - xa)*.35 + 14);
-    const mk = (g, from, to, dy, front) => { g.el.style.zIndex = front ? 3 : 1;
-      return g.el.animate([{transform: `translate(${(from - gw/2).toFixed(1)}px,${y0}px)`}, {transform: `translate(${((from + to)/2 - gw/2).toFixed(1)}px,${(y0 + dy).toFixed(1)}px) scale(${front ? 1.07 : .93})`}, {transform: `translate(${(to - gw/2).toFixed(1)}px,${y0}px)`}],
-        {duration: ms, easing: "ease-in-out", fill: "forwards"}); };
-    const A = mk(a, xa, xb, arc*.55, true), B = mk(b, xb, xa, -arc, false);
-    a.motion=A; b.motion=B;
-    [a.slot, b.slot] = [b.slot, a.slot];
-    return Promise.all([A.finished, B.finished]).catch(() => {}).then(() => { place(a, slotX(a.slot,n)); place(b, slotX(b.slot,n)); A.cancel(); B.cancel(); a.motion=b.motion=null; a.el.style.zIndex = b.el.style.zIndex = ""; });
-  }
-  const bySlot = s => gobs.find(g => g.slot === s);
-  function pairs(n, dbl, last){
-    let a, b;
-    do { a = Math.floor(Math.random()*n); b = Math.random() < .6 ? a + (Math.random() < .5 ? -1 : 1) : Math.floor(Math.random()*n); } while (b < 0 || b >= n || a === b || (last && ((a === last[0] && b === last[1]) || (a === last[1] && b === last[0]))));
-    const out = [[a, b]];
-    if (dbl && n === 4 && Math.random() < .45){ const rest = [0, 1, 2, 3].filter(i => i !== a && i !== b); out.push(rest); }
-    return out;
-  }
-  /* Лапуля: лапа заезжает справа и быстро меняет два бокала */
-  async function pawSwap(t){
-    flashBanner(area, "Лапуля решила помочь", 1600); snd.meow("lapula");
-    const n = gobs.length, a = bySlot(n - 1), b = bySlot(Math.random() < .5 ? n - 2 : n - 3);
-    pawEl.style.setProperty("--py", (baseY() - gw*.9) + "px"); pawEl.classList.add("in"); await wait(420); if (!alivep(t)) return;
-    snd.hmph(); haptic(10); await swap(a, b, 260); if (!alivep(t)) return;
-    pawEl.classList.remove("in"); await wait(300);
-  }
-  async function playRound(){
-    const t = ++tok; round++; upd();
-    if (round >= SHELL_ROUNDS.length) return end();
-    const R = SHELL_ROUNDS[round];
-    if (!gobs.length || gobs.length !== R.n) build(R.n);
-    gobs.forEach((g, i) => { g.ring = false; g.slot = i; place(g, slotX(i, R.n)); });
-    const ringG = gobs[Math.floor(R.n/2)]; ringG.ring = true;
-    state = "show"; wrap.classList.remove("pick");
-    flashBanner(area, round === SHELL_ROUNDS.length - 1 ? "Последний раунд. Самый быстрый" : R.n === 4 && SHELL_ROUNDS[round - 1].n === 3 ? "Теперь бокалов четыре" : R.dbl && !SHELL_ROUNDS[round - 1].dbl ? "Теперь меняются парами" : "Раунд " + (round + 1) + " из " + SHELL_ROUNDS.length + ". Следи за кольцом", 1900);
-    // Первый показ и смену числа бокалов оставляем медленными.
-    const teach = round === 0 || R.n !== SHELL_ROUNDS[round - 1].n;
-    await wait(teach ? 500 : 160); if (!alivep(t)) return;
-    await lift(ringG, true, teach ? 360 : 220); await wait(teach ? 750 : 480); if (!alivep(t)) return;
-    await lift(ringG, false, 220); await wait(140); if (!alivep(t)) return;
-    state = "shuffle"; let last = null;
-    for (let s = 0; s < R.swaps; s++){
-      const P = pairs(R.n, R.dbl, last); last = P[0]; whoosh(s % 5);
-      await Promise.all(P.map(([x, y]) => swap(bySlot(x), bySlot(y), R.ms))); if (!alivep(t)) return;
-      await wait(40);
-    }
-    if (R.paw){ await wait(250); await pawSwap(t); if (!alivep(t)) return; }
-    state = "pick"; wrap.classList.add("pick"); haptic(6);
-    if (round === SHELL_ROUNDS.length - 1 && perk("ring", 2)){ const rg = gobs.find(g => g.ring); if (rg){ rg.el.classList.add("ringhint"); levelTime.delay(() => rg.el.classList.remove("ringhint"), 950); } }
-    lvBanner(area, "Где кольцо?");
-  }
-  async function pick(g){
-    if (state !== "pick" || !alive) return;
-    state = "reveal"; wrap.classList.remove("pick"); const t = tok, ok = g.ring;
-    await lift(g, true, 300); if (!alivep(t)) return;
-    const [x, y] = centerOf(g.el);
-    if (ok){ found++; upd(); snd.collect(true); haptic(14); FX.burst(x, y + gw*.5, {emojis: ["✨", "💍"], n: 10, size: [12, 22], grav: 160}); flashBanner(area, pick.okLines[Math.floor(Math.random()*pick.okLines.length)], 1400); }
-    else { snd.wrong(); haptic(30); shake(g.el, 4); const r = gobs.find(x => x.ring); await wait(300); await lift(r, true, 280); flashBanner(area, "Кольцо было тут", 1400); await wait(650); if (!alivep(t)) return; await lift(r, false, 220); }
-    await wait(ok ? 450 : 180); if (!alivep(t)) return;
-    await lift(g, false, 200); await wait(120); if (!alivep(t)) return;
-    playRound();
-  }
-  pick.okLines = ["Нашла", "Глаз не обманешь", "Кольцо твоё", "Деймон в шоке"];
-  function end(){
-    alive = false; state = "end";
-    const N = SHELL_ROUNDS.length, st = RING_GOALS.filter(goal => found >= goal).length;
-    levelTime.delay(() => done(st, `Верных ответов — ${found} из ${N}.`), 500);
-  }
-  watchField(area,layout);
-  area.__shell = {get gobs(){ return gobs; }, get state(){ return state; }, get round(){ return round; }, get found(){ return found; }};
-  build(3);
-  intro(area, LEVELS[1], `Следи за бокалом с кольцом и коснись его после перемешивания. Найди кольцо хотя бы ${RING_GOALS[0]} раза за семь раундов.`, () => { playRound(); });
-  return () => { alive = false; tok++;  };
-}
+/*garden:salon.js*/
+/*garden:goblets.js*/
 
 /* ---------- 3: астрал (тёмный дом) ---------- */
 /* Комната в два экрана шириной, светишь пальцем, у края экрана комната едет. Алиса выглядывает из-за мебели: ближе к ней луч теплеет и мурчание громче.
@@ -7425,134 +7244,7 @@ function lvlAstral(area, done){
   return () => { alive = false; levelTime.cancel(raf); purr && purr.stop();  removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
 }
 
-/* ---------- 4: можно или нельзя (сортировка) ---------- */
-/* Карточки падают сверху, смахни нижнюю влево в «Нельзя» или вправо в «Можно» (или тапни сундук).
-   Ки: по одной и медленно. Сё: быстрее, по две. Тэн: Лапуля меняет сундуки местами на 10 секунд. Кэцу: последний залп */
-const RULES = [
-  ["🌿", "Вербена", false, "Жжётся. Вампирам нельзя."], ["☀️", "Солнце без кольца", false, "Без кольца дневного света больно."],
-  ["💍", "Кольцо дневного света", true, "Можно и нужно."], ["🪵", "Деревянный кол", false, "Без комментариев."],
-  ["🚪", "Войти без приглашения", false, "Сначала пусть позовут."], ["🧹", "Пылесос", false, "Абсолютное зло."],
-  ["📦", "Коробка от доставки", true, "Лучший дом в Мистик Фоллс."], ["🛁", "Ванна", false, "Ни за что."],
-  ["🛏️", "Спать на твоей подушке", true, "Это её подушка, ты там просто лежишь."], ["✨", "Блестеть на солнце", true, "Если ты из «Сумерек». Лапуля может."],
-  ["🪞", "Смотреться в зеркало", true, "В «Дневниках» вампиры отражаются."], ["⏰", "Будить в пять утра", true, "Кошкам можно. Вампирам тем более."],
-  ["🐟", "Рыбка со стола", true, "Охота есть охота."], ["🧄", "Чеснок", false, "Даже Лапуля ушла из кухни."],
-  ["🩸", "Кровь из пакета", true, "Как у Сальваторе в холодильнике."], ["🥒", "Огурец за спиной", false, "Такое кошки не прощают."],
-  ["💦", "Опрыскиватель", false, "Это не воспитание, это подлость."], ["📱", "Смахнуть телефон со стола", true, "Гравитацию надо проверять."],
-  ["🧶", "Клубок", true, "Это не игрушка, это тренировка."], ["🐶", "Собака в доме", false, "Здесь территория котиков."],
-  ["💤", "Спать 16 часов", true, "Это минимум."], ["🍋", "Лимон", false, "Кислое нельзя никому."],
-  ["🌙", "Гулять ночью", true, "Самое вампирское время."], ["🏹", "Охотник на вампиров", false, "Аларик, мы тебя видим."],
-  ["📖", "Читать дневник Алисы", false, "Лапуля уже пыталась."], ["🎧", "Лана Дель Рей на повторе", true, "Особенно «Salvatore»."],
-  ["☕", "Кофе с вербеной", false, "Классическая подстава из «Дневников»."], ["🥛", "Молоко", false, "Вкусно, но кошкам вредно."]
-];
-const SORT_DUR = 56, SORT_MIN = 12;
-function lvlRules(area, done){
-  const wrap = document.createElement("div"); wrap.className = "sorter"; area.appendChild(wrap);
-  wrap.innerHTML = '<div class="so-lane"></div><div class="so-why" aria-live="polite"></div>'
-    + '<button class="so-chest no" type="button"><span class="so-lid"></span><span class="so-ico">✕</span><b>Нельзя</b></button>'
-    + '<button class="so-chest yes" type="button"><span class="so-lid"></span><span class="so-ico">♥</span><b>Можно</b></button>';
-  const why = wrap.querySelector(".so-why"), chNo = wrap.querySelector(".so-chest.no"), chYes = wrap.querySelector(".so-chest.yes");
-  const bonus = extraRound(area, done, "Карточки падают быстрее. За верный ответ — 1 капля.");
-  let forgive = setOn("ball");          /* сет «Бал у Сальваторе» прощает первую ошибку */
-  const miss = () => { if (bonus.active){ bonus.failed = true; return; } if (forgive){ forgive = false; lvBanner(area, "Бал у Сальваторе: первая ошибка не считается"); return; } errs++; };
-  let items = [], deck = [], right = 0, errs = 0, time = SORT_DUR, alive = false, raf = 0, last = 0, spawnT = 0, swapped = false, swapDone = false, W = 0, H = 0, combo = 0, whyT = 0;
-  const upd = () => bonus.hud(time, "✅", right, "❌", errs); upd();
-  const phase = () => { const e = SORT_DUR - time; return e < 14 ? 0 : e < 30 ? 1 : e < 44 ? 2 : 3; };
-  const fallMs = () => bonus.active ? 2.3 : [6.4, 4.8, 4.4, 3.4][phase()], maxFly = () => [1, 2, 2, 3][phase()], gapS = () => bonus.active ? .78 : [1.6, 1.25, 1.35, 1][phase()];
-  function layout(){
-    const oldW=W,oldH=H;
-    W = wrap.clientWidth; H = wrap.clientHeight;
-    if (oldW && oldH && (oldW!==W || oldH!==H)){
-      const sy=(H-125)/Math.max(1,oldH-125);
-      for(const it of items){
-        if(it.gone) continue;
-        it.x+= (W-oldW)/2; it.v*=sy; it.y=(it.y+80)*sy-80; draw(it);
-      }
-    }
-    const cw = Math.min(150, (W - 48)/2);
-    wrap.style.setProperty("--cw", cw + "px");
-    const yes = swapped ? 16 : W - 16 - cw, no = swapped ? W - 16 - cw : 16;
-    chYes.style.transform = `translateX(${yes}px)`; chNo.style.transform = `translateX(${no}px)`;
-  }
-  const floorY = () => H - 205;
-  function next(){ if (!deck.length) deck = RULES.map(x => ({x, r: Math.random()})).sort((a, b) => a.r - b.r).map(o => o.x); return deck.pop(); }
-  function spawn(){
-    const d = next(), el = document.createElement("div"); el.className = "so-card"; el.innerHTML = '<span class="e"></span><b></b>';
-    el.querySelector(".e").textContent = d[0]; el.querySelector("b").textContent = d[1]; wrap.appendChild(el);
-    const it = {el, d, y: -80, v: (floorY() + 80)/fallMs(), x: W/2 + (Math.random() - .5)*Math.min(60, W*.12), rot: (Math.random() - .5)*8};
-    items.push(it); draw(it);
-  }
-  const draw = it => { it.el.style.transform = `translate(${(it.x - 75).toFixed(1)}px,${it.y.toFixed(1)}px) rotate(${it.rot.toFixed(1)}deg)`; };
-  const target = () => items.filter(i => !i.gone).sort((a, b) => b.y - a.y)[0];
-  function say(t){ why.textContent = t; restartClass(why, "on"); levelTime.cancel(whyT); whyT = levelTime.delay(() => why.classList.remove("on"), 1700); }
-  /* бросок: карточка летит в сундук по дуге */
-  function toss(yes){
-    if (!alive) return; const it = target(); if (!it) return;
-    it.gone = true; const ok = it.d[2] === yes, ch = yes ? chYes : chNo, cr = ch.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
-    const tx = cr.left - wr.left + cr.width/2 - 75, ty = cr.top - wr.top - 10;
-    if (bonus.active){
-      if (!ok){ miss(); return; }
-      bonus.gain(1); right++; snd.combo(); upd();
-    }
-    const a = it.el.animate([{transform: it.el.style.transform, opacity: 1}, {transform: `translate(${((it.x - 75 + tx)/2).toFixed(1)}px,${(Math.min(it.y, ty) - 60).toFixed(1)}px) rotate(${yes ? 14 : -14}deg) scale(.8)`, opacity: 1, offset: .45},
-      {transform: `translate(${tx.toFixed(1)}px,${(ty + 20).toFixed(1)}px) rotate(${yes ? 24 : -24}deg) scale(.3)`, opacity: .2}], {duration: reduced() ? 1 : 380, easing: "cubic-bezier(.3,.6,.4,1)", fill: "forwards"});
-    a.onfinish = () => { it.el.remove(); items = items.filter(i => i !== it);
-      ch.classList.remove("ok", "bad"); void ch.offsetWidth; ch.classList.add(ok ? "ok" : "bad");
-      const [x, y] = centerOf(ch);
-      if (!alive || bonus.active) return;
-      if (ok){ right++; combo++; snd.combo(); haptic(6); FX.burst(x, y - 20, {emojis: ["✨"], n: 5 + Math.min(6, combo), size: [10, 18], grav: 220}); if (combo % 5 === 0) popNum("×" + combo, x, y - 40); }
-      else { miss(); combo = 0; snd.wrong(); snd.resetCombo(); haptic(28); shake(ch, 5); say("Мимо. " + it.d[3]); }
-      upd(); };
-  }
-  function drop(it){
-    it.gone = true; miss(); combo = 0; snd.resetCombo(); snd.thump(); haptic(18); say("Не успела. " + it.d[3]); upd();
-    it.el.animate([{transform: it.el.style.transform, opacity: 1}, {transform: it.el.style.transform + " translateY(40px) scale(.7)", opacity: 0}], {duration: 360, fill: "forwards"}).onfinish = () => { it.el.remove(); items = items.filter(i => i !== it); };
-  }
-  /* Лапуля меняет сундуки: они переезжают крест-накрест, надписи и цвета едут вместе с сундуками */
-  function lapSwap(on){
-    swapped = on; snd.meow("lapula"); haptic(12);
-    flashBanner(area, on ? "Лапуля поменяла сундуки местами" : "Сундуки вернулись", 2000);
-    [chYes, chNo].forEach(c => { restartClass(c, "hop"); }); layout();
-  }
-  chNo.onclick = () => toss(false); chYes.onclick = () => toss(true);
-  let sx = null, sy = 0;
-  wrap.addEventListener("pointerdown", e => { if (e.target.closest(".so-chest")) return; sx = e.clientX; sy = e.clientY; });
-  wrap.addEventListener("pointerup", e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 36){ const right = dx > 0; toss(swapped ? !right : right); } });
-  const kd = e => { if (e.key === "ArrowLeft") toss(swapped); if (e.key === "ArrowRight") toss(!swapped); };
-  addEventListener("keydown", kd); watchField(area,layout);
-  function end(){
-    if (!alive) return; alive = false; levelTime.cancel(raf);
-    if (bonus.active) return bonus.end();
-    const st = right < SORT_MIN ? 0 : errs === 0 ? 3 : errs <= 3 ? 2 : 1;
-    bonus.offer(st, `Верно ${right} из ${right + errs} · ${errs} ${plural(errs, "ошибка", "ошибки", "ошибок")}.`, () => {
-      items.forEach(it => it.el.remove()); items = [];
-      alive = true; time = 10; spawnT = 0; upd();
-      raf = levelTime.frame(now => { last = now; frame(now); });
-    });
-  }
-  function frame(now){
-    if (!alive) return;
-    const dt = Math.min(.05, (now - last)/1000); last = now; time -= dt;
-    const e = SORT_DUR - time;
-    if (!swapped && !swapDone && e >= 31){ swapDone = true; lapSwap(true); }
-    if (swapped && e >= 42) lapSwap(false);
-    if (e >= 44 && !wrap.classList.contains("fin")){ wrap.classList.add("fin"); flashBanner(area, "Последний залп", 1500); }
-    spawnT -= dt; const fly = items.filter(i => !i.gone).length;
-    if (time > (bonus.active ? 0 : 2.5) && spawnT <= 0 && fly < maxFly()){ spawn(); spawnT = gapS(); }
-    items.forEach(it => { if (it.gone) return; it.y += it.v*dt; draw(it); if (it.y >= floorY()) drop(it); });
-    const t = target(); items.forEach(i => i.el.classList.toggle("cur", i === t));
-    if (Math.floor(time*4) % 2 === 0) upd();
-    if (bonus.active && (bonus.failed || time <= 0)) return end();
-    if (time <= 0 && items.length === 0){ time = 0; upd(); return end(); }
-    if (time <= -6){ return end(); }
-    raf = levelTime.frame(frame);
-  }
-  area.__sort = {get items(){ return items; }, get swapped(){ return swapped; }, get alive(){ return alive; }, toss, get right(){ return right; }, get errs(){ return errs; }};
-  layout();
-  intro(area, LEVELS[3], `Смахни нижнюю карточку к нужному сундуку или коснись его. Дай ${SORT_MIN} верных ответов. Осторожно, Лапуля меняет сундуки местами!`, () => {
-    alive = true; spawnT = .3; raf = levelTime.frame(t => { last = t; frame(t); });
-  });
-  return () => { alive = false; levelTime.cancel(raf); levelTime.cancel(whyT); removeEventListener("keydown", kd);  };
-}
+/*garden:letters.js*/
 
 /* ---------- 5: лес Форкса ---------- */
 /* лес Форкса: слои рисуются один раз в плитки и потом только сдвигаются */

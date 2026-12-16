@@ -80,7 +80,7 @@ function drawStride(g,x,y,phase,air,walk){
   g.restore();
 }
 
-function drawSeated(g,cat,side,look,blink=1,wide=1){
+function drawSeated(g,cat,side,look,blink=1,wide=1,lookY=0){
   const sprite = levelCats[cat.id];
   g.save();
   g.translate(side*21,-12);
@@ -92,9 +92,10 @@ function drawSeated(g,cat,side,look,blink=1,wide=1){
   sprite.paint(g,"seat");
   g.restore();
   g.save();
-  g.translate(look*2.4,-78);
+  g.translate(look*2.4,-78+lookY*2.5);
+  if(lookY) g.rotate(-side*lookY*.06);
   g.scale(.56,.56);
-  sprite.head(g,look,blink,wide);
+  sprite.head(g,look,blink,wide,lookY);
   g.restore();
 }
 
