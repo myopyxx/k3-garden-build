@@ -21,7 +21,6 @@ const progress = (() => {
   }
   function validateMain(o){
     check(record(o) && count(o.drops) && record(o.stars));
-    if ("seals" in o) check(validSeals(o.seals));
     if ("keepsakes" in o) check(validPrints(o.keepsakes));
     if ("gardenPrint" in o) check(o.keepsakes?.some(p=>p.id===o.gardenPrint));
     if ("duet" in o){
@@ -42,8 +41,6 @@ const progress = (() => {
     }
     for(const entry of Object.values(o.diary||{})){
       check(record(entry));
-      // При сбросе игры дневник остаётся, а альбом собирается заново.
-      if ("seals" in entry) check(validSeals(entry.seals));
       if ("prints" in entry) check(Array.isArray(entry.prints) && entry.prints.length<=6 &&
         entry.prints.every(id=>printKind(id)) && new Set(entry.prints).size===entry.prints.length);
       for(const field of ["ach","duo","jl","sp","vg","mem","ans"]){

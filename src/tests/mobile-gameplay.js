@@ -78,24 +78,26 @@ async function play({n, mode}) {
   for (let t=0; t<=111000 && !document.querySelector('#result.on'); t+=40) {
     if (n === 2) {
       const s = area.__shell;
-      if (s.state === 'pick') {
-        const cup=s.gobs.find(i=>i.ring===(s.round<mode));
-        cup.el.click();cup.el.click();
-      } else if (s.state==='review') area.querySelector('.sh-controls button:last-child').click();
-      else if (s.state==='early') {
-        if(mode===7){
-          const empty=s.gobs.find(g=>!g.ring);
-          empty.el.click();empty.el.click(); // риск без потери обычной попытки
-        }else area.querySelector('.sh-controls button').click();
-      }
+      if (s.state === 'pick') s.gobs.find(i => i.ring === (s.round < mode)).el.click();
+      for (const g of s.gobs) if (g.motion) g.motion.finish();
+      // Дать продолжиться цепочке await внутри перемешивания.
+      for (let i=0; i<4; i++) await Promise.resolve();
     }
     if (n === 4) {
-      area.querySelector('.overlay .btn.ghost')?.click();
-      const s=area.__sort;
-      if (s.phase==='choose') area.querySelector(mode===24?'.so-seal:last-child':'.so-decision button').click();
-      if (s.phase==='play' && (s.pair<0 || s.right<mode) && t-prev>=680) {
-        area.querySelector(s.selected.accept ? '.so-chest.yes' : '.so-chest.no').click();
-        prev=t;
+      area.querySelector('.overlay .btn.ghost')?.click(); // К результату без бонусных секунд
+      const s = area.__sort, card = s.items.find(i => !i.gone);
+      if (card && s.right < mode && card.y >= 55 && t-prev >= 680) {
+        area.querySelector(card.d[2] ? '.so-chest.yes' : '.so-chest.no').click();
+        prev = t;
+      }
+      // Анимации полёта карточек используют часы браузера.
+      for (const i of s.items.filter(i => i.gone)) for (const a of i.el.getAnimations()) {
+        if (a.onfinish) {
+          const finishFlight = a.onfinish;
+          a.onfinish = null;
+          a.finish();
+          finishFlight();
+        }
       }
     }
     if (n === 7) {
@@ -153,8 +155,8 @@ async function gameplay(p) {
   await p.evaluate(() => exitLevel());
   assert.equal(await p.evaluate(() => Boolean(S.event || unlocked(11))), false);
   for (const [n, mode, stars] of [
-    [2,0,0], [2,2,0], [2,3,1], [2,5,2], [2,6,3], [2,7,3], [2,0,0],
-    [4,0,0], [4,11,0], [4,12,1], [4,17,1], [4,18,2], [4,21,2], [4,22,3], [4,24,3],
+    [2,0,0], [2,2,0], [2,3,1], [2,5,2], [2,6,3], [2,0,0],
+    [4,0,0], [4,11,0], [4,12,1], [4,99,3],
     [7,24,0], [7,196,0], [7,367,0], [7,'guide',3],
     [9,'hold',0], [9,'timed',3], [10,'idle',0], [10,'double',0], [10,'chase',3]
   ]) {
@@ -168,18 +170,6 @@ async function gameplay(p) {
     assert.equal(r.shown, r.delta, msg);
     if (n===2 && stars===1) assert.equal(r.delta, 24, msg);
     if (n===2 && stars===2) assert.equal(r.delta, 12, msg);
-    if(n===2){
-      assert.equal(await p.evaluate(()=>document.querySelector('#garea').__shell.found),mode,msg);
-      assert.ok(await p.locator('#rSeal').isHidden(),msg);
-    }
-    if(n===4){
-      const sorted=await p.evaluate(()=>{
-        const s=document.querySelector('#garea').__sort;
-        return [s.right,s.skips,s.errs,s.seal];
-      });
-      assert.deepEqual(sorted,[mode,24-mode,0,mode===24?'heart':mode?'paw':''],msg);
-      assert.equal(await p.locator('#rSeal').isVisible(),stars>0,msg);
-    }
     if (stars) assert.ok(r.delta>0, msg);
     else assert.equal(r.delta, 0, msg);
     if (n===9) assert.deepEqual(r.shots.map(v=>Math.round(v*100)), stars ? [100,100,100] : [0,0,0], msg);

@@ -43,17 +43,12 @@ const SP = __dirname + '/';
   // уровень 2: в последнем раунде бокал с кольцом блеснёт
   await start(2); await go(); let rounds = 0, glint = [];
   while (rounds < 7){
-    if(rounds===6){
-      await p.waitForFunction(()=>document.querySelector('#garea').__shell.state==='early');
-      await p.click('.sh-controls button:first-child');
-    }
     await p.waitForFunction(() => { const s = document.querySelector('#garea').__shell; return s && (s.state === 'pick' || s.state === 'end'); }, null, {timeout: 40000});
     if (await p.evaluate(() => document.querySelector('#garea').__shell.state) === 'end') break;
     await p.waitForTimeout(120);
     const g = await p.evaluate(() => { const s = document.querySelector('#garea').__shell.gobs; return {i: s.findIndex(x => x.ring), gl: s.findIndex(x => x.el.classList.contains('ringhint'))}; });
     glint.push(g.gl === -1 ? '-' : (g.gl === g.i ? 'верный' : 'НЕ ТОТ')); if (g.gl !== -1) await p.screenshot({path: SP + 'perk-ring.png'});
-    await p.locator('.gob').nth(g.i).click();
-    await p.click('.sh-controls button:last-child'); rounds++; await p.waitForTimeout(600);
+    await p.click(`.gob >> nth=${g.i}`); rounds++; await p.waitForTimeout(600);
   }
   console.log('уровень 2, блеск по раундам:', glint.join(' '));
   await p.waitForSelector('#result.on', {timeout: 20000}); await p.waitForTimeout(800); await p.evaluate(() => exitLevel()); await p.waitForTimeout(800);

@@ -164,12 +164,7 @@ const {open} = require('./helper.js');
   // 8. уровень 4 с сетом: первая ошибка прощается
   await wear(['cape', 'mask']);
   await p.evaluate(() => startLevel(LEVELS[3])); await p.waitForTimeout(900); await p.click('.overlay .go'); await p.waitForTimeout(600);
-  await p.click('.so-chest.yes'); // тренировочное письмо
-  for(let i=0;i<2;i++){
-    await p.waitForFunction(()=>document.querySelector('#garea').__sort.phase==='play');
-    await p.evaluate(()=>{ const s=document.querySelector('#garea').__sort; s.toss(!s.selected.accept); });
-  }
-  const e4=await p.evaluate(()=>{const s=document.querySelector('#garea').__sort;return {errs:s.errs,right:s.right};});
+  const e4 = await p.evaluate(() => new Promise(res => { const s = document.querySelector('#garea').__sort; let n = 0; const iv = setInterval(() => { const it = s.items.find(i => !i.gone && !i.done && !i.tossed); if (it && n < 2){ const before = s.errs; s.toss(it, it.d[1] ? 0 : 1); n++; } if (n >= 2){ clearInterval(iv); setTimeout(() => res({errs: s.errs, right: s.right}), 1500); } }, 900); }));
   ok('уровень 4: из двух неверных бросков засчитана одна ошибка', e4.errs === 1, JSON.stringify(e4));
   await shot('rules'); await p.evaluate(() => exitLevel()); await p.waitForTimeout(800);
 

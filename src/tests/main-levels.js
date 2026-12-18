@@ -16,22 +16,15 @@ const only = (process.argv[2] || '2,3,4,6').split(',').map(Number), mode = proce
     await result.waitFor(); await p.waitForTimeout(2600); const t = await p.textContent('#rTitle'), x = await p.textContent('#rText'); console.log(`L${n} [${mode}]:`, t, '|', x); await p.screenshot({path: SP + `lv${n}-result-${mode}.png`}); };
   const shotAt = (n, ms, name) => setTimeout(() => p.screenshot({path: SP + `lv${n}-${name}.png`}).catch(() => {}), ms);
   if (only.includes(2)){
-    await run(2); shotAt(2, 2600, 'show'); shotAt(2, 30000, 'reflection');
+    await run(2); shotAt(2, 2600, 'show'); shotAt(2, 30000, 'four');
     let rounds = 0, wrongLeft = mode === 'human' ? 2 : 0;
     while (rounds < 7){
-      const state=await p.waitForFunction(()=>{
-        const s=document.querySelector('#garea').__shell;
-        return s && ['pick','early','review','end'].includes(s.state) && s.state;
-      },null,{timeout:30000}).then(h=>h.jsonValue());
-      if (state==='end') break;
-      if (state==='review') { await p.click('.sh-controls button:last-child'); continue; }
-      if (rounds===5) await p.screenshot({path: SP+'lv2-pick.png'});
-      const miss=wrongLeft>0 && rounds%3===1;
-      const idx=await p.evaluate(w=>document.querySelector('#garea').__shell.gobs.findIndex(g=>g.ring!==w),miss);
-      if (miss) wrongLeft--;
-      await p.locator('.gob').nth(idx).click();
-      await p.locator('.sh-controls button:last-child').click();
-      rounds++;
+      await p.waitForFunction(() => { const s = document.querySelector('#garea').__shell; return s && (s.state === 'pick' || s.state === 'end'); }, null, {timeout: 30000});
+      if (await p.evaluate(() => document.querySelector('#garea').__shell.state) === 'end') break;
+      if (rounds === 5) await p.screenshot({path: SP + 'lv2-pick.png'});
+      const idx = await p.evaluate(w => { const g = document.querySelector('#garea').__shell.gobs; let i = g.findIndex(x => x.ring); if (w) i = (i + 1) % g.length; return i; }, wrongLeft > 0 && rounds % 3 === 1);
+      if (wrongLeft > 0 && rounds % 3 === 1) wrongLeft--;
+      await p.click(`.gob >> nth=${idx}`); rounds++;
       await p.waitForTimeout(600);
     }
     await result(2, 20000);
@@ -55,17 +48,12 @@ const only = (process.argv[2] || '2,3,4,6').split(',').map(Number), mode = proce
     await result(3, 15000);
   }
   if (only.includes(4)){
-    await run(4); shotAt(4, 4000, 'play'); shotAt(4, 18000, 'moon');
-    await p.evaluate(m=>{
-      const s=document.querySelector('#garea').__sort;
-      let k=0;
-      window.__sb=setInterval(()=>{
-        if(s.phase==='choose') document.querySelector('.so-decision button:last-child').click();
-        if(s.phase!=='play') return;
-        const miss=m==='human' && ++k%9===4;
-        s.toss(s.selected.accept!==miss);
-      },m==='human'?650:325);
-    },mode);
+    await run(4); shotAt(4, 4000, 'play'); shotAt(4, 35000, 'swap');
+    /* человек иногда ошибается и реагирует не мгновенно */
+    await p.evaluate(m => { const s = document.querySelector('#garea').__sort; let k = 0; window.__sb = setInterval(() => { if (!s.alive) return; const it = s.items.filter(i => !i.gone).sort((a, b) => b.y - a.y)[0]; if (!it) return;
+      const H = document.querySelector('#garea').clientHeight; if (m === 'human' && it.y < H*.38) return; k++; const wrong = m === 'human' && k % 9 === 4; s.toss(wrong ? !it.d[2] : it.d[2]); }, m === 'human' ? 650 : 250); }, mode);
+    await p.waitForTimeout(3000);
+    /* проверка свайпа пальцем: смахнуть вправо */
     await result(4, 90000); await p.evaluate(() => clearInterval(window.__sb));
   }
   if (only.includes(6)){

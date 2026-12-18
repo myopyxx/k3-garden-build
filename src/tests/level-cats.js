@@ -59,7 +59,7 @@ async function checkSprites(arena){
         }
       }
       if (!arena){
-        inspect(shellPaw());
+        inspect(PAW_SVG);
         pixels("walk",()=>drawStride(g,0,0,.4,false,true));
         pixels("jump",()=>drawStride(g,0,0,.6,true,false));
         pixels("run",()=>drawStride(g,0,0,1.1,false,false));
