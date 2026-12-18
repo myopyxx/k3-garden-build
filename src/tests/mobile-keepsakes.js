@@ -99,6 +99,10 @@ async function cross(p,mode,model){
   await until(38);
   await p.evaluate(()=>window.tick(800));
   await p.waitForSelector("#result.on");
+  // Игровые часы не ускоряют CSS. Измеряем кнопки после появления панели.
+  await p.locator("#result .panel").evaluate(panel=>Promise.all(
+    panel.getAnimations().filter(a=>a.animationName==="popIn").map(a=>a.finished)
+  ));
   const actual=await p.evaluate(()=>{
     const s=document.querySelector("#garea").__sun;
     return [s.crossing.count,document.querySelectorAll("#rStars .on").length,latestPrint()?.id,latestPrint()?.light.length,S.stars[7]];
