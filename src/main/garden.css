@@ -64,12 +64,6 @@ body.day .panoramic .lamp-aura { opacity:.2 }
   bottom:clamp(-44px,-2.9dvh,-16px);
 }
 .panoramic #bslot { width:68%; bottom:1.5dvh }
-.panoramic #v-home .bubble {
-  font-size:clamp(22px,3.35dvh,48px);
-  max-width:min(54vw,60dvh);
-  padding:.28em .8em .22em;
-  border-radius:1em;
-}
 .panoramic #homeControls {
   position:absolute;
   z-index:3;
@@ -247,7 +241,6 @@ body.day .panoramic .lamp-aura { opacity:.2 }
   .panoramic #tabs #btnPlay { font-size:14px; gap:5px }
   .panoramic #v-home #purr { width:228px; padding:7px 12px; gap:7px }
   .panoramic #dailyRequest .request-pill { padding:7px 10px }
-  .panoramic #v-home .bubble { font-size:20px; padding:.2em .6em }
 }
 @media (max-width:900px) {
   .panoramic #tabs { --slot:69px; --r:21px; height:52px; padding:4px; border-radius:25px }
@@ -255,7 +248,6 @@ body.day .panoramic .lamp-aura { opacity:.2 }
   .panoramic #tabs :is(.tab,.dk) { font-size:9.5px }
   .panoramic #tabs #btnPlay { font-size:13px }
   .panoramic #duo .pet .nm { font-size:22px }
-  .panoramic #v-home .bubble { font-size:18px }
   .panoramic #v-home #purr { width:200px; gap:6px; padding:5px 9px }
   .panoramic #purr .lbl,.panoramic #dailyRequest { font-size:10px }
   .panoramic #dailyRequest .request-pill { padding:5px 9px }

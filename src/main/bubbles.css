@@ -1,0 +1,117 @@
+/* One glass layer. The fill and the rim share the same outline, including the tail. */
+#bubble {
+  --edge:rgba(222,198,248,.52);
+  --veil:rgba(26,15,42,.61);
+  --tip-x:50%;
+  --tail:0px;
+  position:absolute;
+  z-index:2;
+  left:0;
+  bottom:18px;
+  width:max-content;
+  min-width:5.2em;
+  max-width:min(60vw,100%);
+  --pad:9px 16px;
+  color:#f3e3b0;
+  font:600 clamp(15px,4.35vw,18px)/1.25 "Nunito",system-ui,sans-serif;
+  text-align:center;
+  text-shadow:0 1px 2px #160c21;
+  transform-origin:var(--tip-x) calc(100% + var(--tail));
+  transition:transform .28s var(--spring-soft),opacity .22s;
+}
+#bubble[data-side=alisa] { --edge:rgba(245,200,76,.55); --veil:rgba(17,9,30,.66) }
+#bubble[data-type=thought],#bubble[data-type=whisper] {
+  --edge:rgba(221,210,255,.62);
+  color:#d7cff7;
+  font:400 clamp(16px,4.7vw,18px)/1.2 "Marck Script","Caveat",cursive;
+  --pad:17px 20px;
+  min-width:7em;
+}
+#bubble[data-type=whisper] {
+  --pad:1px 5px;
+  font-size:clamp(15px,4.2vw,16px);
+  color:rgba(225,219,255,.92);
+  text-shadow:0 0 .45px #10071f,0 0 .5px #10071f,0 0 1px #110923,
+    0 1px 2px #110923,0 0 3px #110923,0 0 5px #160c27,0 0 9px #160c27;
+}
+@media(min-width:760px){#bubble {max-width:min(28ch,100%)}}
+.bform { position:relative; padding:var(--pad); transform-origin:var(--tip-x) calc(100% + var(--tail)) }
+#bubble .bt,.bline { display:block }
+#bubble .bt { position:relative }
+.bline { overflow-wrap:anywhere }
+.bline .w {display:inline-block;max-width:100%}
+.bline .syllable {display:inline-block;max-width:100%}
+.bline .syllable .w {display:inline}
+#bubble .bglass,#bubble .brim {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:calc(100% + var(--tail));
+  pointer-events:none;
+}
+.bglass {
+  background:linear-gradient(180deg,#f9e5ff38,transparent 9px),
+    linear-gradient(180deg,rgba(64,44,82,.6),rgba(36,24,50,.66)),var(--veil);
+  -webkit-backdrop-filter:blur(12px) saturate(1.2);
+  backdrop-filter:blur(12px) saturate(1.2);
+  clip-path:var(--outline,inset(0 round 2em));
+}
+.brim {fill:none;stroke-width:1;overflow:visible;stroke-linejoin:round}
+.brim path:first-of-type {stroke:var(--edge)}
+.brim path:last-of-type {stroke-width:1.6;transform:translateY(1px)}
+.app.lowfx .bglass,.app.sheet-on .bglass {
+  background:linear-gradient(#44305a,#261a36);
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+@media(prefers-reduced-transparency:reduce){
+  .bglass {background:#281c36;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+#bubble[data-type=whisper] :is(.brim,.bglass),#bubble[data-type=speech] .btrail {display:none}
+#bubble[data-type=whisper] .bglass {-webkit-backdrop-filter:none;backdrop-filter:none}
+.btrail {position:absolute;left:var(--tip-x);top:100%}
+.btrail i {
+  position:absolute;
+  border-radius:50%;
+  background:linear-gradient(#ad94cc,#543868 85%);
+  box-shadow:inset 0 1px 1px #fffd,inset 0 0 0 1px #d4bcff77,0 2px 3px #160c213d;
+}
+.btrail i:nth-child(1){width:10px;height:10px;left:-5px;top:0}
+.btrail i:nth-child(2){width:7px;height:7px;left:calc(var(--bend) * .55 - 3.5px);top:13px}
+.btrail i:nth-child(3){width:4px;height:4px;left:calc(var(--bend) - 2px);top:23px}
+#bubble[data-type=whisper] .btrail {opacity:.78;transform:scale(.8);transform-origin:top}
+#bubble .qchips {flex-wrap:nowrap;gap:4px;margin:6px -9px 0}
+#bubble .qchip {min-width:0;min-height:44px;padding:4px 9px;font:600 14px/1.1 "Nunito",system-ui,sans-serif}
+#bubble.question {--pad:6px 14px}
+@media(max-height:620px){
+  #bubble.question {--pad:4px 14px;line-height:1.1}
+  #bubble .qchips {margin-top:2px}
+}
+#duo .pet .nm {transition:opacity .2s}
+.app:not(.wd):not(.moonpill) #v-home.on #bslot[data-speaking=both] + #duo .nm,
+.app:not(.wd):not(.moonpill) #v-home.on #bslot[data-speaking=lapula] + #duo [data-cat=lapula] .nm,
+.app:not(.wd):not(.moonpill) #v-home.on #bslot[data-speaking=alisa] + #duo [data-cat=alisa] .nm {opacity:.35}
+#bubble.hush {opacity:0;transform:scale(.72);animation:none}
+#bubble.hush[data-type=thought],#bubble.hush[data-type=whisper] {transform:translateY(-8px)}
+#bubble.hush.quick {transition-duration:.14s}
+#bubble.hush .qchips {visibility:hidden}
+#bubble:not(.hush) {transition:none}
+/* Keep the daily question's touch targets stationary while the outline breathes. */
+#bubble.pop:not(.hush):not(.question),
+#bubble.question.pop:not(.hush) :is(.bglass,.brim,.bline) {animation:bubbleBreath 3.8s .8s ease-in-out infinite}
+#bubble.pop .bform {animation:bubbleSpring .56s var(--spring-pop) backwards}
+#bubble.pop .w {animation:wordRise .4s var(--spring-soft) backwards}
+#bubble.pop .btrail i {animation:bubbleSpring .24s var(--spring-pop) backwards}
+#bubble.pop .btrail i:nth-child(2){animation-delay:70ms}
+#bubble.pop .btrail i:nth-child(3){animation-delay:140ms}
+#bubble.pop[data-type=thought] .bform {animation-delay:210ms}
+#bubble.pop[data-type=thought] .w {animation-name:bubbleLetter;animation-duration:.14s}
+#bubble.pop[data-type=whisper] .bform {animation:bubbleLetter .38s ease backwards}
+@keyframes wordRise {from{opacity:0;transform:translateY(5px)}}
+@keyframes bubbleLetter {from{opacity:0}}
+@keyframes bubbleSpring {from{opacity:0;transform:scale(.68)}}
+@keyframes bubbleBreath {0%,50%,100%{transform:translateY(0)}25%{transform:translateY(-1px)}75%{transform:translateY(1px)}}
+@media(prefers-reduced-motion:reduce){
+  #bubble,#bubble *,#duo .pet .nm {animation:none!important;transition:none!important}
+  #bubble.hush {transform:none!important}
+}

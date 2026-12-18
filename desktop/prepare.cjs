@@ -9,6 +9,7 @@ for (const name of ['icon-180.png', 'icon-192.png', 'icon-512.png', 'manifest.we
 }
 let css = '';
 for (const [family, styles] of [
+  ['marck-script', ['400.css']], ['caveat', ['400.css']], ['nunito', ['600.css']],
   ['great-vibes', ['400.css']], ['unbounded', ['400.css', '600.css', '800.css']],
   ['cormorant-garamond', ['500-italic.css', '600-italic.css']]
 ]) {
