@@ -21,12 +21,14 @@ async function inspect(p){
   return p.evaluate(()=>{
     const b=$("#bubble"), text=$(".bline");
     const style=getComputedStyle(b), r=b.getBoundingClientRect();
+    const play=getComputedStyle($("#btnPlay")), line=getComputedStyle(text);
     const rect=sel=>$(sel).getBoundingClientRect();
     const cat='#duo [data-cat="'+b.dataset.side+'"]';
     const face=rect(cat+" .head"), m=rect("#moon");
     const tip=r.left+parseFloat(style.getPropertyValue("--tip-x"));
     return {
-      type:b.dataset.type, font:style.fontFamily, size:parseFloat(style.fontSize),
+      type:b.dataset.type, font:line.fontFamily, size:parseFloat(line.fontSize),
+      matchesPlay:line.fontFamily===play.fontFamily && line.fontWeight===play.fontWeight && line.fontStyle===play.fontStyle,
       lines:Math.round(text.offsetHeight/parseFloat(style.lineHeight)),
       fits:r.left>=0 && r.right<=innerWidth && text.scrollWidth<=text.clientWidth+1 &&
         r.top>=rect(".hud").bottom && r.bottom<face.top && (innerWidth>=760 || r.width<=innerWidth*.6+.1),
@@ -103,10 +105,8 @@ async function contrast(p){
     await p.waitForSelector("#splash",{state:"detached"});
     await p.waitForTimeout(1400);
     await p.evaluate(()=>{app.classList.remove("asking");sessionStorage.setItem(ENC_KEY,String(Date.now()));});
-    for(const font of ['600 17px Nunito','400 18px "Marck Script"','400 18px Caveat']){
-      const loaded=await p.evaluate(async ({font,sample})=>(await document.fonts.load(font,sample)).length,{font,sample});
-      assert.ok(loaded>0,font);
-    }
+    const loaded=await p.evaluate(async text=>(await document.fonts.load("600 16px Unbounded",text)).length,sample);
+    assert.ok(loaded>0,"Unbounded 600");
     for(const low of [false,true]){
       await p.evaluate(low=>{S.glass=!low;applyGlass();},low);
       for(const [type,who] of [["speech","lapula"],["speech","alisa"],["thought","lapula"],["whisper","alisa"]]){
@@ -115,7 +115,7 @@ async function contrast(p){
         const msg=JSON.stringify(info);
         assert.equal(info.type,type,msg);
         assert.ok(info.size>=15 && info.size<=18 && info.lines<=2 && info.name==="0.35",msg);
-        assert.ok(info.font.includes(type==="speech"?"Nunito":"Marck Script"),msg);
+        assert.ok(info.matchesPlay && info.font.includes("Unbounded"),msg);
         assert.ok(info.fits && info.clear && info.aimed,msg);
         assert.equal(info.glass,type!=="whisper",msg);
         assert.ok(!info.glass || info.outline,msg);
@@ -149,6 +149,9 @@ async function contrast(p){
     await p.evaluate(()=>{S.qd={d:dayKey(),id:"pet",n:0,at:0};bubbleAt=0;});
     await p.waitForFunction(()=>app.classList.contains("asking") || askNow());
     assert.equal((await inspect(p)).type,"speech");
+    assert.equal(await p.locator(".bline").textContent(),"гладить или чесать за ушком?");
+    assert.ok(await p.locator("#bubble .qchip").evaluateAll(buttons=>buttons.length===2 &&
+      buttons.every(c=>c.offsetWidth>=44 && c.offsetHeight>=44 && c.scrollWidth<=c.clientWidth)));
     await p.locator("#bubble .qchip").last().tap();
     await p.waitForFunction(()=>S.answers.pet?.v==="b");
     await p.waitForTimeout(900);

@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const SP = __dirname + '/';
 const NM = ROOT + '/node_modules/@fontsource/';
-function css(){ const parts=[['marck-script',['400.css']],['caveat',['400.css']],['nunito',['600.css']],['great-vibes',['index.css']],['unbounded',['400.css','600.css']],['cormorant-garamond',['500-italic.css','600-italic.css']]]; let all='';
+function css(){ const parts=[['great-vibes',['index.css']],['unbounded',['400.css','600.css']],['cormorant-garamond',['500-italic.css','600-italic.css']]]; let all='';
  for (const [pkg,files] of parts) for (const f of files){ const p=NM+pkg+'/'+f; if(!fs.existsSync(p)) continue; all+=fs.readFileSync(p,'utf8').replace(/url\(\.\/files\/([^)]+)\)/g,(m,x)=>`url(https://fonts.gstatic.com/local/${pkg}/${x})`);} return all; }
 module.exports.open = async function(file, opts={}){
   const engine = opts.engine || chromium;

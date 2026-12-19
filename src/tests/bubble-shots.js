@@ -13,13 +13,16 @@ const examples = [
 ];
 
 (async()=>{
-  const today = new Date().toDateString();
+  // Use the original comparison date so the moon phase and daily request match.
+  const at = new Date("2026-12-18T15:19:00Z");
+  const today = at.toDateString();
   const state = JSON.stringify({v4:1,v5:1,v9:1,pets:64,seenFirstPet:true,stars:{1:3,2:2},
-    lastSeen:Date.now(),lastDay:today,giftDay:today,teamPicked:1,seenPh:9,
+    lastSeen:at.getTime(),lastDay:today,giftDay:today,teamPicked:1,seenPh:9,
     songSeen:1,music:false,sound:false,drops:42,owned:{ring:1},purr:7});
   const {p,b,errs} = await open(path.join(root,"index.html"),{state,
     mobile:{viewport:{width:390,height:844},deviceScaleFactor:1,reducedMotion:"reduce"}});
   try {
+    await p.clock.setFixedTime(at);
     // Keep the star field and incidental decorations consistent between builds.
     await p.addInitScript(()=>{
       let seed=659;

@@ -16,7 +16,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Unbounded:wght@400;600&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Nunito:wght@600&family=Marck+Script&family=Caveat&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Unbounded:wght@400;600&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
 <style>
 :root{
   --sky-top:#120e26; --sky-mid:#36203f; --sky-low:#7e4a62;
@@ -2737,7 +2737,7 @@ body.day #skyPrint.dew{color:#123d5c}
   max-width:min(60vw,100%);
   --pad:9px 16px;
   color:#f3e3b0;
-  font:600 clamp(15px,4.35vw,18px)/1.25 "Nunito",system-ui,sans-serif;
+  font:600 clamp(15px,4.11vw,16px)/1.25 var(--ui);
   text-align:center;
   text-shadow:0 1px 2px #160c21;
   transform-origin:var(--tip-x) calc(100% + var(--tail));
@@ -2747,18 +2747,17 @@ body.day #skyPrint.dew{color:#123d5c}
 #bubble[data-type=thought],#bubble[data-type=whisper] {
   --edge:rgba(221,210,255,.62);
   color:#d7cff7;
-  font:400 clamp(16px,4.7vw,18px)/1.2 "Marck Script","Caveat",cursive;
   --pad:17px 20px;
   min-width:7em;
 }
 #bubble[data-type=whisper] {
   --pad:1px 5px;
-  font-size:clamp(15px,4.2vw,16px);
+  font-size:clamp(15px,2vw,16px);
   color:rgba(225,219,255,.92);
   text-shadow:0 0 .45px #10071f,0 0 .5px #10071f,0 0 1px #110923,
     0 1px 2px #110923,0 0 3px #110923,0 0 5px #160c27,0 0 9px #160c27;
 }
-@media(min-width:760px){#bubble {max-width:min(28ch,100%)}}
+@media(min-width:760px){#bubble {font-size:18px;max-width:min(28ch,100%)}}
 .bform { position:relative; padding:var(--pad); transform-origin:var(--tip-x) calc(100% + var(--tail)) }
 #bubble .bt,.bline { display:block }
 #bubble .bt { position:relative }
@@ -2805,8 +2804,11 @@ body.day #skyPrint.dew{color:#123d5c}
 .btrail i:nth-child(3){width:4px;height:4px;left:calc(var(--bend) - 2px);top:23px}
 #bubble[data-type=whisper] .btrail {opacity:.78;transform:scale(.8);transform-origin:top}
 #bubble .qchips {flex-wrap:nowrap;gap:4px;margin:6px -9px 0}
-#bubble .qchip {min-width:0;min-height:44px;padding:4px 9px;font:600 14px/1.1 "Nunito",system-ui,sans-serif}
+#bubble .qchip {min-width:44px;min-height:44px;padding:4px 7px;font:600 13px/1.15 var(--ui)}
 #bubble.question {--pad:6px 14px}
+@media(max-width:359px){
+  #bubble.question .bline {margin-inline:-7px}
+}
 @media(max-height:620px){
   #bubble.question {--pad:4px 14px;line-height:1.1}
   #bubble .qchips {margin-top:2px}
