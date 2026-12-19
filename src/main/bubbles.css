@@ -16,7 +16,7 @@
   width:max-content;
   min-width:66px;
   max-width:min(56vw,100%);
-  --pad:4px 14px;
+  --pad:8px 18px;
   color:#f3e3b0;
   font:400 clamp(22px,6.1vw,24px)/1 Irch,var(--ui);
   text-align:center;
@@ -28,11 +28,11 @@
 #bubble[data-type=thought],#bubble[data-type=whisper] {
   --edge:rgba(221,210,255,.62);
   color:#e5dcff;
-  --pad:12px 22px;
+  --pad:18px 30px;
   min-width:92px;
 }
 #bubble[data-type=whisper] {
-  --pad:0 2px;
+  --pad:3px 4px 12px;
   font-size:19px;
   color:rgba(231,227,255,.85);
   text-shadow:.6px 0 0 #10071f,-.6px 0 0 #10071f,0 .6px 0 #10071f,0 -.6px 0 #10071f,

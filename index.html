@@ -2731,7 +2731,7 @@ body.day #skyPrint.dew{color:#123d5c}
   width:max-content;
   min-width:66px;
   max-width:min(56vw,100%);
-  --pad:4px 14px;
+  --pad:8px 18px;
   color:#f3e3b0;
   font:400 clamp(22px,6.1vw,24px)/1 Irch,var(--ui);
   text-align:center;
@@ -2743,11 +2743,11 @@ body.day #skyPrint.dew{color:#123d5c}
 #bubble[data-type=thought],#bubble[data-type=whisper] {
   --edge:rgba(221,210,255,.62);
   color:#e5dcff;
-  --pad:12px 22px;
+  --pad:18px 30px;
   min-width:92px;
 }
 #bubble[data-type=whisper] {
-  --pad:0 2px;
+  --pad:3px 4px 12px;
   font-size:19px;
   color:rgba(231,227,255,.85);
   text-shadow:.6px 0 0 #10071f,-.6px 0 0 #10071f,0 .6px 0 #10071f,0 -.6px 0 #10071f,
@@ -5026,7 +5026,7 @@ function placeBubble(){
   const moving=!reduced() && !glassOff();
   const headTop=side==="both" ? Math.min(l.top,a.top) : face.top;
   const bottom=names ? sr.bottom-9 : Math.min(sr.bottom+32,headTop-(pointed ? 26 : 34));
-  const top=Math.max($(".hud").getBoundingClientRect().bottom+(moving ? 10 : 4),bottom-h);
+  const top=Math.max($(".hud").getBoundingClientRect().bottom+(moving ? 18 : 12),bottom-h);
   const tail=pointed ? Math.max(12,Math.min(26,(headTop-top-h)*.64)) : 0;
   const bound=x=>Math.max(1,Math.min(sr.width-w-1,x));
   let left=bound(target+dir*(names ? Math.max(18,shoulder+28-w/2) : 7)-w/2);

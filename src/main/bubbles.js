@@ -135,7 +135,7 @@ function placeBubble(){
   const moving=!reduced() && !glassOff();
   const headTop=side==="both" ? Math.min(l.top,a.top) : face.top;
   const bottom=names ? sr.bottom-9 : Math.min(sr.bottom+32,headTop-(pointed ? 26 : 34));
-  const top=Math.max($(".hud").getBoundingClientRect().bottom+(moving ? 10 : 4),bottom-h);
+  const top=Math.max($(".hud").getBoundingClientRect().bottom+(moving ? 18 : 12),bottom-h);
   const tail=pointed ? Math.max(12,Math.min(26,(headTop-top-h)*.64)) : 0;
   const bound=x=>Math.max(1,Math.min(sr.width-w-1,x));
   let left=bound(target+dir*(names ? Math.max(18,shoulder+28-w/2) : 7)-w/2);
