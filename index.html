@@ -179,15 +179,6 @@ body.day .stars{opacity:.08}
 
 /* ---------- главная ---------- */
 .home{position:relative;display:flex;flex-direction:column;align-items:center;min-height:100%}
-.bubble{z-index:2;max-width:92%;min-height:50px;margin-top:6px;padding:8px 22px 6px;border-radius:26px;font:400 32px/1.15 var(--script);text-align:center;
-  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);
-  box-shadow:inset 0 1px .5px rgba(255,255,255,.45),inset 0 0 0 .5px rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.2)}
-.bubble::after{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:14px;margin-left:-7px;transform:rotate(45deg);border-radius:3px;
-  background:rgba(255,255,255,.07);box-shadow:inset -1px -1px .5px rgba(255,255,255,.25);clip-path:polygon(100% 0,100% 100%,0 100%)}
-.bubble.pop{animation:bpop .7s var(--spring-pop)}
-@keyframes bpop{from{transform:scale(.8)}}
-.bubble .w{display:inline-block;animation:wordIn .6s var(--spring-soft) both}
-@keyframes wordIn{from{opacity:0;filter:blur(6px);transform:translateY(6px)}}
 .duo{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:center;gap:2px;width:100%;margin-top:16px}
 .duo::before{content:"";position:absolute;left:4%;right:4%;bottom:46px;height:70px;border-radius:50%;pointer-events:none;
   background:radial-gradient(closest-side,rgba(243,227,176,.2),rgba(243,227,176,.06) 60%,transparent)}
@@ -523,8 +514,6 @@ canvas.c{display:block;width:100%;height:100%}
 .cat .breathe{will-change:transform}
 .grain{animation:none;opacity:.045}
 .fog,.clouds i,.motes i,.moon .halo{will-change:transform}
-.bubble{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(64,44,82,.72),rgba(36,24,50,.76))}
-.bubble::after{background:rgba(40,27,55,.76)}
 .edge-bot{-webkit-backdrop-filter:none;backdrop-filter:none}
 .edge-top{visibility:hidden}
 .edge-top.on{visibility:visible}
@@ -593,9 +582,6 @@ body.day .moon .shade{opacity:0}
 .cat .lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);transition:transform .6s var(--spring-soft)}
 .app.quarrel .cat .lid{transform:scaleY(1)}
 .app.quarrel .tab-ind{background:linear-gradient(90deg,rgba(120,160,255,.34),rgba(255,170,90,.34))}
-.bubble{transition:margin .6s var(--spring-soft)}
-.bubble.al{align-self:flex-start;margin-left:4%}
-.bubble.ar{align-self:flex-end;margin-right:4%}
 .app.makeup .pet[data-cat=alisa] .turn{transform:translateX(-16px) rotate(-5deg)}
 .app.makeup .pet[data-cat=lapula] .turn{transform:translateX(16px) rotate(5deg)}
 
@@ -820,7 +806,6 @@ body.day .moon .shade{opacity:0}
 .dk::after,.mini::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--px,50%) var(--py,50%),rgba(255,255,255,.4),rgba(255,255,255,0) 62%);transition:opacity .5s}
 .tab[hidden],.mini[hidden]{display:none!important}
 .home{justify-content:center;padding-bottom:132px}
-.home .bubble{margin-top:0}
 .app.wd #v-home .home{transform:translateY(-48px)}
 #v-home .home{transition:transform .7s var(--spring-soft)}
 .app:not(.pwa) .island{top:64px}
@@ -829,8 +814,8 @@ body.day .moon .shade{opacity:0}
 .mconfirm:disabled{opacity:.35}
 
 @media (prefers-reduced-transparency:reduce){
-  .lg,.btn.ghost,.chip,.round,.tabs,.meter,.panel,.lvbanner,.sheet,.bubble,.edge-top,.edge-bot,.viewer,.overlay,.mini,.seg{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-  .lg,.btn.ghost,.chip,.round,.tabs,.meter,.panel,.lvbanner,.bubble,.mini,.seg{background:rgba(40,28,54,.97)}
+  .lg,.btn.ghost,.chip,.round,.tabs,.meter,.panel,.lvbanner,.sheet,.edge-top,.edge-bot,.viewer,.overlay,.mini,.seg{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .lg,.btn.ghost,.chip,.round,.tabs,.meter,.panel,.lvbanner,.mini,.seg{background:rgba(40,28,54,.97)}
   .sheet{background:rgba(30,20,42,.98)}
   .btn{background:var(--accent)}
 }
@@ -891,7 +876,6 @@ svg.sti{width:1em;height:1em;display:block}
 #btnPlay{min-height:56px;font-size:15px}
 .pet{max-width:min(190px,calc((100vh - 474px)*.85));max-width:min(190px,max(118px,calc((100dvh - 474px)*.85)))}
 @media (max-height:760px){
-  .home .bubble{font-size:28px;min-height:44px;padding:6px 20px 4px}
   .duo{margin-top:8px}
   .pet .nm{font-size:30px}
   .home .meter{margin-top:8px;padding:8px 14px 10px}
@@ -928,21 +912,6 @@ svg.sti{width:1em;height:1em;display:block}
 
 /* ===== v7: реплики, скамейка, мелочи ===== */
 .bslot{position:relative;flex:none;width:100%;height:58px;z-index:4;pointer-events:none}
-.home .bubble{position:absolute;left:0;bottom:8px;margin:0;max-width:min(78%,300px);min-height:0;padding:7px 17px 5px;border-radius:21px;
-  font:400 26px/1.12 var(--script);text-align:center;white-space:normal;width:max-content;
-  background:linear-gradient(180deg,rgba(68,48,90,.94),rgba(38,26,54,.96));-webkit-backdrop-filter:none;backdrop-filter:none;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 .5px rgba(255,255,255,.12),0 12px 28px rgba(0,0,0,.32);
-  transform-origin:var(--tx,50%) calc(100% + 10px);transition:opacity .32s ease,transform .45s var(--spring-soft)}
-.home .bubble::after{display:none}
-.home .bubble.al,.home .bubble.ar{align-self:auto;margin:0}
-.bubble .btail{position:absolute;top:calc(100% - 1px);left:var(--tx,50%);width:18px;height:10px;margin-left:-9px;background:rgba(38,26,54,.96);clip-path:polygon(0 0,100% 0,52% 100%,48% 100%);transform:skewX(var(--sk,0deg));transform-origin:50% 0}
-.bubble .bt{display:block}
-.bubble .w{display:inline-block;animation:wordRise .46s var(--spring-soft) both}
-@keyframes wordRise{from{opacity:0;transform:translateY(6px)}}
-.home .bubble.pop{animation:bubIn .6s var(--spring-pop)}
-@keyframes bubIn{from{opacity:0;transform:scale(.5)}}
-.home .bubble.hush{opacity:0;transform:scale(.88);animation:none}
-.home .bubble.hush.quick{transition-duration:.14s,.14s}
 #duo .pet .nm{order:-1;position:relative;z-index:2;font-size:27px;line-height:1;margin:0 0 -26px;text-shadow:0 2px 12px rgba(0,0,0,.55)}
 #duo{margin-top:0}
 /* терраса: каменный парапет с пледом и парой лепестков. Кошки сидят на нём, а не висят над шкалой */
@@ -1025,7 +994,7 @@ svg.sti{width:1em;height:1em;display:block}
 .vdots i.on{width:18px;background:rgba(255,255,255,.85)}
 .vhint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 36px);text-align:center;font-size:11px;color:rgba(255,255,255,.55);transition:opacity .4s;pointer-events:none}
 .vhint.off{opacity:0}
-@media (prefers-reduced-motion:reduce){.home .bubble.pop,.bubble .w,.pet.sleeping .zz,.meter.near .dropl{animation:none}}
+@media (prefers-reduced-motion:reduce){.pet.sleeping .zz,.meter.near .dropl{animation:none}}
 
 /* ===== v8: мелочи ===== */
 #duo .pet,.prey{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -1723,15 +1692,14 @@ html,body{background:#0f0a17}
 .thief.has .loot{opacity:1}
 
 /* ===== v11: стекло на главной, проявка пальцем, объём снимков ===== */
-/* Шкала, две кнопки и реплика преломляют небо. Стекло меняется в режиме экономии и при открытом листе. */
+/* Шкала и две кнопки преломляют небо. Стекло меняется в режиме экономии и при открытом листе. */
 @media not (prefers-reduced-transparency:reduce){
-  .app:not(.lowfx) #v-home .meter,.app:not(.lowfx) #v-home .btn.ghost,.app:not(.lowfx) .home .bubble{
+  .app:not(.lowfx) #v-home .meter,.app:not(.lowfx) #v-home .btn.ghost{
     -webkit-backdrop-filter:blur(22px) saturate(1.95) brightness(1.06);backdrop-filter:blur(22px) saturate(1.95) brightness(1.06);
     background:radial-gradient(120% 120% at var(--px,50%) var(--py,0%),rgba(255,255,255,.24),rgba(255,255,255,.04) 58%,rgba(255,255,255,0)),linear-gradient(180deg,rgba(64,44,86,.52),rgba(28,18,42,.62));
     box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),inset 0 -1px 1.5px rgba(0,0,0,.28),0 14px 32px -6px rgba(6,3,14,.42)}
   .app:not(.lowfx) #v-home .meter.over{box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),inset 0 0 0 1.5px rgba(245,200,76,.8),0 0 28px rgba(245,200,76,.38),0 14px 32px -6px rgba(6,3,14,.42)}
-  .app:not(.lowfx) .home .bubble .btail{background:rgba(34,22,50,.72)}
-  .app.sheet-on #v-home .meter,.app.sheet-on #v-home .btn.ghost,.app.sheet-on .home .bubble{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .app.sheet-on #v-home .meter,.app.sheet-on #v-home .btn.ghost{-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 /* фотобумага с толщиной: срез картона в два слоя */
 .pola{box-shadow:0 1px 0 #e6dacb,0 2px 0 #d5c7b6,0 16px 34px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.3)}
@@ -2049,7 +2017,6 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
 #homeControls{pointer-events:none}
 #homeControls :is(#purr,.dk,#dailyRequest){pointer-events:auto}
 #bslot{height:0}
-.home .bubble{max-width:min(96%,330px)}
 @media (max-height:740px){
   /* На коротком экране шкала умещается в одну строку, над котиками остаётся небо. */
   #v-home{padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom) + 29% - 51px)}
@@ -2060,7 +2027,6 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
   #purr .bar{grid-column:2;grid-row:1}
   #v-home .dock{margin-top:14px}
   #duo .pet{max-width:clamp(104px,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 415px)*.55),168px)}
-  #v-home .bubble{font-size:23px;padding:6px 12px 5px}
   #v-home .qchip{min-height:44px}
 }
 #dailyRequest,.request-result{
@@ -2213,12 +2179,6 @@ body.day .panoramic .lamp-aura { opacity:.2 }
   bottom:clamp(-44px,-2.9dvh,-16px);
 }
 .panoramic #bslot { width:68%; bottom:1.5dvh }
-.panoramic #v-home .bubble {
-  font-size:clamp(22px,3.35dvh,48px);
-  max-width:min(54vw,60dvh);
-  padding:.28em .8em .22em;
-  border-radius:1em;
-}
 .panoramic #homeControls {
   position:absolute;
   z-index:3;
@@ -2396,7 +2356,6 @@ body.day .panoramic .lamp-aura { opacity:.2 }
   .panoramic #tabs #btnPlay { font-size:14px; gap:5px }
   .panoramic #v-home #purr { width:228px; padding:7px 12px; gap:7px }
   .panoramic #dailyRequest .request-pill { padding:7px 10px }
-  .panoramic #v-home .bubble { font-size:20px; padding:.2em .6em }
 }
 @media (max-width:900px) {
   .panoramic #tabs { --slot:69px; --r:21px; height:52px; padding:4px; border-radius:25px }
@@ -2404,7 +2363,6 @@ body.day .panoramic .lamp-aura { opacity:.2 }
   .panoramic #tabs :is(.tab,.dk) { font-size:9.5px }
   .panoramic #tabs #btnPlay { font-size:13px }
   .panoramic #duo .pet .nm { font-size:22px }
-  .panoramic #v-home .bubble { font-size:18px }
   .panoramic #v-home #purr { width:200px; gap:6px; padding:5px 9px }
   .panoramic #purr .lbl,.panoramic #dailyRequest { font-size:10px }
   .panoramic #dailyRequest .request-pill { padding:5px 9px }
@@ -2476,7 +2434,7 @@ body.day .panoramic .lamp-aura { opacity:.2 }
 .panoramic #tabs :is(.dk,.tab):hover { filter:none }
 .panoramic #tabs :is(.dk,.tab):hover::before { opacity:.35 }
 .panoramic #tabs #btnPlay:hover { filter:none; box-shadow:inset 0 0 0 1px #ffe4ab,0 3px 14px #f9918833 }
-.panoramic :is(.bubble,.ctitle:not(:empty),#v-home #purr) { color:#fff; background:var(--surface) }
+.panoramic :is(.ctitle:not(:empty),#v-home #purr) { color:#fff; background:var(--surface) }
 .panoramic .ctitle:not(:empty) { flex:0 1 auto; padding:0 18px; border-radius:24px; margin:auto }
 .panoramic .hud { justify-content:space-between }
 .panoramic .pet .nm { text-shadow:0 1px 3px #160c21,0 0 5px #160c21,0 0 9px #160c21 }
@@ -2764,6 +2722,125 @@ body.day #skyPrint.dew{color:#123d5c}
  .viewer.print-on{animation:none}
  .twinkle{display:none}#skyPrint:active .print-sign,.print-on button:active{transform:none}
 }
+/* One glass layer. The fill and the rim share the same outline, including the tail. */
+#bubble {
+  --edge:rgba(222,198,248,.52);
+  --veil:rgba(26,15,42,.61);
+  --tip-x:50%;
+  --tail:0px;
+  position:absolute;
+  z-index:2;
+  left:0;
+  bottom:18px;
+  width:max-content;
+  min-width:5.2em;
+  max-width:min(60vw,100%);
+  --pad:9px 16px;
+  color:#f3e3b0;
+  font:600 clamp(15px,4.11vw,16px)/1.25 var(--ui);
+  text-align:center;
+  text-shadow:0 1px 2px #160c21;
+  transform-origin:var(--tip-x) calc(100% + var(--tail));
+  transition:transform .28s var(--spring-soft),opacity .22s;
+}
+#bubble[data-side=alisa] { --edge:rgba(245,200,76,.55); --veil:rgba(17,9,30,.66) }
+#bubble[data-type=thought],#bubble[data-type=whisper] {
+  --edge:rgba(221,210,255,.62);
+  color:#d7cff7;
+  --pad:17px 20px;
+  min-width:7em;
+}
+#bubble[data-type=whisper] {
+  --pad:1px 5px;
+  font-size:clamp(15px,2vw,16px);
+  color:rgba(225,219,255,.92);
+  text-shadow:0 0 .45px #10071f,0 0 .5px #10071f,0 0 1px #110923,
+    0 1px 2px #110923,0 0 3px #110923,0 0 5px #160c27,0 0 9px #160c27;
+}
+@media(min-width:760px){#bubble {font-size:18px;max-width:min(28ch,100%)}}
+.bform { position:relative; padding:var(--pad); transform-origin:var(--tip-x) calc(100% + var(--tail)) }
+#bubble .bt,.bline { display:block }
+#bubble .bt { position:relative }
+.bline { overflow-wrap:anywhere }
+.bline .w {display:inline-block;max-width:100%}
+.bline .syllable {display:inline-block;max-width:100%}
+.bline .syllable .w {display:inline}
+#bubble .bglass,#bubble .brim {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:calc(100% + var(--tail));
+  pointer-events:none;
+}
+.bglass {
+  background:linear-gradient(180deg,#f9e5ff38,transparent 9px),
+    linear-gradient(180deg,rgba(64,44,82,.6),rgba(36,24,50,.66)),var(--veil);
+  -webkit-backdrop-filter:blur(12px) saturate(1.2);
+  backdrop-filter:blur(12px) saturate(1.2);
+  clip-path:var(--outline,inset(0 round 2em));
+}
+.brim {fill:none;stroke-width:1;overflow:visible;stroke-linejoin:round}
+.brim path:first-of-type {stroke:var(--edge)}
+.brim path:last-of-type {stroke-width:1.6;transform:translateY(1px)}
+.app.lowfx .bglass,.app.sheet-on .bglass {
+  background:linear-gradient(#44305a,#261a36);
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+@media(prefers-reduced-transparency:reduce){
+  .bglass {background:#281c36;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+#bubble[data-type=whisper] :is(.brim,.bglass),#bubble[data-type=speech] .btrail {display:none}
+#bubble[data-type=whisper] .bglass {-webkit-backdrop-filter:none;backdrop-filter:none}
+.btrail {position:absolute;left:var(--tip-x);top:100%}
+.btrail i {
+  position:absolute;
+  border-radius:50%;
+  background:linear-gradient(#ad94cc,#543868 85%);
+  box-shadow:inset 0 1px 1px #fffd,inset 0 0 0 1px #d4bcff77,0 2px 3px #160c213d;
+}
+.btrail i:nth-child(1){width:10px;height:10px;left:-5px;top:0}
+.btrail i:nth-child(2){width:7px;height:7px;left:calc(var(--bend) * .55 - 3.5px);top:13px}
+.btrail i:nth-child(3){width:4px;height:4px;left:calc(var(--bend) - 2px);top:23px}
+#bubble[data-type=whisper] .btrail {opacity:.78;transform:scale(.8);transform-origin:top}
+#bubble .qchips {flex-wrap:nowrap;gap:4px;margin:6px -9px 0}
+#bubble .qchip {min-width:44px;min-height:44px;padding:4px 7px;font:600 13px/1.15 var(--ui)}
+#bubble.question {--pad:6px 14px}
+@media(max-width:359px){
+  #bubble.question .bline {margin-inline:-7px}
+}
+@media(max-height:620px){
+  #bubble.question {--pad:4px 14px;line-height:1.1}
+  #bubble .qchips {margin-top:2px}
+}
+#duo .pet .nm {transition:opacity .2s}
+.app:not(.wd):not(.moonpill) #v-home.on #bslot[data-speaking=both] + #duo .nm,
+.app:not(.wd):not(.moonpill) #v-home.on #bslot[data-speaking=lapula] + #duo [data-cat=lapula] .nm,
+.app:not(.wd):not(.moonpill) #v-home.on #bslot[data-speaking=alisa] + #duo [data-cat=alisa] .nm {opacity:.35}
+#bubble.hush {opacity:0;transform:scale(.72);animation:none}
+#bubble.hush[data-type=thought],#bubble.hush[data-type=whisper] {transform:translateY(-8px)}
+#bubble.hush.quick {transition-duration:.14s}
+#bubble.hush .qchips {visibility:hidden}
+#bubble:not(.hush) {transition:none}
+/* Keep the daily question's touch targets stationary while the outline breathes. */
+#bubble.pop:not(.hush):not(.question),
+#bubble.question.pop:not(.hush) :is(.bglass,.brim,.bline) {animation:bubbleBreath 3.8s .8s ease-in-out infinite}
+#bubble.pop .bform {animation:bubbleSpring .56s var(--spring-pop) backwards}
+#bubble.pop .w {animation:wordRise .4s var(--spring-soft) backwards}
+#bubble.pop .btrail i {animation:bubbleSpring .24s var(--spring-pop) backwards}
+#bubble.pop .btrail i:nth-child(2){animation-delay:70ms}
+#bubble.pop .btrail i:nth-child(3){animation-delay:140ms}
+#bubble.pop[data-type=thought] .bform {animation-delay:210ms}
+#bubble.pop[data-type=thought] .w {animation-name:bubbleLetter;animation-duration:.14s}
+#bubble.pop[data-type=whisper] .bform {animation:bubbleLetter .38s ease backwards}
+@keyframes wordRise {from{opacity:0;transform:translateY(5px)}}
+@keyframes bubbleLetter {from{opacity:0}}
+@keyframes bubbleSpring {from{opacity:0;transform:scale(.68)}}
+@keyframes bubbleBreath {0%,50%,100%{transform:translateY(0)}25%{transform:translateY(-1px)}75%{transform:translateY(1px)}}
+@media(prefers-reduced-motion:reduce){
+  #bubble,#bubble *,#duo .pet .nm {animation:none!important;transition:none!important}
+  #bubble.hush {transform:none!important}
+}
 </style>
 </head>
 <body>
@@ -2956,7 +3033,20 @@ body.day #skyPrint.dew{color:#123d5c}
     <div class="views">
       <section class="view on" id="v-home" aria-label="Котики">
         <div class="home">
-          <div class="bslot" id="bslot"><div class="bubble" id="bubble" aria-live="polite"><span class="bt" id="bubbleT"><span class="w">мрр?</span></span><i class="btail" aria-hidden="true"></i></div></div>
+          <div class="bslot" id="bslot">
+            <div class="bubble" id="bubble" data-type="speech" data-side="alisa" aria-live="polite" aria-atomic="true">
+              <div class="bform">
+                <div class="bglass" aria-hidden="true"></div>
+                <svg class="brim" aria-hidden="true"><defs>
+                  <linearGradient id="bubbleLight" x2="0" y2="1">
+                    <stop stop-color="#fff" stop-opacity=".48"/><stop offset=".18" stop-color="#fff" stop-opacity="0"/>
+                  </linearGradient>
+                </defs><path/><path stroke="url(#bubbleLight)"/></svg>
+                <span class="bt" id="bubbleT"><span class="bline">мрр?</span></span>
+              </div>
+              <span class="btrail" aria-hidden="true"><i></i><i></i><i></i></span>
+            </div>
+          </div>
           <div class="duo" id="duo"></div>
           <div id="homeControls">
           <div class="meter lg int" id="purr" role="progressbar" aria-label="Мурр-шкала: каждые 15 поглаживаний дают каплю" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0">
@@ -4725,47 +4815,218 @@ const perDrop = () => Math.max(6, (moonNow() ? 8 : PETS_PER_DROP) - (wears("bow"
    Сет «Королевы Выпускного» смягчает окно: 4 поглаживания за 3,2 с */
 const overNeed = () => setOn("prom") ? 4 : 5, overMs = () => setOn("prom") ? 3200 : 2600;
 let over = null;
-let bubState = {txt: "мрр?", side: "alisa"}, bubT = 0, bubHide = 0;
 function catOf(side){ return document.querySelector(`#duo .pet[data-cat="${side}"] .cat`); }
 function headX(side){ const c = catOf(side); if (!c) return null; const r = c.getBoundingClientRect(); return r.left + r.width*.47; }
+// One bubble, including the existing answer buttons. A new line cancels the previous sequence.
+let bubState = {txt:"мрр?", side:"alisa", type:"speech"};
+let bubbleAt = 0, bubT = 0, bubHide = 0, bubReply = 0, bubPage = 0;
+const bubbleEl = $("#bubble"), bubbleSlot = $("#bslot");
+const bubbleLine = bubbleEl.querySelector(".bline");
+
+function cancelBubbleReply(){
+  clearTimeout(bubReply);
+  bubReply = 0;
+}
+function hideBubble(){
+  clearTimeout(bubT);
+  clearTimeout(bubHide);
+  clearTimeout(bubPage);
+  cancelBubbleReply();
+  bubbleEl.classList.add("hush");
+  delete bubbleSlot.dataset.speaking;
+  app.classList.remove("asking");
+}
+
+// Seven overlapping round lobes. Use a single silhouette so there are no internal seams.
+function cloudOutline(w,h){
+  // The drawing uses fractions of the measured box, including two-line thoughts.
+  const p=(x,y)=>(x*w).toFixed(2)+" "+(y*h).toFixed(2);
+  return `M ${p(.133,.29)}
+    C ${p(.16,.05)} ${p(.285,.005)} ${p(.36,.165)}
+    C ${p(.42,-.036)} ${p(.59,-.036)} ${p(.65,.165)}
+    C ${p(.73,-.014)} ${p(.86,.08)} ${p(.87,.285)}
+    C ${p(1.05,.26)} ${p(1.035,.89)} ${p(.82,.804)}
+    C ${p(.764,1.055)} ${p(.585,1.03)} ${p(.508,.866)}
+    C ${p(.412,1.062)} ${p(.205,1.007)} ${p(.16,.803)}
+    C ${p(-.05,.864)} ${p(-.032,.22)} ${p(.133,.29)} Z`;
+}
+
+function speechOutline(w,h,tail,tip,bend){
+  const r = Math.min((bubState.side==="alisa" ? .39 : .49)*h, w*.34, 24);
+  const a = Math.max(r+9, Math.min(w-r-9,tip-bend));
+  // One continuous rim around the tapered point, even when avoiding the moon.
+  return `M ${r} .5 H ${w-r} Q ${w-.5} .5 ${w-.5} ${r} V ${h-r}
+    Q ${w-.5} ${h} ${w-r} ${h} H ${a+9}
+    C ${a+4} ${h} ${a+4} ${h+tail*.56} ${tip} ${h+tail}
+    C ${a-5} ${h+tail*.58} ${a-4} ${h} ${a-9} ${h}
+    H ${r} Q .5 ${h} .5 ${h-r} V ${r} Q .5 .5 ${r} .5 Z`;
+}
+
+function bubbleWords(text,type){
+  if(text==="…"){
+    bubbleLine.innerHTML='<span class="dots" aria-label="думает"><i></i><i></i><i></i></span>';
+    return;
+  }
+  const typed = type==="thought";
+  const parts = document.createDocumentFragment();
+  let i=0;
+  for(const word of text.split(" ")){
+    if(parts.childNodes.length) parts.append(" ");
+    const span=document.createElement("span");
+    if(typed){
+      span.className="syllable";
+      for(const letter of word){
+        const glyph=document.createElement("span");
+        glyph.className="w";
+        glyph.textContent=letter;
+        glyph.style.animationDelay=(310 + i++*39)+"ms";
+        span.append(glyph);
+      }
+    }else{
+      span.className="w";
+      span.style.animationDelay=(90 + i++*38)+"ms";
+      span.textContent=word;
+    }
+    parts.append(span);
+  }
+  bubbleLine.replaceChildren(parts);
+}
+
+// Shorten the box to the narrowest two-line fit. Longer lines continue on the next page
+// without ellipses or changes to the saved dialogue. Never recreate the question buttons.
+function fitBubbleText(){
+  const b=bubbleEl, line=bubbleLine;
+  b.style.width="";
+  clearTimeout(bubPage);
+  const text=bubState.page || bubState.txt;
+  if(line.textContent!==text && text!=="…") bubbleWords(text,bubState.type);
+  const lh=parseFloat(getComputedStyle(line).lineHeight);
+  if(line.offsetHeight>2*lh+1){
+    const words=text.split(" ");
+    let lo=1, hi=words.length;
+    while(hi-lo>1){
+      const mid=Math.floor((lo+hi)/2);
+      line.textContent=words.slice(0,mid).join(" ");
+      if(line.offsetHeight>2*lh+1) hi=mid; else lo=mid;
+    }
+    bubbleWords(words.slice(0,lo).join(" "),bubState.type);
+    if(lo<words.length){
+      bubPage=setTimeout(()=>{
+        bubState.page=words.slice(lo).join(" ");
+        placeBubble();
+      },3300);
+    }
+  }
+  if(line.offsetHeight>lh+1 && !b.classList.contains("question")){
+    let lo=0, hi=b.offsetWidth;
+    while(hi-lo>3){
+      const mid=Math.floor((hi+lo)/2);
+      b.style.width=mid+"px";
+      if(line.offsetHeight>2*lh+1) lo=mid; else hi=mid;
+    }
+    b.style.width=(hi+1)+"px";
+  }
+}
+
 function placeBubble(){
-  const b = $("#bubble"), slot = $("#bslot"); if (!b || !slot) return;
-  const sr = slot.getBoundingClientRect(); if (!sr.width || !$("#v-home").classList.contains("on")) return;
-  b.style.width = ""; const h0 = b.offsetHeight; let w = b.offsetWidth;
-  if (h0 > 52){ let lo = 60, hi = w; while (hi - lo > 3){ const mid = (lo + hi)/2; b.style.width = mid + "px"; if (b.offsetHeight > h0) lo = mid; else hi = mid; } w = Math.ceil(hi) + 2; b.style.width = w + "px"; }
-  const side = bubState.side, W = sr.width;
-  const ax = headX("alisa"), lx = headX("lapula"); if (ax === null || lx === null) return;
-  const target = (side === "alisa" ? ax : side === "lapula" ? lx : (ax + lx)/2) - sr.left;
-  let left = Math.max(2, Math.min(W - w - 2, target - w/2));
-  const hudBottom = $(".hud").getBoundingClientRect().bottom;
-  const top = Math.max(hudBottom + 4, sr.bottom - 8 - b.offsetHeight);
-  b.style.bottom = (sr.bottom - top - b.offsetHeight) + "px";
-  const mr = $("#moon").getBoundingClientRect();
-  if (mr.width && mr.bottom > top - 6 && mr.top < sr.bottom){ const lim = mr.left - sr.left - 10; if (left + w > lim) left = Math.max(2, lim - w); }
-  const tx = Math.max(26, Math.min(w - 26, target - left)), d = Math.max(-9, Math.min(9, target - left - tx));
-  b.style.left = left.toFixed(1) + "px"; b.style.setProperty("--tx", tx.toFixed(1) + "px"); b.style.setProperty("--sk", (Math.atan(d/10)*180/Math.PI).toFixed(1) + "deg");
-  app.classList.toggle("moonpill", pillHitsBubble());
+  const b=bubbleEl;
+  if(b.classList.contains("hush")) return;
+  const sr=bubbleSlot.getBoundingClientRect();
+  if(!sr.width || !$("#v-home").classList.contains("on")) return;
+  const {side,type}=bubState;
+  const head=id=>catOf(id)?.querySelector(".head")?.getBoundingClientRect();
+  const l=head("lapula"), a=head("alisa");
+  if(!l || !a) return;
+  fitBubbleText();
+  const w=b.offsetWidth, h=b.offsetHeight;
+  const face=side==="lapula" ? l : a;
+  const center=rect=>rect.left+rect.width/2;
+  const target=(side==="both" ? (center(a)+center(l))/2 : center(face))-sr.left;
+  // Approach the inner ear beside the lettering. The tip, not the box centre, tracks the head.
+  const dir=side==="lapula" ? 1 : side==="alisa" ? -1 : 0;
+  const shoulder=Math.min(92,face.width*.46);
+  const aim=target+dir*shoulder;
+  const top=Math.max($(".hud").getBoundingClientRect().bottom+4,sr.bottom-9-h);
+  const tail=type==="speech" ? Math.max(12,Math.min(26,(face.top-top-h)*.54)) : 0;
+  const bound=x=>Math.max(1,Math.min(sr.width-w-1,x));
+  let left=bound(target+dir*Math.max(18,shoulder+28-w/2)-w/2);
+  const moon=$("#moon").getBoundingClientRect();
+  if(moon.width && moon.bottom>top-6 && moon.top<top+h+tail+4){
+    const before=moon.left-sr.left-w-9, after=moon.right-sr.left+9;
+    if(left>before && left<after){
+      left=bound(before>=0 && (after+w>sr.width || left-before<after-left) ? before : after);
+    }
+  }
+  const bend=-dir*Math.min(15,face.width*.13);
+  const tip=Math.max(6,Math.min(w-6,aim-left));
+  b.style.left=left.toFixed(1)+"px";
+  b.style.bottom=(sr.bottom-top-h).toFixed(1)+"px";
+  b.style.setProperty("--tail",tail+"px");
+  b.style.setProperty("--tip-x",(type==="speech" ? tip : tip-bend)+"px");
+  b.style.setProperty("--bend",bend+"px");
+  if(type!=="whisper"){
+    const d=type==="thought" ? cloudOutline(w,h) : speechOutline(w,h,tail,tip,bend);
+    b.style.setProperty("--outline",'path("'+d.replace(/\s+/g," ")+'")');
+    for(const rim of b.querySelectorAll(".brim path")) rim.setAttribute("d",d);
+  }
+  bubbleSlot.dataset.speaking=side;
+  app.classList.toggle("moonpill",pillHitsBubble());
 }
-let bubbleAt = 0;
-function setBubble(txt, side, extra){
-  if (!extra && app.classList.contains("asking")) return;
-  if (extra) app.classList.add("asking");
-  bubState = {txt, side: side || "both"}; bubbleAt = Date.now();
-  const b = $("#bubble"); clearTimeout(bubT); clearTimeout(bubHide);
-  const show = () => {
-    const t = $("#bubbleT"); t.innerHTML = "";
-    if (txt === "…") t.innerHTML = '<span class="dots" aria-label="думает"><i></i><i></i><i></i></span>';
-    else txt.split(" ").forEach((w, i) => { const sp = document.createElement("span"); sp.className = "w"; sp.style.animationDelay = (90 + i*38) + "ms"; sp.textContent = w; t.append(sp, " "); });
-    if (extra) extra(t);
+
+// Legacy calls: setBubble(text, who, callback). A data record may also carry type and reply.
+function setBubble(txt, side, extra, type="speech"){
+  if(typeof extra==="string"){ type=extra; extra=null; }
+  const record=typeof txt==="string" ? {text:txt} : txt;
+  txt=record.text;
+  type=record.type || type;
+  if(type!=="thought" && !(type==="whisper" && txt.trim().split(/\s+/).length<=4)) type="speech";
+  if(!extra && app.classList.contains("asking")) return;
+  const b=bubbleEl;
+  const immediate=b.classList.contains("hush") || reduced() || !$("#v-home").classList.contains("on");
+  hideBubble();
+  if(extra) app.classList.add("asking");
+  bubbleAt=Date.now();
+  function show(){
+    bubState={txt,side:record.who || side || "both",type};
+    b.classList.remove("quick","pop","hush");
+    b.classList.toggle("question",!!extra);
+    b.dataset.type=type;
+    b.dataset.side=bubState.side;
+    bubbleWords(txt,type);
+    const t=$("#bubbleT");
+    t.replaceChildren(bubbleLine);
+    if(extra) extra(t);
     placeBubble();
-    b.classList.remove("hush", "pop"); void b.offsetWidth; b.classList.add("pop");
-    speakFx(bubState.side);
-    speakBubble(txt, bubState.side);
-    bubHide = setTimeout(() => { b.classList.add("hush"); app.classList.remove("asking"); }, extra ? 16000 : 9000);
-  };
-  if (b.classList.contains("hush") || reduced() || !$("#v-home").classList.contains("on")) show();
-  else { b.classList.add("hush", "quick"); bubT = setTimeout(() => { b.classList.remove("quick"); show(); }, 150); }
+    if(!reduced()) b.classList.add("pop");
+    if(type==="speech"){
+      speakFx(bubState.side);
+      speakBubble(txt,bubState.side);
+    }
+    bubHide=setTimeout(hideBubble,extra ? 16000 : 9000);
+    if(record.reply){
+      const reply=record.reply, pause=Math.max(1000,Math.min(1400,reply.pause ?? 1200));
+      const enter=reduced() ? 0 : type==="thought" ? 410+txt.replace(/\s/g,"").length*39 : 500;
+      bubReply=setTimeout(()=>{
+        if(homeLive() && !document.hidden && !idle.sleeping) setBubble(reply);
+      }, enter+pause);
+    }
+  }
+  if(immediate) show();
+  else{
+    b.classList.add("quick");
+    bubT=setTimeout(show,150);
+    // Leaving the garden during the outgoing line must cancel the pending pair too.
+    if(record.reply) bubReply=bubT;
+  }
 }
+document.fonts.addEventListener("loadingdone",()=>requestAnimationFrame(placeBubble));
+// A change of orientation can move the dock after the window resize callback.
+if(window.ResizeObserver){
+  const layoutObserver=new ResizeObserver(()=>placeBubble());
+  layoutObserver.observe(bubbleSlot);
+  layoutObserver.observe($("#duo"));
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden) cancelBubbleReply();});
 function speakBubble(text, side){
   if (!homeLive() || document.hidden || app.classList.contains("listening") || !ensureRunning()) return;
   const syllables = text.match(/[аеёиоуыэюяaeiouy]+/gi);
@@ -4863,7 +5124,9 @@ for (const type of ["pointerup", "pointercancel"]){
 /* безделье: сначала зовут, потом засыпают; касание будит */
 const IDLE = {
   alisa: ["тут кто-нибудь гладит?", "я жду. терпеливо. почти", "можно поиграть, если что", "ау"],
-  lapula: ["я тут, если что", "мы не скучаем. почти", "палец сюда, пожалуйста", "кажется, я засыпаю"]
+  lapula: ["я тут, если что", "мы не скучаем. почти", "палец сюда, пожалуйста",
+    {text:"А луна из сыра?", type:"thought", reply:{who:"alisa", text:"Лапуль, нет.", pause:1200}},
+    "кажется, я засыпаю"]
 };
 const WAKE = {
   alisa: ["я не спала. я думала", "а? я тут", "кто разбудил вампиршу?"],
@@ -4883,7 +5146,7 @@ function yawn(who, delay=0){
 function sleepCats(night){
   if (idle.sleeping) return; idle.sleeping = true; idle.night = !!night;
   document.querySelectorAll("#duo .pet").forEach(p => { p.classList.add("sleeping"); p.querySelector(".cat").classList.add("sleep"); });
-  lookHome(); clearTimeout(bubHide); $("#bubble").classList.add("hush");
+  lookHome(); hideBubble();
   const tu = document.querySelector('.tab[data-v="v-home"] use'); if (tu) tu.setAttribute("href", "#i-cat-sleep");
 }
 function wakeCats(who){
@@ -4919,7 +5182,7 @@ setInterval(() => {
   if (t > 26 && idle.lines === 0 && !idle.memTried){ idle.memTried = 1; if (Math.random() < .5){ idle.lines = 1; remember(0); return; } }
   if (t > 26 + idle.lines*24 && idle.lines < 2){
     idle.lines++; const songHint = idle.lines === 1 && !S.songSeen && CONFIG.song && CONFIG.song.yandex;
-    const who = idle.lines === 2 ? "lapula" : songHint ? "alisa" : (Math.random() < .5 ? "alisa" : "lapula"), line = idle.lines === 2 ? "кажется, я засыпаю" : songHint ? "наверху нота. там твоя песня" : pick(IDLE[who].slice(0, 3));
+    const who = idle.lines === 2 ? "lapula" : songHint ? "alisa" : (Math.random() < .5 ? "alisa" : "lapula"), line = idle.lines === 2 ? "кажется, я засыпаю" : songHint ? "наверху нота. там твоя песня" : pick(IDLE[who].slice(0, -1));
     setBubble("…", who); setTimeout(() => { if (!idle.sleeping) setBubble(line, who); }, 1100);
     if (idle.lines === 2){ yawn("lapula", 1500); yawn("alisa", 2900); }
   }
@@ -6615,7 +6878,7 @@ function showView(id){
   if (id === "v-awards") renderAwards();
   if (id === "v-wardrobe") renderWardrobe();
   rainSound(id === "v-home" && app.classList.contains("rainy"));
-  if (id !== "v-home") app.classList.remove("asking");
+  if (id !== "v-home"){ cancelBubbleReply(); app.classList.remove("asking"); }
   if (id === "v-home"){ setTimeout(eventFx, 350); queueGift(3500); guestSoon(); requestAnimationFrame(placeBubble);
     if (prevV && prevV !== "v-home") setTimeout(() => { if (!pickTerraceEncounter() && Date.now() - vgAt > 90000 && Math.random() < .3) startBusy(null); }, 900); if ((S.stars[10]||0) > 0 && Date.now() - preyAt > 180000 && Math.random() < .14) setTimeout(() => prey("laser"), 1400); }
   onScroll(v);

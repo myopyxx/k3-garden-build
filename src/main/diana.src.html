@@ -179,15 +179,6 @@ body.day .stars{opacity:.08}
 
 /* ---------- главная ---------- */
 .home{position:relative;display:flex;flex-direction:column;align-items:center;min-height:100%}
-.bubble{z-index:2;max-width:92%;min-height:50px;margin-top:6px;padding:8px 22px 6px;border-radius:26px;font:400 32px/1.15 var(--script);text-align:center;
-  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);
-  box-shadow:inset 0 1px .5px rgba(255,255,255,.45),inset 0 0 0 .5px rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.2)}
-.bubble::after{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:14px;margin-left:-7px;transform:rotate(45deg);border-radius:3px;
-  background:rgba(255,255,255,.07);box-shadow:inset -1px -1px .5px rgba(255,255,255,.25);clip-path:polygon(100% 0,100% 100%,0 100%)}
-.bubble.pop{animation:bpop .7s var(--spring-pop)}
-@keyframes bpop{from{transform:scale(.8)}}
-.bubble .w{display:inline-block;animation:wordIn .6s var(--spring-soft) both}
-@keyframes wordIn{from{opacity:0;filter:blur(6px);transform:translateY(6px)}}
 .duo{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:center;gap:2px;width:100%;margin-top:16px}
 .duo::before{content:"";position:absolute;left:4%;right:4%;bottom:46px;height:70px;border-radius:50%;pointer-events:none;
   background:radial-gradient(closest-side,rgba(243,227,176,.2),rgba(243,227,176,.06) 60%,transparent)}
@@ -523,8 +514,6 @@ canvas.c{display:block;width:100%;height:100%}
 .cat .breathe{will-change:transform}
 .grain{animation:none;opacity:.045}
 .fog,.clouds i,.motes i,.moon .halo{will-change:transform}
-.bubble{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(64,44,82,.72),rgba(36,24,50,.76))}
-.bubble::after{background:rgba(40,27,55,.76)}
 .edge-bot{-webkit-backdrop-filter:none;backdrop-filter:none}
 .edge-top{visibility:hidden}
 .edge-top.on{visibility:visible}
@@ -593,9 +582,6 @@ body.day .moon .shade{opacity:0}
 .cat .lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);transition:transform .6s var(--spring-soft)}
 .app.quarrel .cat .lid{transform:scaleY(1)}
 .app.quarrel .tab-ind{background:linear-gradient(90deg,rgba(120,160,255,.34),rgba(255,170,90,.34))}
-.bubble{transition:margin .6s var(--spring-soft)}
-.bubble.al{align-self:flex-start;margin-left:4%}
-.bubble.ar{align-self:flex-end;margin-right:4%}
 .app.makeup .pet[data-cat=alisa] .turn{transform:translateX(-16px) rotate(-5deg)}
 .app.makeup .pet[data-cat=lapula] .turn{transform:translateX(16px) rotate(5deg)}
 
@@ -820,7 +806,6 @@ body.day .moon .shade{opacity:0}
 .dk::after,.mini::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--px,50%) var(--py,50%),rgba(255,255,255,.4),rgba(255,255,255,0) 62%);transition:opacity .5s}
 .tab[hidden],.mini[hidden]{display:none!important}
 .home{justify-content:center;padding-bottom:132px}
-.home .bubble{margin-top:0}
 .app.wd #v-home .home{transform:translateY(-48px)}
 #v-home .home{transition:transform .7s var(--spring-soft)}
 .app:not(.pwa) .island{top:64px}
@@ -829,8 +814,8 @@ body.day .moon .shade{opacity:0}
 .mconfirm:disabled{opacity:.35}
 
 @media (prefers-reduced-transparency:reduce){
-  .lg,.btn.ghost,.chip,.round,.tabs,.meter,.panel,.lvbanner,.sheet,.bubble,.edge-top,.edge-bot,.viewer,.overlay,.mini,.seg{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-  .lg,.btn.ghost,.chip,.round,.tabs,.meter,.panel,.lvbanner,.bubble,.mini,.seg{background:rgba(40,28,54,.97)}
+  .lg,.btn.ghost,.chip,.round,.tabs,.meter,.panel,.lvbanner,.sheet,.edge-top,.edge-bot,.viewer,.overlay,.mini,.seg{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .lg,.btn.ghost,.chip,.round,.tabs,.meter,.panel,.lvbanner,.mini,.seg{background:rgba(40,28,54,.97)}
   .sheet{background:rgba(30,20,42,.98)}
   .btn{background:var(--accent)}
 }
@@ -891,7 +876,6 @@ svg.sti{width:1em;height:1em;display:block}
 #btnPlay{min-height:56px;font-size:15px}
 .pet{max-width:min(190px,calc((100vh - 474px)*.85));max-width:min(190px,max(118px,calc((100dvh - 474px)*.85)))}
 @media (max-height:760px){
-  .home .bubble{font-size:28px;min-height:44px;padding:6px 20px 4px}
   .duo{margin-top:8px}
   .pet .nm{font-size:30px}
   .home .meter{margin-top:8px;padding:8px 14px 10px}
@@ -928,21 +912,6 @@ svg.sti{width:1em;height:1em;display:block}
 
 /* ===== v7: реплики, скамейка, мелочи ===== */
 .bslot{position:relative;flex:none;width:100%;height:58px;z-index:4;pointer-events:none}
-.home .bubble{position:absolute;left:0;bottom:8px;margin:0;max-width:min(78%,300px);min-height:0;padding:7px 17px 5px;border-radius:21px;
-  font:400 26px/1.12 var(--script);text-align:center;white-space:normal;width:max-content;
-  background:linear-gradient(180deg,rgba(68,48,90,.94),rgba(38,26,54,.96));-webkit-backdrop-filter:none;backdrop-filter:none;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 .5px rgba(255,255,255,.12),0 12px 28px rgba(0,0,0,.32);
-  transform-origin:var(--tx,50%) calc(100% + 10px);transition:opacity .32s ease,transform .45s var(--spring-soft)}
-.home .bubble::after{display:none}
-.home .bubble.al,.home .bubble.ar{align-self:auto;margin:0}
-.bubble .btail{position:absolute;top:calc(100% - 1px);left:var(--tx,50%);width:18px;height:10px;margin-left:-9px;background:rgba(38,26,54,.96);clip-path:polygon(0 0,100% 0,52% 100%,48% 100%);transform:skewX(var(--sk,0deg));transform-origin:50% 0}
-.bubble .bt{display:block}
-.bubble .w{display:inline-block;animation:wordRise .46s var(--spring-soft) both}
-@keyframes wordRise{from{opacity:0;transform:translateY(6px)}}
-.home .bubble.pop{animation:bubIn .6s var(--spring-pop)}
-@keyframes bubIn{from{opacity:0;transform:scale(.5)}}
-.home .bubble.hush{opacity:0;transform:scale(.88);animation:none}
-.home .bubble.hush.quick{transition-duration:.14s,.14s}
 #duo .pet .nm{order:-1;position:relative;z-index:2;font-size:27px;line-height:1;margin:0 0 -26px;text-shadow:0 2px 12px rgba(0,0,0,.55)}
 #duo{margin-top:0}
 /* терраса: каменный парапет с пледом и парой лепестков. Кошки сидят на нём, а не висят над шкалой */
@@ -1025,7 +994,7 @@ svg.sti{width:1em;height:1em;display:block}
 .vdots i.on{width:18px;background:rgba(255,255,255,.85)}
 .vhint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 36px);text-align:center;font-size:11px;color:rgba(255,255,255,.55);transition:opacity .4s;pointer-events:none}
 .vhint.off{opacity:0}
-@media (prefers-reduced-motion:reduce){.home .bubble.pop,.bubble .w,.pet.sleeping .zz,.meter.near .dropl{animation:none}}
+@media (prefers-reduced-motion:reduce){.pet.sleeping .zz,.meter.near .dropl{animation:none}}
 
 /* ===== v8: мелочи ===== */
 #duo .pet,.prey{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -1723,15 +1692,14 @@ html,body{background:#0f0a17}
 .thief.has .loot{opacity:1}
 
 /* ===== v11: стекло на главной, проявка пальцем, объём снимков ===== */
-/* Шкала, две кнопки и реплика преломляют небо. Стекло меняется в режиме экономии и при открытом листе. */
+/* Шкала и две кнопки преломляют небо. Стекло меняется в режиме экономии и при открытом листе. */
 @media not (prefers-reduced-transparency:reduce){
-  .app:not(.lowfx) #v-home .meter,.app:not(.lowfx) #v-home .btn.ghost,.app:not(.lowfx) .home .bubble{
+  .app:not(.lowfx) #v-home .meter,.app:not(.lowfx) #v-home .btn.ghost{
     -webkit-backdrop-filter:blur(22px) saturate(1.95) brightness(1.06);backdrop-filter:blur(22px) saturate(1.95) brightness(1.06);
     background:radial-gradient(120% 120% at var(--px,50%) var(--py,0%),rgba(255,255,255,.24),rgba(255,255,255,.04) 58%,rgba(255,255,255,0)),linear-gradient(180deg,rgba(64,44,86,.52),rgba(28,18,42,.62));
     box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),inset 0 -1px 1.5px rgba(0,0,0,.28),0 14px 32px -6px rgba(6,3,14,.42)}
   .app:not(.lowfx) #v-home .meter.over{box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),inset 0 0 0 1.5px rgba(245,200,76,.8),0 0 28px rgba(245,200,76,.38),0 14px 32px -6px rgba(6,3,14,.42)}
-  .app:not(.lowfx) .home .bubble .btail{background:rgba(34,22,50,.72)}
-  .app.sheet-on #v-home .meter,.app.sheet-on #v-home .btn.ghost,.app.sheet-on .home .bubble{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .app.sheet-on #v-home .meter,.app.sheet-on #v-home .btn.ghost{-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 /* фотобумага с толщиной: срез картона в два слоя */
 .pola{box-shadow:0 1px 0 #e6dacb,0 2px 0 #d5c7b6,0 16px 34px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.3)}
@@ -2049,7 +2017,6 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
 #homeControls{pointer-events:none}
 #homeControls :is(#purr,.dk,#dailyRequest){pointer-events:auto}
 #bslot{height:0}
-.home .bubble{max-width:min(96%,330px)}
 @media (max-height:740px){
   /* На коротком экране шкала умещается в одну строку, над котиками остаётся небо. */
   #v-home{padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom) + 29% - 51px)}
@@ -2060,7 +2027,6 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
   #purr .bar{grid-column:2;grid-row:1}
   #v-home .dock{margin-top:14px}
   #duo .pet{max-width:clamp(104px,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 415px)*.55),168px)}
-  #v-home .bubble{font-size:23px;padding:6px 12px 5px}
   #v-home .qchip{min-height:44px}
 }
 #dailyRequest,.request-result{
@@ -2151,6 +2117,7 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
 /*garden:desktop.css*/
 /*garden:duet.css*/
 /*garden:keepsakes.css*/
+/*garden:bubbles.css*/
 </style>
 </head>
 <body>
@@ -2239,7 +2206,20 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
     <div class="views">
       <section class="view on" id="v-home" aria-label="Котики">
         <div class="home">
-          <div class="bslot" id="bslot"><div class="bubble" id="bubble" aria-live="polite"><span class="bt" id="bubbleT"><span class="w">мрр?</span></span><i class="btail" aria-hidden="true"></i></div></div>
+          <div class="bslot" id="bslot">
+            <div class="bubble" id="bubble" data-type="speech" data-side="alisa" aria-live="polite" aria-atomic="true">
+              <div class="bform">
+                <div class="bglass" aria-hidden="true"></div>
+                <svg class="brim" aria-hidden="true"><defs>
+                  <linearGradient id="bubbleLight" x2="0" y2="1">
+                    <stop stop-color="#fff" stop-opacity=".48"/><stop offset=".18" stop-color="#fff" stop-opacity="0"/>
+                  </linearGradient>
+                </defs><path/><path stroke="url(#bubbleLight)"/></svg>
+                <span class="bt" id="bubbleT"><span class="bline">мрр?</span></span>
+              </div>
+              <span class="btrail" aria-hidden="true"><i></i><i></i><i></i></span>
+            </div>
+          </div>
           <div class="duo" id="duo"></div>
           <div id="homeControls">
           <div class="meter lg int" id="purr" role="progressbar" aria-label="Мурр-шкала: каждые 15 поглаживаний дают каплю" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0">
@@ -3288,47 +3268,9 @@ const perDrop = () => Math.max(6, (moonNow() ? 8 : PETS_PER_DROP) - (wears("bow"
    Сет «Королевы Выпускного» смягчает окно: 4 поглаживания за 3,2 с */
 const overNeed = () => setOn("prom") ? 4 : 5, overMs = () => setOn("prom") ? 3200 : 2600;
 let over = null;
-let bubState = {txt: "мрр?", side: "alisa"}, bubT = 0, bubHide = 0;
 function catOf(side){ return document.querySelector(`#duo .pet[data-cat="${side}"] .cat`); }
 function headX(side){ const c = catOf(side); if (!c) return null; const r = c.getBoundingClientRect(); return r.left + r.width*.47; }
-function placeBubble(){
-  const b = $("#bubble"), slot = $("#bslot"); if (!b || !slot) return;
-  const sr = slot.getBoundingClientRect(); if (!sr.width || !$("#v-home").classList.contains("on")) return;
-  b.style.width = ""; const h0 = b.offsetHeight; let w = b.offsetWidth;
-  if (h0 > 52){ let lo = 60, hi = w; while (hi - lo > 3){ const mid = (lo + hi)/2; b.style.width = mid + "px"; if (b.offsetHeight > h0) lo = mid; else hi = mid; } w = Math.ceil(hi) + 2; b.style.width = w + "px"; }
-  const side = bubState.side, W = sr.width;
-  const ax = headX("alisa"), lx = headX("lapula"); if (ax === null || lx === null) return;
-  const target = (side === "alisa" ? ax : side === "lapula" ? lx : (ax + lx)/2) - sr.left;
-  let left = Math.max(2, Math.min(W - w - 2, target - w/2));
-  const hudBottom = $(".hud").getBoundingClientRect().bottom;
-  const top = Math.max(hudBottom + 4, sr.bottom - 8 - b.offsetHeight);
-  b.style.bottom = (sr.bottom - top - b.offsetHeight) + "px";
-  const mr = $("#moon").getBoundingClientRect();
-  if (mr.width && mr.bottom > top - 6 && mr.top < sr.bottom){ const lim = mr.left - sr.left - 10; if (left + w > lim) left = Math.max(2, lim - w); }
-  const tx = Math.max(26, Math.min(w - 26, target - left)), d = Math.max(-9, Math.min(9, target - left - tx));
-  b.style.left = left.toFixed(1) + "px"; b.style.setProperty("--tx", tx.toFixed(1) + "px"); b.style.setProperty("--sk", (Math.atan(d/10)*180/Math.PI).toFixed(1) + "deg");
-  app.classList.toggle("moonpill", pillHitsBubble());
-}
-let bubbleAt = 0;
-function setBubble(txt, side, extra){
-  if (!extra && app.classList.contains("asking")) return;
-  if (extra) app.classList.add("asking");
-  bubState = {txt, side: side || "both"}; bubbleAt = Date.now();
-  const b = $("#bubble"); clearTimeout(bubT); clearTimeout(bubHide);
-  const show = () => {
-    const t = $("#bubbleT"); t.innerHTML = "";
-    if (txt === "…") t.innerHTML = '<span class="dots" aria-label="думает"><i></i><i></i><i></i></span>';
-    else txt.split(" ").forEach((w, i) => { const sp = document.createElement("span"); sp.className = "w"; sp.style.animationDelay = (90 + i*38) + "ms"; sp.textContent = w; t.append(sp, " "); });
-    if (extra) extra(t);
-    placeBubble();
-    b.classList.remove("hush", "pop"); void b.offsetWidth; b.classList.add("pop");
-    speakFx(bubState.side);
-    speakBubble(txt, bubState.side);
-    bubHide = setTimeout(() => { b.classList.add("hush"); app.classList.remove("asking"); }, extra ? 16000 : 9000);
-  };
-  if (b.classList.contains("hush") || reduced() || !$("#v-home").classList.contains("on")) show();
-  else { b.classList.add("hush", "quick"); bubT = setTimeout(() => { b.classList.remove("quick"); show(); }, 150); }
-}
+/*garden:bubbles.js*/
 function speakBubble(text, side){
   if (!homeLive() || document.hidden || app.classList.contains("listening") || !ensureRunning()) return;
   const syllables = text.match(/[аеёиоуыэюяaeiouy]+/gi);
@@ -3426,7 +3368,9 @@ for (const type of ["pointerup", "pointercancel"]){
 /* безделье: сначала зовут, потом засыпают; касание будит */
 const IDLE = {
   alisa: ["тут кто-нибудь гладит?", "я жду. терпеливо. почти", "можно поиграть, если что", "ау"],
-  lapula: ["я тут, если что", "мы не скучаем. почти", "палец сюда, пожалуйста", "кажется, я засыпаю"]
+  lapula: ["я тут, если что", "мы не скучаем. почти", "палец сюда, пожалуйста",
+    {text:"А луна из сыра?", type:"thought", reply:{who:"alisa", text:"Лапуль, нет.", pause:1200}},
+    "кажется, я засыпаю"]
 };
 const WAKE = {
   alisa: ["я не спала. я думала", "а? я тут", "кто разбудил вампиршу?"],
@@ -3446,7 +3390,7 @@ function yawn(who, delay=0){
 function sleepCats(night){
   if (idle.sleeping) return; idle.sleeping = true; idle.night = !!night;
   document.querySelectorAll("#duo .pet").forEach(p => { p.classList.add("sleeping"); p.querySelector(".cat").classList.add("sleep"); });
-  lookHome(); clearTimeout(bubHide); $("#bubble").classList.add("hush");
+  lookHome(); hideBubble();
   const tu = document.querySelector('.tab[data-v="v-home"] use'); if (tu) tu.setAttribute("href", "#i-cat-sleep");
 }
 function wakeCats(who){
@@ -3482,7 +3426,7 @@ setInterval(() => {
   if (t > 26 && idle.lines === 0 && !idle.memTried){ idle.memTried = 1; if (Math.random() < .5){ idle.lines = 1; remember(0); return; } }
   if (t > 26 + idle.lines*24 && idle.lines < 2){
     idle.lines++; const songHint = idle.lines === 1 && !S.songSeen && CONFIG.song && CONFIG.song.yandex;
-    const who = idle.lines === 2 ? "lapula" : songHint ? "alisa" : (Math.random() < .5 ? "alisa" : "lapula"), line = idle.lines === 2 ? "кажется, я засыпаю" : songHint ? "наверху нота. там твоя песня" : pick(IDLE[who].slice(0, 3));
+    const who = idle.lines === 2 ? "lapula" : songHint ? "alisa" : (Math.random() < .5 ? "alisa" : "lapula"), line = idle.lines === 2 ? "кажется, я засыпаю" : songHint ? "наверху нота. там твоя песня" : pick(IDLE[who].slice(0, -1));
     setBubble("…", who); setTimeout(() => { if (!idle.sleeping) setBubble(line, who); }, 1100);
     if (idle.lines === 2){ yawn("lapula", 1500); yawn("alisa", 2900); }
   }
@@ -4915,7 +4859,7 @@ function showView(id){
   if (id === "v-awards") renderAwards();
   if (id === "v-wardrobe") renderWardrobe();
   rainSound(id === "v-home" && app.classList.contains("rainy"));
-  if (id !== "v-home") app.classList.remove("asking");
+  if (id !== "v-home"){ cancelBubbleReply(); app.classList.remove("asking"); }
   if (id === "v-home"){ setTimeout(eventFx, 350); queueGift(3500); guestSoon(); requestAnimationFrame(placeBubble);
     if (prevV && prevV !== "v-home") setTimeout(() => { if (!pickTerraceEncounter() && Date.now() - vgAt > 90000 && Math.random() < .3) startBusy(null); }, 900); if ((S.stars[10]||0) > 0 && Date.now() - preyAt > 180000 && Math.random() < .14) setTimeout(() => prey("laser"), 1400); }
   onScroll(v);
