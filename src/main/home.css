@@ -33,15 +33,6 @@
 @media(max-width:359px){#v-home #btnPlay {font-size:14px;gap:4px;padding:0 6px}}
 @media(max-height:700px){#v-home #btnPlay {height:52px;min-height:52px}}
 
-/* Shared poses in the garden and the result portrait. */
-[data-mood] .cat {--toward:-1}
-[data-mood] .cat.lap {--toward:1}
-[data-mood=loving] .cat .turn {transform:translateX(calc(var(--toward)*7%)) rotate(calc(var(--toward)*5deg))}
-[data-mood=offended] .cat .turn {transform:translateX(calc(var(--toward)*-4%)) rotate(calc(var(--toward)*-6deg))}
-[data-mood=offended] .cat .lid {transform:scaleY(1)}
-[data-mood=sleepy] .cat .turn {transform:scaleY(.91) rotate(calc(var(--toward)*3deg))}
-[data-mood=sleepy] .cat:not(.sleep) .lid {transform:scaleY(.74)}
-[data-mood=bright] .cat .turn {transform:scaleY(1.015)}
 #rReaction:not([hidden]) {
   display:flex;align-items:center;justify-content:center;gap:10px;margin:6px auto;
   color:#ffedc8;font:400 23px/1.1 Irch,var(--ui);-webkit-text-stroke:.2px currentColor;
@@ -49,4 +40,3 @@
 #rReaction span {max-width:65%;text-align:left}
 .round-pair {display:flex;align-items:flex-end;flex:none;width:74px}
 .round-pair .cat {width:50%}
-@media(prefers-reduced-motion:reduce){[data-mood] .cat .turn{transition:none!important}}

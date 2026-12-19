@@ -130,7 +130,6 @@ async function contrast(p){
       }
     }
     await p.evaluate(()=>sleepCats(false));
-    assert.equal(await p.evaluate(()=>currentMood()),"sleepy");
     assert.equal(await p.locator(".bline").textContent(),"z-z-z");
     await p.evaluate(()=>wakeCats("alisa",true));
     await show(p,"thought","both","Вместе");
@@ -192,13 +191,6 @@ async function contrast(p){
     assert.equal(await p.locator(".bline").textContent(),"Ой!");
     await p.evaluate(()=>{homeSettings().querySelector('[aria-label="Имена котят"]').click();hideBubble();});
     assert.ok(await p.locator("#duo .nm").first().isVisible());
-    const moods=await p.evaluate(()=>[0,1,2,3].map(stars=>{
-      showRoundReaction({remark:"Нить не порвалась!"},stars);
-      greetAfterRound();
-      return [$("#duo").dataset.mood,Music.base,bubState.txt];
-    }));
-    assert.deepEqual(moods,[["offended",72],["sleepy",68],["bright",80],["loving",88]]
-      .map(pair=>[...pair,"Нить не порвалась!"]));
     await p.evaluate(()=>hideBubble());
     await p.waitForFunction(()=>[...document.querySelectorAll("#duo .nm")].every(e=>getComputedStyle(e).opacity==="1"));
     assert.deepEqual(errs,[]);

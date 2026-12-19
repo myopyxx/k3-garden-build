@@ -5,8 +5,8 @@
 }
 /* One glass layer. The fill and the rim share the same outline, including the tail. */
 #bubble {
-  --edge:rgba(222,198,248,.52);
-  --veil:rgba(26,15,42,.61);
+  --edge:rgba(242,220,245,.58);
+  --veil:rgba(25,14,39,.85);
   --tip-x:50%;
   --tail:0px;
   position:absolute;
@@ -24,7 +24,7 @@
   transform-origin:var(--tip-x) calc(100% + var(--tail));
   transition:transform .28s var(--spring-soft),opacity .22s;
 }
-#bubble[data-side=alisa] { --edge:rgba(245,200,76,.55); --veil:rgba(17,9,30,.66) }
+#bubble[data-side=alisa] { --edge:rgba(245,209,160,.58); --veil:rgba(25,14,39,.85) }
 #bubble[data-type=thought],#bubble[data-type=whisper] {
   --edge:rgba(221,210,255,.62);
   color:#e5dcff;
@@ -55,10 +55,10 @@
   pointer-events:none;
 }
 .bglass {
-  background:linear-gradient(180deg,#f9e5ff38,transparent 9px),
-    linear-gradient(180deg,rgba(64,44,82,.6),rgba(36,24,50,.66)),var(--veil);
-  -webkit-backdrop-filter:blur(12px) saturate(1.2);
-  backdrop-filter:blur(12px) saturate(1.2);
+  background:linear-gradient(180deg,rgba(255,237,245,.20),transparent 38%),
+    linear-gradient(145deg,rgba(108,72,112,.57),rgba(45,28,62,.76)),var(--veil);
+  -webkit-backdrop-filter:blur(14px) saturate(1.25);
+  backdrop-filter:blur(14px) saturate(1.25);
   clip-path:var(--outline,inset(0 round 2em));
 }
 .brim {fill:none;stroke-width:1;overflow:visible;stroke-linejoin:round}
@@ -91,7 +91,7 @@
 .btrail i {
   position:absolute;
   border-radius:50%;
-  background:linear-gradient(#ad94cc,#543868 85%);
+  background:linear-gradient(#dbbed1,#775477 85%);
   box-shadow:inset 0 1px 1px #fffd,inset 0 0 0 1px #d4bcff77,0 2px 3px #160c213d;
 }
 .btrail i:nth-child(1){width:10px;height:10px;left:-5px;top:0}
