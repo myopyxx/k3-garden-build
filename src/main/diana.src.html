@@ -574,6 +574,9 @@ body.day .moon .shade{opacity:0}
 .app.quarrel .stage:not(.home-on) .qseam{opacity:.14}
 .app.quarrel .moon .qtint{opacity:1}
 .cat .turn{transform-origin:50% 100%;transition:transform 1s var(--spring-soft)}
+.app.quarrel .pet[data-cat=alisa] .turn{transform:translateX(10px) rotate(6deg)}
+.app.quarrel .pet[data-cat=lapula] .turn{transform:translateX(-10px) rotate(-6deg)}
+.app.quarrel .cat .lid{transform:scaleY(1)}
 .cat .pup{transform-box:fill-box;transform-origin:center;transition:transform .6s var(--spring-soft)}
 .app.quarrel .pet[data-cat=alisa] .pup{transform:translateX(5px)}
 .app.quarrel .pet[data-cat=lapula] .pup{transform:translateX(-5px)}
@@ -2804,7 +2807,6 @@ const Music = (() => {
   function snap(i, pcs){ let best = i, bd = 99; SCALE.forEach((m,j) => { if (pcs.includes(m%12) && Math.abs(j-i) < bd){ bd = Math.abs(j-i); best = j; } }); return best; }
   function schedule(s, t){
     const bar = Math.floor(s/8), pos = s%8, ch = PROG[bar%4];
-    if(pos===0 && !onStep) Music.tempo(Music.base);
     stems(bar, pos, ch, t);
     if (pos === 0){ bassNote(ch.root, t); padChord(ch, t);
       if (bar >= nextSparkle){ glock(hz(SCALE[snap(Math.floor(rand()*SCALE.length), ch.pcs)]+12), t+STEP); nextSparkle = bar+2+Math.floor(rand()*3); } }
@@ -2832,11 +2834,7 @@ const Music = (() => {
       musicBus.gain.setTargetAtTime(musicVol, ctx.currentTime, .05); tine(f, t); setTimeout(() => { if (!timer) musicBus.gain.setTargetAtTime(.0001, ctx.currentTime, .3); }, 2600); },
     get playing(){ return !!timer; },
     get bpm(){ return BPM; },
-    get base(){
-      if(lastRound && $("#result").classList.contains("on") && $("#game").classList.contains("on")) return gardenMoods[lastRound.mood].bpm;
-      if($("#game").classList.contains("on") || !$("#v-home").classList.contains("on")) return BASE_BPM;
-      return gardenMoods[currentMood()].bpm;
-    },
+    base: BASE_BPM,
     tempo(b){ BPM = Math.max(68, Math.min(112, b)); STEP = 60/BPM/2; },
     listen(fn){ onStep = fn; }
   };
@@ -3135,7 +3133,6 @@ function setFx(x, y, stroke){
   else if (setOn("forks")){ setFxAt = now + 450; FX.burst(x, y - 8, {emojis: ["🌹"], n: 1, speed: [40, 70], spread: 2.4, size: [13, 16], grav: 46, life: [1.5, 1.9]}); }   /* «Полночь в Форксе»: один медленный лепесток */
 }
 function applyEvent(){
-  syncMood();
   app.classList.toggle("quarrel", S.event === "quarrel"); if ($("#purr")) renderPurr();
   $("#tabWardrobe").hidden = !S.splitWear || !!S.fxSplit;
   if ($("#v-home").classList.contains("on")) $("#ctitle").textContent = S.event === "quarrel" ? "ссора" : "";
@@ -3391,14 +3388,14 @@ function yawn(who, delay=0){
 function sleepCats(night){
   if (idle.sleeping) return; idle.sleeping = true; idle.night = !!night;
   document.querySelectorAll("#duo .pet").forEach(p => { p.classList.add("sleeping"); p.querySelector(".cat").classList.add("sleep"); });
-  lookHome(); hideBubble(); syncMood(); setBubble("z-z-z","both","sleep");
+  lookHome(); hideBubble(); setBubble("z-z-z","both","sleep");
   const tu = document.querySelector('.tab[data-v="v-home"] use'); if (tu) tu.setAttribute("href", "#i-cat-sleep");
 }
 function wakeCats(who,silent=false){
   if (!idle.sleeping) return false; idle.sleeping = false; idle.lapNap = false;
   const tu = document.querySelector('.tab[data-v="v-home"] use'); if (tu) tu.setAttribute("href", "#i-cat");
   document.querySelectorAll("#duo .pet").forEach(p => { p.classList.remove("sleeping"); p.querySelector(".cat").classList.remove("sleep"); });
-  hideBubble(); syncMood();
+  hideBubble();
   const line = idle.night ? ["ты почему не спишь?", "alisa"] : [pick(WAKE[who]), who]; idle.night = false;
   if (!reduced()){ const p = document.querySelector(`#duo .pet[data-cat="${line[1]}"]`); if (p) p.animate([{transform:"none"}, {transform:"scale(1.06,.93)", offset:.35}, {transform:"scale(.98,1.03)", offset:.7}, {transform:"none"}], {duration:900, easing:"ease-in-out", delay:120}); yawn(line[1], 900); }
   if(!silent) setTimeout(() => setBubble(line[0], line[1]), 260);
@@ -3421,7 +3418,6 @@ app.addEventListener("pointerdown", e => {
 }, {passive:true, capture:true});
 setInterval(() => {
   if (!homeLive() || document.hidden || app.classList.contains("memory-concert")){ idle.last = performance.now(); return; }
-  syncMood();
   if (idle.sleeping || S.event === "quarrel") return;
   const t = (performance.now() - idle.last)/1000;
   if (t > 80) return sleepCats(false);
@@ -3429,7 +3425,7 @@ setInterval(() => {
   if (S.idleTalk!==false && t > 26 && idle.lines === 0 && !idle.memTried){ idle.memTried = 1; if (Math.random() < .5){ idle.lines = 1; remember(0); return; } }
   if (S.idleTalk!==false && t > 26 + idle.lines*24 && idle.lines < 2){
     idle.lines++; const songHint = idle.lines === 1 && !S.songSeen && CONFIG.song && CONFIG.song.yandex;
-    const who = idle.lines === 2 ? "lapula" : songHint ? "alisa" : (Math.random() < .5 ? "alisa" : "lapula"), line = songHint ? "наверху нота. там твоя песня" : moodLine(who,pick(IDLE[who].slice(0, -1)));
+    const who = idle.lines === 2 ? "lapula" : songHint ? "alisa" : (Math.random() < .5 ? "alisa" : "lapula"), line = songHint ? "наверху нота. там твоя песня" : (idle.lines === 2 ? "кажется, я засыпаю" : pick(IDLE[who].slice(0, -1)));
     setBubble("…", who); setTimeout(() => { if (homeLive() && S.idleTalk!==false && !idle.sleeping) setBubble(line, who); }, 1100);
     if (idle.lines === 2){ yawn("lapula", 1500); yawn("alisa", 2900); }
   }
@@ -3540,7 +3536,7 @@ function pet(el, e, soft){
     const rx = (e.clientX - r0.left)/r0.width, ry = (e.clientY - r0.top)/r0.height;
     if (zone !== 3 && ry > .68 && rx > .28 && rx < .72 && sinceLine >= 5 && !said && Math.random() < .3){
       cat.animate([{transform:"none"}, {transform:`translateX(${who === "alisa" ? 4 : -4}px) rotate(${who === "alisa" ? 4 : -4}deg)`, offset:.25}, {transform:"none"}], {duration:380, easing:"ease-out"});
-      snd.hmph(); feel("offended",7500); setBubble(pick(BELLY[who]), who,"exclamation"); said = true;
+      snd.hmph(); setBubble(pick(BELLY[who]), who,"exclamation"); said = true;
     }
     if (ry >= .7){
       /* лапки и животик: лапки мнут, а раз за шкалу из-под пальца может выкатиться янтарная росинка, +1 капля. Не чаще раза в 25 с */
@@ -3556,7 +3552,7 @@ function pet(el, e, soft){
     /* ревность: одну гладят дольше 5 с подряд, вторая обижается по-своему. Не чаще раза в 20 с */
     if (petFx.soloWho !== who || now - petFx.at > 1600){ petFx.soloWho = who; petFx.soloAt = now; }
     else if (now - petFx.soloAt > 5000 && (!petFx.jealAt || now - petFx.jealAt > 20000) && !reduced() && !ov){ petFx.jealAt = now; jealous(who === "alisa" ? "lapula" : "alisa"); }
-    if (!ov && !petFx.duet && petFx.who && petFx.who !== who && now - petFx.at < 1400){ petFx.duet = true; feel("loving",24000); S.purr++;
+    if (!ov && !petFx.duet && petFx.who && petFx.who !== who && now - petFx.at < 1400){ petFx.duet = true; S.purr++;
       if (!reduced()){ app.classList.add("duet"); clearTimeout(petFx.dt); petFx.dt = setTimeout(() => app.classList.remove("duet"), 620); const d = petRect($("#duo")); FX.burst(d.left + d.width/2, d.top + d.height*.42, {emojis: ["✨"], n: 3, size: [12, 18], speed: [40, 110], grav: -30, life: [.6, .9]}); }
       if (ensureRunning()) fmBell({f: 987.77, dur: .5, peak: .05, send: .35}); }
     petFx.who = who; petFx.at = now;
@@ -3597,7 +3593,7 @@ function pet(el, e, soft){
     if (S.day && who === "lapula" && Math.random() < .3) txt = "это кожа убийцы, Белла";
     const sp = who === "lapula" && Math.random() < .12*sceneRate() ? pickSpecial() : null;
     if (sp){ lastPhrase = sp.text; runSpecial(sp); }
-    else { lastPhrase = txt; setBubble(moodLine(who,txt), who); }
+    else { lastPhrase = txt; setBubble(txt, who); }
   }
   if (ov) overStep(who, x, y);
   else if (S.purr >= perDrop()){
@@ -3642,7 +3638,6 @@ function petZone(cat, who, zone, rx, ry, stroke){
 /* вторая кошка замечает, что гладят не её: смотрит, зевает напоказ или подвигается ближе */
 function jealous(other){
   const c = catOf(other), p = document.querySelector(`#duo .pet[data-cat="${other}"]`); if (!c || !p || c.classList.contains("sleep") || busyAct) return;
-  feel("offended",7000);
   const dir = other === "alisa" ? -1 : 1, kind = pick(["look", "yawn", "scoot"]);
   if (kind === "look"){ setGaze(c, dir*3.6, .3); c._away = performance.now() + 2600; setTimeout(() => setGaze(c, 0, 0), 2600);
     if (Math.random() < .5) setTimeout(() => setBubble(other === "lapula" ? "а меня?" : "я тоже тут сижу", other), 400); }
@@ -3879,7 +3874,7 @@ function sulk(el, who){
   haptic(10); snd.hmph();
   if (!reduced()) el.querySelector(".cat").animate([{transform:"rotate(0)"},{transform:`rotate(${who === "alisa" ? -5 : 5}deg)`,offset:.3},{transform:`rotate(${who === "alisa" ? 2 : -2}deg)`,offset:.65},{transform:"rotate(0)"}],{duration:520,easing:"ease-out"});
   const list = QUARREL[who]; let txt; do { txt = list[Math.floor(Math.random()*list.length)]; } while (list.length > 1 && txt === lastPhrase);
-  lastPhrase = txt; setBubble(txt, who,syncMood().type);
+  lastPhrase = txt; setBubble(txt, who);
 }
 
 /* ---------- листы ---------- */
@@ -4864,7 +4859,7 @@ function showView(id){
   if (id === "v-wardrobe") renderWardrobe();
   rainSound(id === "v-home" && app.classList.contains("rainy"));
   if (id !== "v-home"){ cancelBubbleReply(); app.classList.remove("asking"); }
-  if (id === "v-home"){ greetAfterRound(); setTimeout(eventFx, 350); queueGift(3500); guestSoon(); requestAnimationFrame(placeBubble);
+  if (id === "v-home"){ setTimeout(eventFx, 350); queueGift(3500); guestSoon(); requestAnimationFrame(placeBubble);
     if (prevV && prevV !== "v-home") setTimeout(() => { if (!pickTerraceEncounter() && Date.now() - vgAt > 90000/sceneRate() && Math.random() < .3*sceneRate()) startBusy(null); }, 900); if ((S.stars[10]||0) > 0 && Date.now() - preyAt > 180000/sceneRate() && Math.random() < .14*sceneRate()) setTimeout(() => prey("laser"), 1400); }
   onScroll(v);
 }
@@ -5823,11 +5818,11 @@ function applyHouseTime(){
 }
 function lapNap(){
   const p = document.querySelector('#duo .pet[data-cat="lapula"]'); if (!p || idle.sleeping || idle.lapNap) return;
-  idle.lapNap = true; syncMood(); p.classList.add("sleeping"); p.querySelector(".cat").classList.add("sleep"); yawn("lapula");
+  idle.lapNap = true; p.classList.add("sleeping"); p.querySelector(".cat").classList.add("sleep"); yawn("lapula");
   setTimeout(() => { if (idle.lapNap && !idle.sleeping && S.idleTalk!==false) setBubble("Лапуля уснула. я дежурю", "alisa","whisper"); }, 1400);
 }
 function unNap(byTap){
-  if (!idle.lapNap) return; idle.lapNap = false; syncMood();
+  if (!idle.lapNap) return; idle.lapNap = false;
   const p = document.querySelector('#duo .pet[data-cat="lapula"]'); if (!p) return;
   p.classList.remove("sleeping"); p.querySelector(".cat").classList.remove("sleep");
   if (byTap) setTimeout(() => setBubble(pick(WAKE.lapula), "lapula"), 260);
@@ -6587,7 +6582,7 @@ function resetGameArea(){
 }
 function startLevel(L, fromEl, options = {}){
   stopLevel(); rainSound(false);
-  current = L; lastRound=null;
+  current = L;
   const P = POSTER[L.n], game = $("#game");
   game.style.setProperty("--lvbg", `linear-gradient(180deg,${P[0]},${P[1]} 70%,${P[2]})`);
   $("#gTitle").textContent = L.n === 4 && !gardenLayout.matches ? "Правила" : L.t;
@@ -6625,7 +6620,7 @@ function exitLevel(){
   const toHome = quarrelExit();
   const fin = () => {
     if (tok !== gameTok) return;
-    game.classList.remove("on"); resetGameArea(); renderMap(); hud(true); applyLook(); if (toHome) showView("v-home"); applyEvent(); rainSound($("#v-home").classList.contains("on") && app.classList.contains("rainy")); if (S.music){ Music.start(0); $("#miniPlayer").classList.remove("playing"); } greetAfterRound(); eventFx(); };
+    game.classList.remove("on"); resetGameArea(); renderMap(); hud(true); applyLook(); if (toHome) showView("v-home"); applyEvent(); rainSound($("#v-home").classList.contains("on") && app.classList.contains("rainy")); if (S.music){ Music.start(0); $("#miniPlayer").classList.remove("playing"); } eventFx(); };
   if (reduced() || !game.animate) return fin();
   game.animate([{opacity:1, transform:"none"}, {opacity:0, transform:"scale(.94)"}], {duration:300, easing:"cubic-bezier(.4,0,.6,1)"}).onfinish = fin;
 }

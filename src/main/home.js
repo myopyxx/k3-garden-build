@@ -38,54 +38,11 @@ function homeSettings(){
   return box;
 }
 
-// One active pair mood. The last attempt is transient and never overwrites
-// the saved star record or the story state.
-const gardenMoods={
-  bright:{bpm:80, type:"speech"},
-  sleepy:{bpm:68, type:"whisper", line:"ещё пять минуточек"},
-  offended:{bpm:72, type:"exclamation", line:"я ещё дуюсь!"},
-  loving:{bpm:88, type:"thought", line:"хорошо, когда мы рядом"}
-};
-const starMood=["offended","sleepy","bright","loving"];
-let feeling=null, lastRound=null;
-function currentMood(){
-  if(S.event==="quarrel") return "offended";
-  if(idle.sleeping || idle.lapNap) return "sleepy";
-  if(feeling && performance.now()<feeling.until) return feeling.name;
-  return performance.now()-idle.last>45000 ? "sleepy" : "bright";
-}
-function syncMood(){
-  const mood=currentMood(), duo=$("#duo");
-  if(duo.dataset.mood!==mood) duo.dataset.mood=mood;
-  return gardenMoods[mood];
-}
-function feel(name,ms){
-  feeling={name,until:performance.now()+ms};
-  syncMood();
-}
-function moodLine(who,fallback){
-  const mood=syncMood();
-  return mood.line ? {text:mood.line,who:mood.type==="thought" ? "both" : who,type:mood.type} : fallback;
-}
-function showRoundReaction(area,stars){
+// Show the facts from the last round without changing the garden state.
+function showRoundReaction(area){
   const row=$("#rReaction"), text=area.remark;
   row.hidden=!text;
   if(!text) return;
-  const mood=starMood[stars];
-  lastRound={mood,text};
-  row.dataset.mood=mood;
   row.innerHTML='<div class="round-pair" aria-hidden="true">'+catBox("l")+catBox("a")+'</div><span></span>';
   row.lastChild.textContent=text;
-}
-function greetAfterRound(){
-  if(!lastRound || !homeLive()) return;
-  const {mood,text}=lastRound;
-  lastRound=null;
-  idle.last=performance.now();
-  if(idle.sleeping) wakeCats("alisa",true);
-  if(idle.lapNap) unNap(false);
-  feel(mood,12000);
-  if(S.fxMakeup || S.fxQuarrel || S.fxQInfo) return;
-  hideBubble();
-  setBubble(text,"both",gardenMoods[mood].type);
 }
