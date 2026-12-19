@@ -574,13 +574,10 @@ body.day .moon .shade{opacity:0}
 .app.quarrel .stage:not(.home-on) .qseam{opacity:.14}
 .app.quarrel .moon .qtint{opacity:1}
 .cat .turn{transform-origin:50% 100%;transition:transform 1s var(--spring-soft)}
-.app.quarrel .pet[data-cat=alisa] .turn{transform:translateX(10px) rotate(6deg)}
-.app.quarrel .pet[data-cat=lapula] .turn{transform:translateX(-10px) rotate(-6deg)}
 .cat .pup{transform-box:fill-box;transform-origin:center;transition:transform .6s var(--spring-soft)}
 .app.quarrel .pet[data-cat=alisa] .pup{transform:translateX(5px)}
 .app.quarrel .pet[data-cat=lapula] .pup{transform:translateX(-5px)}
 .cat .lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);transition:transform .6s var(--spring-soft)}
-.app.quarrel .cat .lid{transform:scaleY(1)}
 .app.quarrel .tab-ind{background:linear-gradient(90deg,rgba(120,160,255,.34),rgba(255,170,90,.34))}
 .app.makeup .pet[data-cat=alisa] .turn{transform:translateX(-16px) rotate(-5deg)}
 .app.makeup .pet[data-cat=lapula] .turn{transform:translateX(16px) rotate(5deg)}
@@ -594,7 +591,6 @@ body.day .moon .shade{opacity:0}
 .dk.pressed{transform:scale(.92);background:rgba(255,255,255,.1);transition-duration:60ms}
 .dk.play{flex:1;flex-direction:row;gap:8px;font-size:14px;color:#fff;background:linear-gradient(180deg,var(--tint-a),var(--tint-b));
   box-shadow:inset 0 1px .5px rgba(255,255,255,.55),inset 0 -1px .5px rgba(255,255,255,.1),0 6px 18px rgba(0,0,0,.25),0 0 24px -6px var(--tint-a)}
-.dk.play .e{font-size:20px}
 .dk.play.pressed{background:linear-gradient(180deg,var(--tint-a),var(--tint-b));filter:brightness(1.14)}
 .mini{position:absolute;left:24px;right:24px;bottom:calc(var(--tab-h) + env(safe-area-inset-bottom) + 18px);z-index:9;height:54px;border-radius:27px;display:flex;align-items:center;gap:11px;padding:0 16px 0 8px;text-align:left;color:#fff;
   transition:opacity .35s,transform .6s var(--spring-soft)}
@@ -1741,15 +1737,11 @@ html,body{background:#0f0a17}
 #v-home .dk svg.ico{width:22px;height:22px;opacity:.95}
 #v-home .dk.play{flex:1.3 1 0;min-height:66px;height:66px;border-radius:24px;font:600 16px/1 var(--ui);gap:9px;--ear-fill:var(--tint-a);--ear-rim:rgba(255,226,150,.85);--ear-in:rgba(255,214,224,.55);
   box-shadow:inset 0 1px .5px rgba(255,255,255,.55),inset 0 0 0 1.5px rgba(255,216,130,.7),0 10px 24px rgba(8,4,18,.42),0 0 26px -6px var(--tint-a)}
-#v-home .dk.play svg.icf{width:20px;height:20px}
 .dk .ear{position:absolute;top:-11px;left:9px;width:25px;height:17px;overflow:visible;pointer-events:none;transform-origin:50% 100%;transition:rotate .43s var(--spring-dock)}
 .dk .ear.r{left:auto;right:9px;transform:scaleX(-1)}
-.dk.play .ear{top:-12px;width:28px;height:19px;left:11px}
-.dk.play .ear.r{left:auto;right:11px}
 .dk.pressed .ear.l{rotate:-12deg;transition-duration:60ms}
 .dk.pressed .ear.r{rotate:12deg;transition-duration:60ms}
 .dk .pawb{position:absolute;right:7px;bottom:6px;width:11px;height:11px;fill:#ff9db8;opacity:.6;pointer-events:none}
-.dk.play .pawb{fill:#ffe1e8;opacity:.55;right:9px;bottom:8px}
 .app.lowfx #v-home .dk.lg{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(98,72,126,.9),rgba(56,39,80,.92))}
 /* золотой кант стекла: светится там, где палец */
 .edge{position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;opacity:.3;transition:opacity .45s ease;
@@ -1761,9 +1753,7 @@ html,body{background:#0f0a17}
 #v-home .dk.side{flex:0 0 27%;min-width:0;height:50px;border-radius:25px;flex-direction:column;gap:3px;padding:0 6px;font:600 11px/1.15 -apple-system,system-ui,sans-serif;letter-spacing:-.01em;box-shadow:inset 0 0 0 1px rgba(245,200,76,.3),0 8px 18px rgba(8,4,18,.34)}
 #v-home .dk.play{flex:1.5 1 0;height:60px;min-height:60px}
 #v-home .dk .de{font-size:19px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
-#v-home .dk.play .de{font-size:20px}
 #v-home .dk.play{min-width:0;padding:0 12px}
-.dk.play .pawb{opacity:.25;right:10px;bottom:8px}
 @media (max-height:700px){#v-home .dock{margin-top:18px}#v-home .dk.side{height:46px}#v-home .dk.play{height:54px;min-height:54px}}
 /* камера: у каждой вкладки свой уголок сада. Слои едут с разной скоростью, поэтому сдвиг читается как панорама */
 /* камера диорамы: у каждой вкладки и у листов гардероба и лавки своя точка съёмки.
@@ -2119,6 +2109,7 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
 /*garden:duet.css*/
 /*garden:keepsakes.css*/
 /*garden:bubbles.css*/
+/*garden:home.css*/
 </style>
 </head>
 <body>
@@ -2234,7 +2225,7 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
           </div>
           <div class="dock ears" id="dock">
             <button class="dk side lg" id="btnWardrobe"><span class="de" aria-hidden="true"><svg class="icv"><use href="#w-bow"/></svg></span><span>Гардероб</span><i class="edge" aria-hidden="true"></i><i class="rim" aria-hidden="true"></i></button>
-            <button class="dk play" id="btnPlay"><svg class="ear l" viewBox="0 0 26 18" aria-hidden="true"><use href="#dk-ear"/></svg><svg class="ear r" viewBox="0 0 26 18" aria-hidden="true"><use href="#dk-ear"/></svg><span class="de" aria-hidden="true">🌙</span>Играть<svg class="pawb" viewBox="0 0 16 16" aria-hidden="true"><use href="#dk-paw"/></svg></button>
+            <button class="dk play" id="btnPlay"><svg class="play-mark" viewBox="0 0 22 24" aria-hidden="true"><path d="M3 5.1Q3 .6 7 2.9L19 10Q22.3 12 19 14L7 21.1Q3 23.4 3 18.9Z"/></svg>Играть</button>
             <button class="dk side lg" id="btnShop"><span class="de" aria-hidden="true">🛍️</span><span>Лавка</span><i class="edge" aria-hidden="true"></i><i class="rim" aria-hidden="true"></i></button>
           </div>
           <button type="button" id="dailyRequest" hidden>
@@ -2364,6 +2355,7 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
       <div class="panel">
         <h4 id="rTitle"></h4>
         <div class="rstars" id="rStars" role="img"></div>
+        <div id="rReaction" hidden></div>
         <p id="rText"></p>
         <p id="rGoal" hidden></p>
         <div id="rReward" class="reward" hidden><svg class="icf cur"><use href="#i-drop"/></svg><span class="num" id="rDrops">+0</span></div>
@@ -2812,6 +2804,7 @@ const Music = (() => {
   function snap(i, pcs){ let best = i, bd = 99; SCALE.forEach((m,j) => { if (pcs.includes(m%12) && Math.abs(j-i) < bd){ bd = Math.abs(j-i); best = j; } }); return best; }
   function schedule(s, t){
     const bar = Math.floor(s/8), pos = s%8, ch = PROG[bar%4];
+    if(pos===0 && !onStep) Music.tempo(Music.base);
     stems(bar, pos, ch, t);
     if (pos === 0){ bassNote(ch.root, t); padChord(ch, t);
       if (bar >= nextSparkle){ glock(hz(SCALE[snap(Math.floor(rand()*SCALE.length), ch.pcs)]+12), t+STEP); nextSparkle = bar+2+Math.floor(rand()*3); } }
@@ -2838,7 +2831,12 @@ const Music = (() => {
     preview(f, t){ if (!initAudio()) return; if (!mSend){ mSend = ctx.createGain(); mSend.gain.value = .3; mSend.connect(revSend); }
       musicBus.gain.setTargetAtTime(musicVol, ctx.currentTime, .05); tine(f, t); setTimeout(() => { if (!timer) musicBus.gain.setTargetAtTime(.0001, ctx.currentTime, .3); }, 2600); },
     get playing(){ return !!timer; },
-    get bpm(){ return BPM; }, base: BASE_BPM,
+    get bpm(){ return BPM; },
+    get base(){
+      if(lastRound && $("#result").classList.contains("on") && $("#game").classList.contains("on")) return gardenMoods[lastRound.mood].bpm;
+      if($("#game").classList.contains("on") || !$("#v-home").classList.contains("on")) return BASE_BPM;
+      return gardenMoods[currentMood()].bpm;
+    },
     tempo(b){ BPM = Math.max(68, Math.min(112, b)); STEP = 60/BPM/2; },
     listen(fn){ onStep = fn; }
   };
@@ -3137,6 +3135,7 @@ function setFx(x, y, stroke){
   else if (setOn("forks")){ setFxAt = now + 450; FX.burst(x, y - 8, {emojis: ["🌹"], n: 1, speed: [40, 70], spread: 2.4, size: [13, 16], grav: 46, life: [1.5, 1.9]}); }   /* «Полночь в Форксе»: один медленный лепесток */
 }
 function applyEvent(){
+  syncMood();
   app.classList.toggle("quarrel", S.event === "quarrel"); if ($("#purr")) renderPurr();
   $("#tabWardrobe").hidden = !S.splitWear || !!S.fxSplit;
   if ($("#v-home").classList.contains("on")) $("#ctitle").textContent = S.event === "quarrel" ? "ссора" : "";
@@ -3272,6 +3271,7 @@ let over = null;
 function catOf(side){ return document.querySelector(`#duo .pet[data-cat="${side}"] .cat`); }
 function headX(side){ const c = catOf(side); if (!c) return null; const r = c.getBoundingClientRect(); return r.left + r.width*.47; }
 /*garden:bubbles.js*/
+/*garden:home.js*/
 function speakBubble(text, side){
   if (!homeLive() || document.hidden || app.classList.contains("listening") || !ensureRunning()) return;
   const syllables = text.match(/[аеёиоуыэюяaeiouy]+/gi);
@@ -3391,16 +3391,17 @@ function yawn(who, delay=0){
 function sleepCats(night){
   if (idle.sleeping) return; idle.sleeping = true; idle.night = !!night;
   document.querySelectorAll("#duo .pet").forEach(p => { p.classList.add("sleeping"); p.querySelector(".cat").classList.add("sleep"); });
-  lookHome(); hideBubble();
+  lookHome(); hideBubble(); syncMood(); setBubble("z-z-z","both","sleep");
   const tu = document.querySelector('.tab[data-v="v-home"] use'); if (tu) tu.setAttribute("href", "#i-cat-sleep");
 }
-function wakeCats(who){
+function wakeCats(who,silent=false){
   if (!idle.sleeping) return false; idle.sleeping = false; idle.lapNap = false;
   const tu = document.querySelector('.tab[data-v="v-home"] use'); if (tu) tu.setAttribute("href", "#i-cat");
   document.querySelectorAll("#duo .pet").forEach(p => { p.classList.remove("sleeping"); p.querySelector(".cat").classList.remove("sleep"); });
+  hideBubble(); syncMood();
   const line = idle.night ? ["ты почему не спишь?", "alisa"] : [pick(WAKE[who]), who]; idle.night = false;
   if (!reduced()){ const p = document.querySelector(`#duo .pet[data-cat="${line[1]}"]`); if (p) p.animate([{transform:"none"}, {transform:"scale(1.06,.93)", offset:.35}, {transform:"scale(.98,1.03)", offset:.7}, {transform:"none"}], {duration:900, easing:"ease-in-out", delay:120}); yawn(line[1], 900); }
-  setTimeout(() => setBubble(line[0], line[1]), 260);
+  if(!silent) setTimeout(() => setBubble(line[0], line[1]), 260);
   return true;
 }
 /* лунная рябь в точке касания: одно кольцо, только transform и opacity. В игре и при reduce motion не показываем */
@@ -3420,20 +3421,21 @@ app.addEventListener("pointerdown", e => {
 }, {passive:true, capture:true});
 setInterval(() => {
   if (!homeLive() || document.hidden || app.classList.contains("memory-concert")){ idle.last = performance.now(); return; }
+  syncMood();
   if (idle.sleeping || S.event === "quarrel") return;
   const t = (performance.now() - idle.last)/1000;
   if (t > 80) return sleepCats(false);
   { const hh = new Date().getHours(); if ((hh >= 23 || hh < 5) && t > 38 && !idle.lapNap) return lapNap(); }
-  if (t > 26 && idle.lines === 0 && !idle.memTried){ idle.memTried = 1; if (Math.random() < .5){ idle.lines = 1; remember(0); return; } }
-  if (t > 26 + idle.lines*24 && idle.lines < 2){
+  if (S.idleTalk!==false && t > 26 && idle.lines === 0 && !idle.memTried){ idle.memTried = 1; if (Math.random() < .5){ idle.lines = 1; remember(0); return; } }
+  if (S.idleTalk!==false && t > 26 + idle.lines*24 && idle.lines < 2){
     idle.lines++; const songHint = idle.lines === 1 && !S.songSeen && CONFIG.song && CONFIG.song.yandex;
-    const who = idle.lines === 2 ? "lapula" : songHint ? "alisa" : (Math.random() < .5 ? "alisa" : "lapula"), line = idle.lines === 2 ? "кажется, я засыпаю" : songHint ? "наверху нота. там твоя песня" : pick(IDLE[who].slice(0, -1));
-    setBubble("…", who); setTimeout(() => { if (!idle.sleeping) setBubble(line, who); }, 1100);
+    const who = idle.lines === 2 ? "lapula" : songHint ? "alisa" : (Math.random() < .5 ? "alisa" : "lapula"), line = songHint ? "наверху нота. там твоя песня" : moodLine(who,pick(IDLE[who].slice(0, -1)));
+    setBubble("…", who); setTimeout(() => { if (homeLive() && S.idleTalk!==false && !idle.sleeping) setBubble(line, who); }, 1100);
     if (idle.lines === 2){ yawn("lapula", 1500); yawn("alisa", 2900); }
   }
   else if (t > 7 && t < 22 && !idle.asked && askDue()) { idle.asked = 1; if (!askNow()) idle.asked = 0; }
-  else if (t > 8 && t < 24 && !idle.duo && Date.now() - duoAt > 40000 && Math.random() < .06) { idle.duo = 1; duoPlay(); }
-  else if (t > 11 && t < 24 && !idle.moth && Date.now() - preyAt > 120000 && Math.random() < .07) { idle.moth = 1; prey("moth"); }
+  else if (t > 8 && t < 24 && !idle.duo && Date.now() - duoAt > 40000/sceneRate() && Math.random() < .06*sceneRate()) { idle.duo = 1; duoPlay(); }
+  else if (t > 11 && t < 24 && !idle.moth && Date.now() - preyAt > 120000/sceneRate() && Math.random() < .07*sceneRate()) { idle.moth = 1; prey("moth"); }
   else if (Math.random() < .07 && !reduced()){ const a = catOf("alisa"), l = catOf("lapula"); if (Math.random() < .5) glance(a, -1, 1300); else glance(l, 1, 1300); }
   else if (Math.random() < .05 && !reduced()){ const c = Math.random() < .5 ? catOf("alisa") : catOf("lapula"), k = Math.random() < .5 ? "flickL" : "flickR"; c.classList.add(k); setTimeout(() => c.classList.remove(k), 460); }
 }, 1000);
@@ -3538,7 +3540,7 @@ function pet(el, e, soft){
     const rx = (e.clientX - r0.left)/r0.width, ry = (e.clientY - r0.top)/r0.height;
     if (zone !== 3 && ry > .68 && rx > .28 && rx < .72 && sinceLine >= 5 && !said && Math.random() < .3){
       cat.animate([{transform:"none"}, {transform:`translateX(${who === "alisa" ? 4 : -4}px) rotate(${who === "alisa" ? 4 : -4}deg)`, offset:.25}, {transform:"none"}], {duration:380, easing:"ease-out"});
-      snd.hmph(); setBubble(pick(BELLY[who]), who); said = true;
+      snd.hmph(); feel("offended",7500); setBubble(pick(BELLY[who]), who,"exclamation"); said = true;
     }
     if (ry >= .7){
       /* лапки и животик: лапки мнут, а раз за шкалу из-под пальца может выкатиться янтарная росинка, +1 капля. Не чаще раза в 25 с */
@@ -3554,7 +3556,7 @@ function pet(el, e, soft){
     /* ревность: одну гладят дольше 5 с подряд, вторая обижается по-своему. Не чаще раза в 20 с */
     if (petFx.soloWho !== who || now - petFx.at > 1600){ petFx.soloWho = who; petFx.soloAt = now; }
     else if (now - petFx.soloAt > 5000 && (!petFx.jealAt || now - petFx.jealAt > 20000) && !reduced() && !ov){ petFx.jealAt = now; jealous(who === "alisa" ? "lapula" : "alisa"); }
-    if (!ov && !petFx.duet && petFx.who && petFx.who !== who && now - petFx.at < 1400){ petFx.duet = true; S.purr++;
+    if (!ov && !petFx.duet && petFx.who && petFx.who !== who && now - petFx.at < 1400){ petFx.duet = true; feel("loving",24000); S.purr++;
       if (!reduced()){ app.classList.add("duet"); clearTimeout(petFx.dt); petFx.dt = setTimeout(() => app.classList.remove("duet"), 620); const d = petRect($("#duo")); FX.burst(d.left + d.width/2, d.top + d.height*.42, {emojis: ["✨"], n: 3, size: [12, 18], speed: [40, 110], grav: -30, life: [.6, .9]}); }
       if (ensureRunning()) fmBell({f: 987.77, dur: .5, peak: .05, send: .35}); }
     petFx.who = who; petFx.at = now;
@@ -3593,9 +3595,9 @@ function pet(el, e, soft){
     sinceLine = 0; phraseIn = 5 + Math.floor(Math.random()*5);
     const list = PHRASES[who]; let txt; do { txt = list[Math.floor(Math.random()*list.length)]; } while (list.length > 1 && txt === lastPhrase);
     if (S.day && who === "lapula" && Math.random() < .3) txt = "это кожа убийцы, Белла";
-    const sp = who === "lapula" && Math.random() < .12 ? pickSpecial() : null;
+    const sp = who === "lapula" && Math.random() < .12*sceneRate() ? pickSpecial() : null;
     if (sp){ lastPhrase = sp.text; runSpecial(sp); }
-    else { lastPhrase = txt; setBubble(txt, who); }
+    else { lastPhrase = txt; setBubble(moodLine(who,txt), who); }
   }
   if (ov) overStep(who, x, y);
   else if (S.purr >= perDrop()){
@@ -3640,6 +3642,7 @@ function petZone(cat, who, zone, rx, ry, stroke){
 /* вторая кошка замечает, что гладят не её: смотрит, зевает напоказ или подвигается ближе */
 function jealous(other){
   const c = catOf(other), p = document.querySelector(`#duo .pet[data-cat="${other}"]`); if (!c || !p || c.classList.contains("sleep") || busyAct) return;
+  feel("offended",7000);
   const dir = other === "alisa" ? -1 : 1, kind = pick(["look", "yawn", "scoot"]);
   if (kind === "look"){ setGaze(c, dir*3.6, .3); c._away = performance.now() + 2600; setTimeout(() => setGaze(c, 0, 0), 2600);
     if (Math.random() < .5) setTimeout(() => setBubble(other === "lapula" ? "а меня?" : "я тоже тут сижу", other), 400); }
@@ -3693,7 +3696,7 @@ function runSpecial(sp){ specialUsed[sp.id] = 1; specialAt = Date.now(); lastSpe
 /* особые события запускаются через паузу после того, как открыли «Котиков», если на главной сейчас ничего другого не происходит */
 function queueSpecial(){
   clearTimeout(specialTimer);
-  if (Math.random() > .7) return;
+  if (Math.random() > .7*sceneRate()) return;
   specialTimer = setTimeout(trySpecial, 6000 + Math.random()*8000);
 }
 function trySpecial(tries = 0){
@@ -3876,7 +3879,7 @@ function sulk(el, who){
   haptic(10); snd.hmph();
   if (!reduced()) el.querySelector(".cat").animate([{transform:"rotate(0)"},{transform:`rotate(${who === "alisa" ? -5 : 5}deg)`,offset:.3},{transform:`rotate(${who === "alisa" ? 2 : -2}deg)`,offset:.65},{transform:"rotate(0)"}],{duration:520,easing:"ease-out"});
   const list = QUARREL[who]; let txt; do { txt = list[Math.floor(Math.random()*list.length)]; } while (list.length > 1 && txt === lastPhrase);
-  lastPhrase = txt; setBubble(txt, who);
+  lastPhrase = txt; setBubble(txt, who,syncMood().type);
 }
 
 /* ---------- листы ---------- */
@@ -4036,7 +4039,7 @@ function openSettings(){
     if(window.alisaWindows) body.append(para("F11 · Полный экран   /   Ctrl + Shift + M · Звук   /   Ctrl + , · Настройки   /   Esc · Пауза или возврат"));
     const cr = document.createElement("div"); cr.className = "credits";
     cr.innerHTML = "developed by : your bf<br>© all rights to alisa are yours; to lapulya, mine<br>with &lt;3";
-    body.append(g1, label("Команда"), crests, label("Перенос прогресса"), g2, g3, cr);
+    body.append(g1, label("Главный экран"), homeSettings(), label("Команда"), crests, label("Перенос прогресса"), g2, g3, cr);
   });
 }
 
@@ -4861,8 +4864,8 @@ function showView(id){
   if (id === "v-wardrobe") renderWardrobe();
   rainSound(id === "v-home" && app.classList.contains("rainy"));
   if (id !== "v-home"){ cancelBubbleReply(); app.classList.remove("asking"); }
-  if (id === "v-home"){ setTimeout(eventFx, 350); queueGift(3500); guestSoon(); requestAnimationFrame(placeBubble);
-    if (prevV && prevV !== "v-home") setTimeout(() => { if (!pickTerraceEncounter() && Date.now() - vgAt > 90000 && Math.random() < .3) startBusy(null); }, 900); if ((S.stars[10]||0) > 0 && Date.now() - preyAt > 180000 && Math.random() < .14) setTimeout(() => prey("laser"), 1400); }
+  if (id === "v-home"){ greetAfterRound(); setTimeout(eventFx, 350); queueGift(3500); guestSoon(); requestAnimationFrame(placeBubble);
+    if (prevV && prevV !== "v-home") setTimeout(() => { if (!pickTerraceEncounter() && Date.now() - vgAt > 90000/sceneRate() && Math.random() < .3*sceneRate()) startBusy(null); }, 900); if ((S.stars[10]||0) > 0 && Date.now() - preyAt > 180000/sceneRate() && Math.random() < .14*sceneRate()) setTimeout(() => prey("laser"), 1400); }
   onScroll(v);
 }
 document.querySelectorAll(".tab").forEach(t => t.onclick = () => { showView(t.dataset.v); if (t.dataset.v === "v-home") queueSpecial(); });
@@ -4910,7 +4913,7 @@ function quarrelStart(){
   setTimeout(() => {
     app.classList.add("quarrel"); snd.crack(); shake($("#stage"), 6); haptic(30);
     toast({k:"ивент", e:"💔", t:"Ссора", s:"Алиса и Лапуля не разговаривают"});
-    setTimeout(() => setBubble("мы не разговариваем", "alisa"), 900);
+    setTimeout(() => setBubble("мы не разговариваем", "alisa","whisper"), 900);
     setTimeout(() => setBubble("даже луна теперь пополам", "lapula"), 3600);
     applyEvent();
   }, 250);
@@ -5230,7 +5233,32 @@ function dailyRequest(){
 function paintDailyRequest(announce = false){
   const task = dailyRequest(), button = $("#dailyRequest");
   button.hidden = task.done;
-  $("#dailyRequestDone").hidden = !task.done;
+  const receipt=$("#dailyRequestDone"), controls=$("#homeControls");
+  const remaining=Math.min(3000, (task.doneAt || 0)+3000-Date.now());
+  const dismiss=()=>{
+    if(receipt._task!==task) return;
+    receipt.hidden=true;
+    controls.classList.toggle("request-cleared",task.done);
+  };
+  if(receipt._task!==task){
+    clearTimeout(receipt._timer);
+    receipt._flight?.cancel();
+    receipt._task=task;
+    dismiss();
+  }
+  if(task.done && remaining>0 && receipt.hidden){
+    receipt.hidden=false;
+    controls.classList.remove("request-cleared");
+    receipt._timer=setTimeout(()=>{
+      if(reduced() || !receipt.animate) return dismiss();
+      receipt._flight=receipt.animate([
+        {opacity:1,transform:"none"},
+        {opacity:1,transform:"translateY(1px) scale(1.035)",offset:.22},
+        {opacity:0,transform:"translateY(-14px) scale(.88)"}
+      ],{duration:540,easing:"cubic-bezier(.22,.7,.25,1)"});
+      receipt._flight.onfinish=dismiss;
+    },remaining);
+  }
   const lap = catOf("lapula");
   if (lap) lap.classList.toggle("request-ear", !task.done && task.kind === "pet" && task.who === "lapula" && task.zone === 0 && S.event !== "quarrel");
   if (!task.done){
@@ -5239,7 +5267,7 @@ function paintDailyRequest(announce = false){
     if (progressText.textContent !== progress) progressText.textContent = progress;
     button.setAttribute("aria-label", "Просьба дня. " + task.text + ". " + progress + ". Награда: 8 капель");
   }
-  if (announce && homeLive() && !task.done && !task.shown && !app.classList.contains("asking")){
+  if (announce && homeLive() && !idle.sleeping && !task.done && !task.shown && !app.classList.contains("asking")){
     task.shown = true; save(); setBubble(task.text, task.who || "alisa");
   }
 }
@@ -5251,7 +5279,7 @@ function dailyAction(kind, detail = {}){
   if (kind === "level" && (task.level !== detail.level || detail.stars < 1)) return;
   task.count++;
   if (task.count >= task.target){
-    task.done = true;
+    task.done = true; task.doneAt=Date.now();
     dayNote().request = task.text;
     if (kind === "pet" && task.who === "lapula" && task.zone === 0) dayNote().earRequest = true;
     earn(8);
@@ -5795,11 +5823,11 @@ function applyHouseTime(){
 }
 function lapNap(){
   const p = document.querySelector('#duo .pet[data-cat="lapula"]'); if (!p || idle.sleeping || idle.lapNap) return;
-  idle.lapNap = true; p.classList.add("sleeping"); p.querySelector(".cat").classList.add("sleep"); yawn("lapula");
-  setTimeout(() => { if (idle.lapNap && !idle.sleeping) setBubble("Лапуля уснула. я дежурю", "alisa"); }, 1400);
+  idle.lapNap = true; syncMood(); p.classList.add("sleeping"); p.querySelector(".cat").classList.add("sleep"); yawn("lapula");
+  setTimeout(() => { if (idle.lapNap && !idle.sleeping && S.idleTalk!==false) setBubble("Лапуля уснула. я дежурю", "alisa","whisper"); }, 1400);
 }
 function unNap(byTap){
-  if (!idle.lapNap) return; idle.lapNap = false;
+  if (!idle.lapNap) return; idle.lapNap = false; syncMood();
   const p = document.querySelector('#duo .pet[data-cat="lapula"]'); if (!p) return;
   p.classList.remove("sleeping"); p.querySelector(".cat").classList.remove("sleep");
   if (byTap) setTimeout(() => setBubble(pick(WAKE.lapula), "lapula"), 260);
@@ -6279,7 +6307,7 @@ const ENC_KEY = "alisa-enc";
 function pickTerraceEncounter(){
   if (reduced() || !homeLive() || busyAct || specialBusy) return false;
   let last = 0; try { last = +sessionStorage.getItem(ENC_KEY) || 0; } catch(e){}
-  if (Date.now() - last < 3e5) return false;
+  if (Date.now() - last < 3e5/sceneRate()) return false;
   const h = new Date().getHours(), kind = app.classList.contains("rainy") ? "rain" : (h >= 20 || h < 5) && !app.classList.contains("snowy") ? "fly" : h >= 8 && h < 18 && Math.random() < .35 ? "boxduet" : null;
   if (!kind || !startBusy(null, kind, 14000)) return false;
   try { sessionStorage.setItem(ENC_KEY, String(Date.now())); } catch(e){}
@@ -6559,7 +6587,7 @@ function resetGameArea(){
 }
 function startLevel(L, fromEl, options = {}){
   stopLevel(); rainSound(false);
-  current = L;
+  current = L; lastRound=null;
   const P = POSTER[L.n], game = $("#game");
   game.style.setProperty("--lvbg", `linear-gradient(180deg,${P[0]},${P[1]} 70%,${P[2]})`);
   $("#gTitle").textContent = L.n === 4 && !gardenLayout.matches ? "Правила" : L.t;
@@ -6597,7 +6625,7 @@ function exitLevel(){
   const toHome = quarrelExit();
   const fin = () => {
     if (tok !== gameTok) return;
-    game.classList.remove("on"); resetGameArea(); renderMap(); hud(true); applyLook(); if (toHome) showView("v-home"); applyEvent(); rainSound($("#v-home").classList.contains("on") && app.classList.contains("rainy")); if (S.music){ Music.start(0); $("#miniPlayer").classList.remove("playing"); } eventFx(); };
+    game.classList.remove("on"); resetGameArea(); renderMap(); hud(true); applyLook(); if (toHome) showView("v-home"); applyEvent(); rainSound($("#v-home").classList.contains("on") && app.classList.contains("rainy")); if (S.music){ Music.start(0); $("#miniPlayer").classList.remove("playing"); } greetAfterRound(); eventFx(); };
   if (reduced() || !game.animate) return fin();
   game.animate([{opacity:1, transform:"none"}, {opacity:0, transform:"scale(.94)"}], {duration:300, easing:"cubic-bezier(.4,0,.6,1)"}).onfinish = fin;
 }
@@ -6694,6 +6722,7 @@ function finish(stars, text, recorded, bonus = 0, {onBonus, namedNext = false} =
   }
   if (bonus) text += " За дополнительные секунды: +" + bonus + " капель.";
   $("#rTitle").textContent = stars === 0 ? "Почти" : stars === 3 ? "Идеально" : "Пройдено";
+  showRoundReaction($("#garea"),stars);
   $("#rText").textContent = (text || "") + extra;
   const goal = $("#rGoal");
   goal.hidden = stars === 3;
@@ -6851,7 +6880,7 @@ function lvlHunt(area, done, {fromGarden=false} = {}){
   /* мини-твист на последних 12 секундах: очки ×2 и ритм быстрее (падение ×1,25, интервал ×0,6) */
   let blood = false;
   const choice = huntChoice(area), trace = duetTrail(), wish = wishSprite(), skyline = huntSky(C);
-  let shared = 0, helped = 0, firstCatch = false;
+  let shared = 0, helped = 0, protectedByCape = false, firstCatch = false;
   const duoActive = () => lap.on && !lap.out && !bonus.active;
   const echoActive = () => duoActive() && choice.route === "echo";
   const comboWindow = () => duoActive() && choice.route === "streak" ? COMBO_T + 1.6 : COMBO_T;
@@ -7035,7 +7064,7 @@ function lvlHunt(area, done, {fromGarden=false} = {}){
           popNum("мята", r0.left+it.x, r0.top+it.y-20); arp([659.25, 783.99, 987.77, 1318.5], .05, "sine", .07);
         } else if (!it.v){ if (hurt > 0) return it.y < C.H + 30; /* секунда неуязвимости после удара */
           if (bonus.active){ bonus.failed = true; return false; }
-          if (capeUp){ capeUp = false; hurt = 1.1; snd.back(); haptic(14); flashBanner(area, "Плащ прикрыл от вербены", 1300); FX.burst(r0.left+it.x, r0.top+it.y, {emojis:["🧛"],n:3}); }
+          if (capeUp){ capeUp = false; protectedByCape = true; hurt = 1.1; snd.back(); haptic(14); flashBanner(area, "Плащ прикрыл от вербены", 1300); FX.burst(r0.left+it.x, r0.top+it.y, {emojis:["🧛"],n:3}); }
           else { hurt = 1.1; lives--; combo = 0; comboT = 0; snd.bonk(); snd.resetCombo(); haptic(40); freeze = .07; shake(area, 9); FX.burst(r0.left+it.x, r0.top+it.y, {emojis:["💢"],n:3}); } }
         else {
           if (bonus.failed) return false;
@@ -7069,6 +7098,7 @@ function lvlHunt(area, done, {fromGarden=false} = {}){
       if (st && choice.route) keepDuet(choice.route,score);
       const tail = choice.route==="echo" ? " Из них у Лапули — " + shared + "." :
         " Лучшая серия — " + bestCombo + "." + (helped ? " Лапуля спасла Алису от вербены!" : "");
+      area.remark=lives<=0 ? "Вербена щекочет нос!" : helped ? "Лапуля, ты меня спасла!" : protectedByCape ? "Спасибо плащу!" : lives===3 ? "Ни одной вербены!" : bestCombo>1 ? "А серия была — "+bestCombo+"!" : "Вербена всё-таки колется…";
       bonus.offer(st, lives <= 0 ? "Вербена победила. Набрано " + score + "." : "Набрано " + score + "." + tail, () => {
         items = []; lap.on=false; lap.gone=true; time = 10; spawn = 0; finale = blood = false; mint = slow = hurt = 0;
         area.classList.remove("bloodmoon");
@@ -7224,6 +7254,7 @@ function lvlShell(area, done){
   function end(){
     alive = false; state = "end";
     const N = SHELL_ROUNDS.length, st = RING_GOALS.filter(goal => found >= goal).length;
+    area.remark=found===N ? "Все колечки наши!" : found ? "Нашли "+found+" из "+N+"!" : "Как же быстро их прячут…";
     levelTime.delay(() => done(st, `Верных ответов — ${found} из ${N}.`), 500);
   }
   watchField(area,layout);
@@ -7331,6 +7362,7 @@ function lvlAstral(area, done){
     if (!alive) return; alive = false; levelTime.cancel(raf); purr && purr.stop(); purr = null;
     if (bonus.active) return bonus.end();
     const st = !ok ? 0 : time >= 26 ? 3 : time >= 12 ? 2 : 1;
+    area.remark=ok ? "И как ты меня "+NEED+" раза нашла?" : "А я всё ещё прячусь…";
     bonus.offer(st, ok ? `Алиса нашлась ${NEED} раза. В запасе ${Math.floor(time)} с.` : "Алиса спряталась слишком хорошо. Попробуй ещё.", () => {
       alive = true; time = 10; dim = lapCool = litT = 0;
       hide(ali, lap); hide(lap, ali); purr = startPurr(.02); upd();
@@ -7468,6 +7500,7 @@ function lvlRules(area, done){
     if (!alive) return; alive = false; levelTime.cancel(raf);
     if (bonus.active) return bonus.end();
     const st = right < SORT_MIN ? 0 : errs === 0 ? 3 : errs <= 3 ? 2 : 1;
+    area.remark=!errs && right ? "Всё разложили по местам!" : right ? "Правильных ответов — "+right+"!" : "Кажется, всё перепутали…";
     bonus.offer(st, `Верно ${right} из ${right + errs} · ${errs} ${plural(errs, "ошибка", "ошибки", "ошибок")}.`, () => {
       items.forEach(it => it.el.remove()); items = [];
       alive = true; time = 10; spawnT = 0; upd();
@@ -7695,6 +7728,7 @@ function lvlForks(area, done){
     if (lives <= 0 || time <= 0){
       running = false;
       const st = lives <= 0 ? 0 : got >= 10 ? 3 : got >= 6 ? 2 : 1;
+      area.remark=lives<=0 ? "Вот это бревно…" : got ? "А рыбок-то у нас — "+got+"!" : "Добежала, а где рыбки?";
       bonus.offer(st, lives <= 0 ? "Брёвна оказались сильнее. Попробуй ещё." : "Лапуля добежала и поймала рыбок: " + got + ".", () => {
         logs = []; fish = []; time = 10; running = true; inv = 0; nextLog = .25; nextFish = 0;
         upd(); raf = levelTime.frame(now => { last = now; frame(now); });
@@ -7818,6 +7852,7 @@ function lvlGarden(area, done){
     wrap.classList.remove("night"); night.classList.remove("on");
     if (bonus.active) return bonus.end();
     const st = lives <= 0 ? 0 : picked >= GARDEN3 ? 3 : picked >= GARDEN2 ? 2 : 1;
+    area.remark=!lives ? "Мыши унесли букет…" : picked ? "В нашем букете роз — "+picked+"!" : "Куда подевались розы?";
     bonus.offer(st, lives <= 0 ? "Летучие мыши победили. Роз собрано: " + picked + "." : `Лапуля собрала ${picked} ${plural(picked, "розу", "розы", "роз")}.`, () => {
       alive = true; time = 10; spawnT = 0; thiefT = 1; thieves = [];
       upd(); raf = levelTime.frame(now => { last = now; frame(now); });
@@ -8252,9 +8287,10 @@ function lvlSun(area, done){
   }
   function end(ok){
     if (ended) return; ended = true; alive = false; hissL.stop(); upd(); exposed = false; draw();
+    const count=crossing.count;
+    area.remark=!ok ? "Скорее в тень…" : count===6 ? "Все огоньки с нами!" : "С нами огоньков — "+count+" из 6.";
     if (!ok){ shake(area, 9); return levelTime.delay(() => done(0, "Лапуля перегрелась и вернулась в тень."), 500); }
     flash = 1; snd.collect(true);
-    const count=crossing.count;
     const st = count<4 ? 0 : count===6 && expT<=2.5 ? 3 : count>=5 && expT<=5 ? 2 : 1;
     const secs = expT.toFixed(1).replace(".", ",");
     levelTime.delay(() => {
@@ -8534,9 +8570,10 @@ function lvlMask(area, done){
     if (mistakes >= 3) return levelTime.delay(fail, 900);
     levelTime.delay(nextRound, 1800);
   }
-  function fail(){ if (ended) return; alive = false; ended = true; levelTime.cancel(raf); levelTime.delay(() => done(0, "Третья ошибка. Бал закончился."), 500); }
+  function fail(){ if (ended) return; area.remark="Три ошибки… Снимем маски?"; alive = false; ended = true; levelTime.cancel(raf); levelTime.delay(() => done(0, "Третья ошибка. Бал закончился."), 500); }
   function win(){ if (ended) return; alive = false; ended = true; levelTime.cancel(raf);
     const st = mistakes === 0 ? 3 : mistakes === 1 ? 2 : 1;
+    area.remark=mistakes ? "Я всё-таки узнала их по сердцу!" : "Ни одной ошибки на балу!";
     done(st, mistakes ? "Ошибок: " + mistakes + "." : "Ни одной ошибки. Ты слышишь сердца.");
   }
   let keyboardGuest=-1;
@@ -8725,6 +8762,7 @@ function lvlShot(area, done){
       const cat=pct[2]>=SHOT_GOALS[2];
       area.keepsake={id:cat?"cat":"film",light:exposures[cat?2:1],film:exposures[1],score:avg};
     }
+    area.remark="Лучший кадр — "+Math.max(...pct)+"%!";
     done(st, "Снимки " + pct.join("% · ") + "%. В среднем " + avg + "%.");
   }
   const STARS = Array.from({length:70}, () => [Math.random(), Math.random()*.7, Math.random()*1.2 + .3, Math.random()*6]);
@@ -9143,6 +9181,7 @@ function lvlLaser(area, done){
         if (heart) S.duet.heart=true;
         area.keepsake={id:heart?"heart":"loop",light:glints,score:passes};
       }
+      area.remark=heart ? "У нас получилось сердце!" : passes ? "Передали огонёк "+passes+" "+plural(passes,"раз","раза","раз")+"!" : catches ? "Я поймала точку!" : "Точка ускользнула…";
       done(st,txt);
     },500);
   }
@@ -9427,6 +9466,7 @@ function lvlStorm(area, done){
   function finishStorm(){
     if (ended) return; ended = true; alive = false; levelTime.cancel(raf); restore();
     const secs = Math.round(t), st = snaps <= 1 && t <= 80 ? 3 : snaps <= 3 ? 2 : 1;
+    area.remark=snaps===0 ? "Нить не порвалась!" : "Нить порвалась, а мы всё равно вместе.";
     done(st, `Помирились за ${secs} с, нить порвалась ${snaps} ${plural(snaps, "раз", "раза", "раз")}.`);
   }
   area.__storm = { L, R, halves, get seatY(){ return seatY; }, get stage(){ return stage; }, get succ(){ return succ; }, get snaps(){ return snaps; }, get alive(){ return alive; }, get t(){ return t; },
@@ -9532,7 +9572,7 @@ function glassOff(){ return S.glass === false; }
 function applyGlass(){ app.classList.toggle("lowfx", glassOff()); }
 delete S.lowfxAt;
 applyGlass();
-function renderAll(){ paintDailyRequest(); applyLook(); applyEvent(); applySeason(); hud(); applyMoon(); applyHouseTime(); applyWeather(); applyGuest(); showView(document.querySelector(".view.on").id); }
+function renderAll(){ applyHomePreferences(); paintDailyRequest(); applyLook(); applyEvent(); applySeason(); hud(); applyMoon(); applyHouseTime(); applyWeather(); applyGuest(); showView(document.querySelector(".view.on").id); }
 app.addEventListener("scroll", () => { if (app.scrollTop || app.scrollLeft){ app.scrollTop = 0; app.scrollLeft = 0; } });
 try { if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) app.classList.add("pwa"); } catch(e){}
 (function worldFx(){

@@ -1,0 +1,52 @@
+/* Garden only. The start screen and wardrobe keep their labels. */
+.app:not(.show-names) #duo .nm,#duo .zz {display:none}
+#purr[aria-valuenow="0"]:not(.over) #purrBar::before {content:none}
+#purr[aria-valuenow="0"]:not(.over) #purrBar {box-shadow:none}
+#homeControls.request-cleared::after {content:"";flex:none;height:48px}
+.panoramic #homeControls.request-cleared::after {display:none}
+.scene-pace {display:flex;margin:0 14px 14px;padding:3px;border-radius:18px;background:#170f26a6}
+.scene-pace button {flex:1;min-height:44px;border-radius:15px;font:500 12px var(--ui);color:#eee6fc}
+.scene-pace button[aria-pressed=true] {
+  color:#fff;background:linear-gradient(#725884,#533966);
+  box-shadow:inset 0 1px 1px #fff7,inset 0 0 0 1px #e5d5ff33,0 2px 5px #130c21a8;
+}
+.scene-pace button:focus-visible {outline:2px solid #f3e3b0}
+
+/* Rose glass over plum with a reflected top edge. */
+#v-home #btnPlay,.panoramic #tabs #btnPlay {
+  position:relative;overflow:hidden;border-radius:999px;gap:8px;color:#fff8ef;
+  background:radial-gradient(ellipse at 12% 105%,#ffa79e4f,transparent 62%),
+    radial-gradient(ellipse at 95% 0%,#ddabfd42,transparent 68%),
+    linear-gradient(160deg,#b04870e8,#812c55e8 56%,#622443f0);
+  box-shadow:inset 0 1px 1px #ffefeabe,inset 0 -1px 1px #ffcae477,
+    inset 0 0 0 1px #ffc9e454,inset 0 5px 11px #ffe6ed1f,0 5px 14px #17092160;
+  -webkit-backdrop-filter:blur(13px) saturate(1.35);backdrop-filter:blur(13px) saturate(1.35);
+  text-shadow:0 1px 3px #3e1522;
+}
+#v-home #btnPlay {height:56px;min-height:54px}
+#btnPlay .play-mark {width:20px;height:22px;flex:none;fill:#fff1d5;filter:drop-shadow(0 1px 2px #511d3b88)}
+#v-home #btnPlay:is(:active,.pressed) {transform:scale(.96);filter:brightness(1.1)}
+.app.lowfx #v-home #btnPlay,.app.lowfx #tabs #btnPlay {background:#893454;-webkit-backdrop-filter:none;backdrop-filter:none}
+@media(prefers-reduced-transparency:reduce){
+  #v-home #btnPlay,.panoramic #tabs #btnPlay {background:#893454;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media(max-width:359px){#v-home #btnPlay {font-size:14px;gap:4px;padding:0 6px}}
+@media(max-height:700px){#v-home #btnPlay {height:52px;min-height:52px}}
+
+/* Shared poses in the garden and the result portrait. */
+[data-mood] .cat {--toward:-1}
+[data-mood] .cat.lap {--toward:1}
+[data-mood=loving] .cat .turn {transform:translateX(calc(var(--toward)*7%)) rotate(calc(var(--toward)*5deg))}
+[data-mood=offended] .cat .turn {transform:translateX(calc(var(--toward)*-4%)) rotate(calc(var(--toward)*-6deg))}
+[data-mood=offended] .cat .lid {transform:scaleY(1)}
+[data-mood=sleepy] .cat .turn {transform:scaleY(.91) rotate(calc(var(--toward)*3deg))}
+[data-mood=sleepy] .cat:not(.sleep) .lid {transform:scaleY(.74)}
+[data-mood=bright] .cat .turn {transform:scaleY(1.015)}
+#rReaction:not([hidden]) {
+  display:flex;align-items:center;justify-content:center;gap:10px;margin:6px auto;
+  color:#ffedc8;font:400 23px/1.1 Irch,var(--ui);-webkit-text-stroke:.2px currentColor;
+}
+#rReaction span {max-width:65%;text-align:left}
+.round-pair {display:flex;align-items:flex-end;flex:none;width:74px}
+.round-pair .cat {width:50%}
+@media(prefers-reduced-motion:reduce){[data-mood] .cat .turn{transition:none!important}}

@@ -54,7 +54,8 @@ const progress = (() => {
       if("d" in o.wd) check(Array.isArray(o.wd.g) && o.wd.g.length<=6 && o.wd.g.every(g=>typeof g==="string" && g.length===5));
     }
     if(o.team) check(["damon","stefan","edward","jacob"].includes(o.team));
-    for (const k of ["sound","music","day","vibe","tilt","glass"]) {
+    if("scenePace" in o) check(["rare","normal","often"].includes(o.scenePace));
+    for (const k of ["showNames","idleTalk","sound","music","day","vibe","tilt","glass"]) {
       if(k in o) check([true,false,1,0].includes(o[k]));
     }
   }

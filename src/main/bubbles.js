@@ -22,14 +22,14 @@ function hideBubble(){
 function cloudOutline(w,h){
   // The drawing uses fractions of the measured box, including two-line thoughts.
   const p=(x,y)=>(x*w).toFixed(2)+" "+(y*h).toFixed(2);
-  return `M ${p(.133,.29)}
+  return `M ${p(.125,.225)}
     C ${p(.16,.05)} ${p(.285,.005)} ${p(.36,.165)}
     C ${p(.42,-.036)} ${p(.59,-.036)} ${p(.65,.165)}
-    C ${p(.73,-.014)} ${p(.86,.08)} ${p(.87,.285)}
-    C ${p(1.05,.26)} ${p(1.035,.89)} ${p(.82,.804)}
+    C ${p(.73,-.014)} ${p(.86,.08)} ${p(.875,.225)}
+    C ${p(1.05,.18)} ${p(1.035,.89)} ${p(.85,.835)}
     C ${p(.764,1.055)} ${p(.585,1.03)} ${p(.508,.866)}
-    C ${p(.412,1.062)} ${p(.205,1.007)} ${p(.16,.803)}
-    C ${p(-.05,.864)} ${p(-.032,.22)} ${p(.133,.29)} Z`;
+    C ${p(.412,1.062)} ${p(.205,1.007)} ${p(.15,.835)}
+    C ${p(-.05,.864)} ${p(-.032,.17)} ${p(.125,.225)} Z`;
 }
 
 function speechOutline(w,h,tail,tip,bend){
@@ -122,19 +122,23 @@ function placeBubble(){
   const w=b.offsetWidth, h=b.offsetHeight;
   const face=side==="lapula" ? l : a;
   const center=rect=>rect.left+rect.width/2;
-  const target=(side==="both" ? (center(a)+center(l))/2 : center(face))-sr.left;
+  const target=side==="both" ? sr.width/2 : center(face)-sr.left;
   // Approach the inner ear beside the lettering. The tip, not the box centre, tracks the head.
   const dir=side==="lapula" ? 1 : side==="alisa" ? -1 : 0;
   const shoulder=Math.min(92,face.width*.46);
-  const aim=target+dir*shoulder;
+  const names=!!S.showNames;
+  const pointed=type==="speech" || type==="exclamation";
+  const aim=target+dir*shoulder*(names ? 1 : .42);
   // The slot and heads already share the same translation. Allow a full tilt
   // reversal against the fixed HUD (2 × 10 × .42) and the slower moon
   // (2 × 16 × (.62 - .08)) without measuring the scene on every frame.
   const moving=!reduced() && !glassOff();
-  const top=Math.max($(".hud").getBoundingClientRect().bottom+(moving ? 10 : 4),sr.bottom-9-h);
-  const tail=type==="speech" ? Math.max(12,Math.min(26,(face.top-top-h)*.54)) : 0;
+  const headTop=side==="both" ? Math.min(l.top,a.top) : face.top;
+  const bottom=names ? sr.bottom-9 : Math.min(sr.bottom+32,headTop-(pointed ? 26 : 34));
+  const top=Math.max($(".hud").getBoundingClientRect().bottom+(moving ? 10 : 4),bottom-h);
+  const tail=pointed ? Math.max(12,Math.min(26,(headTop-top-h)*.64)) : 0;
   const bound=x=>Math.max(1,Math.min(sr.width-w-1,x));
-  let left=bound(target+dir*Math.max(18,shoulder+28-w/2)-w/2);
+  let left=bound(target+dir*(names ? Math.max(18,shoulder+28-w/2) : 7)-w/2);
   const moon=$("#moon").getBoundingClientRect();
   const gap=moving ? 20 : 9;
   if(moon.width && moon.bottom>top-9 && moon.top<top+h+tail+9){
@@ -152,9 +156,9 @@ function placeBubble(){
   b.style.left=left.toFixed(1)+"px";
   b.style.bottom=(sr.bottom-top-h).toFixed(1)+"px";
   b.style.setProperty("--tail",tail+"px");
-  b.style.setProperty("--tip-x",(type==="speech" ? tip : tip-bend)+"px");
+  b.style.setProperty("--tip-x",(pointed ? tip : tip-bend)+"px");
   b.style.setProperty("--bend",bend+"px");
-  if(type!=="whisper"){
+  if(type!=="whisper" && type!=="sleep"){
     const d=type==="thought" ? cloudOutline(w,h) : speechOutline(w,h,tail,tip,bend);
     b.style.setProperty("--outline",'path("'+d.replace(/\s+/g," ")+'")');
     for(const rim of b.querySelectorAll(".brim path")) rim.setAttribute("d",d);
@@ -169,7 +173,8 @@ function setBubble(txt, side, extra, type="speech"){
   const record=typeof txt==="string" ? {text:txt} : txt;
   txt=record.text;
   type=record.type || type;
-  if(type!=="thought" && !(type==="whisper" && txt.trim().split(/\s+/).length<=4)) type="speech";
+  if(type==="sleep") txt="z-z-z";
+  else if(type!=="thought" && type!=="exclamation" && !(type==="whisper" && txt.trim().split(/\s+/).length<=4)) type="speech";
   if(!extra && app.classList.contains("asking")) return;
   const b=bubbleEl;
   const immediate=b.classList.contains("hush") || reduced() || !$("#v-home").classList.contains("on");
@@ -188,11 +193,11 @@ function setBubble(txt, side, extra, type="speech"){
     if(extra) extra(t);
     placeBubble();
     if(!reduced()) b.classList.add("pop");
-    if(type==="speech"){
+    if(type==="speech" || type==="exclamation"){
       speakFx(bubState.side);
       speakBubble(txt,bubState.side);
     }
-    bubHide=setTimeout(hideBubble,extra ? 16000 : 9000);
+    if(type!=="sleep" || !idle.sleeping) bubHide=setTimeout(hideBubble,extra ? 16000 : 9000);
     if(record.reply){
       const reply=record.reply, pause=Math.max(1000,Math.min(1400,reply.pause ?? 1200));
       const enter=reduced() ? 0 : type==="thought" ? 410+txt.replace(/\s/g,"").length*39 : 500;

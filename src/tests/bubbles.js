@@ -21,20 +21,20 @@ async function inspect(p){
   return p.evaluate(()=>{
     const b=$("#bubble"), text=$(".bline");
     const style=getComputedStyle(b), r=b.getBoundingClientRect();
-    const play=getComputedStyle($("#btnPlay")), line=getComputedStyle(text);
+    const line=getComputedStyle(text);
     const rect=sel=>$(sel).getBoundingClientRect();
     const cat='#duo [data-cat="'+b.dataset.side+'"]';
     const face=rect(cat+" .head"), m=rect("#moon");
     const tip=r.left+parseFloat(style.getPropertyValue("--tip-x"));
     return {
       type:b.dataset.type, font:line.fontFamily, size:parseFloat(line.fontSize),
-      matchesPlay:line.fontFamily===play.fontFamily && line.fontWeight===play.fontWeight && line.fontStyle===play.fontStyle,
+      handwritten:line.fontFamily.startsWith("Irch") && line.fontWeight==="400",
       lines:Math.round(text.offsetHeight/parseFloat(style.lineHeight)),
       fits:r.left>=0 && r.right<=innerWidth && text.scrollWidth<=text.clientWidth+1 &&
         r.top>=rect(".hud").bottom && r.bottom<face.top && (innerWidth>=760 || r.width<=innerWidth*.6+.1),
       clear:r.right<=m.left || r.left>=m.right || r.top>=m.bottom || r.bottom<=m.top,
       aimed:b.dataset.side==="lapula" ? tip>face.left && tip<=face.right+18 : tip>=face.left-18 && tip<face.right,
-      name:getComputedStyle($(cat+" .nm")).opacity,
+      name:$(cat+" .nm").getClientRects().length,
       dots:[...b.querySelectorAll(".btrail i")].map(el=>el.offsetWidth),
       glass:getComputedStyle($(".bglass")).display!=="none",
       outline:getComputedStyle($(".bglass")).clipPath.startsWith("path("),
@@ -55,13 +55,13 @@ async function contrast(p){
   const color=await line.evaluate(el=>getComputedStyle(el).color.match(/[\d.]+/g).map(Number));
   const white=await p.addStyleTag({content:
     '#bslot::before{content:"";position:absolute;inset:-240px -20px -20px;background:white}'+
-    '#bubble .bline{-webkit-text-fill-color:transparent}'+
+    '#bubble .bline{-webkit-text-fill-color:transparent;-webkit-text-stroke-color:transparent}'+
     '#bubble:not([data-type=whisper]) .bline{text-shadow:none}'});
   const clip=await line.boundingBox();
   const bg=await p.screenshot({clip});
   const mask=await p.addStyleTag({content:
     '#bslot::before{background:black!important}#bubble .bglass,#bubble .brim{visibility:hidden}'+
-    '#bubble .bline{background:#000;-webkit-text-fill-color:white;text-shadow:none}'});
+    '#bubble .bline{background:#000;-webkit-text-fill-color:white;-webkit-text-stroke-color:white;text-shadow:none}'});
   const ink=await p.screenshot({clip});
   await mask.evaluate(s=>s.remove());
   await white.evaluate(s=>s.remove());
@@ -105,21 +105,21 @@ async function contrast(p){
     await p.waitForSelector("#splash",{state:"detached"});
     await p.waitForTimeout(1400);
     await p.evaluate(()=>{app.classList.remove("asking");sessionStorage.setItem(ENC_KEY,String(Date.now()));});
-    const loaded=await p.evaluate(async text=>(await document.fonts.load("600 16px Unbounded",text)).length,sample);
-    assert.ok(loaded>0,"Unbounded 600");
+    const loaded=await p.evaluate(async text=>(await document.fonts.load("400 24px Irch",text)).length,sample);
+    assert.ok(loaded>0,"Irch Regular");
     for(const low of [false,true]){
       await p.evaluate(low=>{S.glass=!low;applyGlass();},low);
-      for(const [type,who] of [["speech","lapula"],["speech","alisa"],["thought","lapula"],["whisper","alisa"]]){
+      for(const [type,who] of [["speech","lapula"],["speech","alisa"],["thought","lapula"],["whisper","alisa"],["exclamation","lapula"]]){
         await show(p,type,who);
         const info=await inspect(p);
         const msg=JSON.stringify(info);
         assert.equal(info.type,type,msg);
-        assert.ok(info.size>=15 && info.size<=18 && info.lines<=2 && info.name==="0.35",msg);
-        assert.ok(info.matchesPlay && info.font.includes("Unbounded"),msg);
+        assert.ok(info.size>=19 && info.size<=24 && info.lines<=2 && info.name===0,msg);
+        assert.ok(info.handwritten,msg);
         assert.ok(info.fits && info.clear && info.aimed,msg);
         assert.equal(info.glass,type!=="whisper",msg);
         assert.ok(!info.glass || info.outline,msg);
-        assert.deepEqual(info.dots,type==="speech"?[0,0,0]:[10,7,4]);
+        assert.deepEqual(info.dots,["speech","exclamation"].includes(type)?[0,0,0]:[10,7,4]);
         assert.equal(info.filters,low||!info.glass ? 0 : 1,msg);
         assert.equal(info.animations,0,msg);
         if(process.argv.includes("--contrast")){
@@ -129,6 +129,12 @@ async function contrast(p){
         }
       }
     }
+    await p.evaluate(()=>sleepCats(false));
+    assert.equal(await p.evaluate(()=>currentMood()),"sleepy");
+    assert.equal(await p.locator(".bline").textContent(),"z-z-z");
+    await p.evaluate(()=>wakeCats("alisa",true));
+    await show(p,"thought","both","Вместе");
+    assert.ok(await p.evaluate(()=>Math.abs($("#bubble").getBoundingClientRect().left+$("#bubble").offsetWidth/2-innerWidth/2)<1));
     await show(p,"whisper","lapula","раз два три четыре пять");
     assert.equal((await inspect(p)).type,"speech");
     const long="не удалось сохранить снимок. старые снимки на месте";
@@ -184,6 +190,15 @@ async function contrast(p){
     });
     await p.waitForTimeout(250);
     assert.equal(await p.locator(".bline").textContent(),"Ой!");
+    await p.evaluate(()=>{homeSettings().querySelector('[aria-label="Имена котят"]').click();hideBubble();});
+    assert.ok(await p.locator("#duo .nm").first().isVisible());
+    const moods=await p.evaluate(()=>[0,1,2,3].map(stars=>{
+      showRoundReaction({remark:"Нить не порвалась!"},stars);
+      greetAfterRound();
+      return [$("#duo").dataset.mood,Music.base,bubState.txt];
+    }));
+    assert.deepEqual(moods,[["offended",72],["sleepy",68],["bright",80],["loving",88]]
+      .map(pair=>[...pair,"Нить не порвалась!"]));
     await p.evaluate(()=>hideBubble());
     await p.waitForFunction(()=>[...document.querySelectorAll("#duo .nm")].every(e=>getComputedStyle(e).opacity==="1"));
     assert.deepEqual(errs,[]);
