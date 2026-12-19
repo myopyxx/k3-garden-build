@@ -1812,7 +1812,8 @@ body.day .rays i{background:repeating-conic-gradient(from 0deg,rgba(255,224,160,
 /* ================= v13 ================= */
 /* глубина кадра: палец по пустому месту и наклон телефона пишут --dx/--dy на сцену. Небо и луна почти стоят, хребты смещаются сильнее,
    котики ещё сильнее, лепестки переднего плана сильнее всех. Только transform/translate, без размытия */
-#duo{translate:calc(var(--dx,0)*.62px) calc(var(--dy,0)*.42px);will-change:translate}
+#duo,#bslot{translate:calc(var(--dx,0)*.62px) calc(var(--dy,0)*.42px)}
+#duo{will-change:translate}
 .nearfx{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;translate:calc(var(--dx,0)*.84px) calc(var(--dy,0)*.56px);transition:opacity 1.2s}
 .stage:not(.home-on) .nearfx,.app.gaze .nearfx{opacity:0}
 .nearfx i{position:absolute;top:-6%;width:11px;height:7px;border-radius:70% 0 70% 0;background:linear-gradient(135deg,#ff9fb4,#b8344f);opacity:.75;
@@ -1821,9 +1822,9 @@ body.day .rays i{background:repeating-conic-gradient(from 0deg,rgba(255,224,160,
 .nearfx i:nth-child(4n){background:linear-gradient(135deg,#f3e3b0,#c78f52);opacity:.45}
 @keyframes petal{0%{transform:translate3d(0,0,0) rotate(0deg)}25%{transform:translate3d(18px,27vh,0) rotate(140deg)}50%{transform:translate3d(-12px,54vh,0) rotate(250deg)}
   75%{transform:translate3d(14px,81vh,0) rotate(390deg)}100%{transform:translate3d(-6px,110vh,0) rotate(520deg)}}
-.app.lowfx #duo,.app.lowfx .nearfx{translate:none}
+.app.lowfx #duo,.app.lowfx #bslot,.app.lowfx .nearfx{translate:none}
 .app.lowfx .nearfx{display:none}
-@media (prefers-reduced-motion:reduce){#duo,.nearfx{translate:none}.nearfx{display:none}}
+@media (prefers-reduced-motion:reduce){#duo,#bslot,.nearfx{translate:none}.nearfx{display:none}}
 
 /* контурный свет на шерсти: цвет и сила зависят от погоды, луны и времени суток, переходят за 3 с */
 @property --rimo{syntax:"<number>";inherits:true;initial-value:.3}

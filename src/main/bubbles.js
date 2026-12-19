@@ -127,15 +127,24 @@ function placeBubble(){
   const dir=side==="lapula" ? 1 : side==="alisa" ? -1 : 0;
   const shoulder=Math.min(92,face.width*.46);
   const aim=target+dir*shoulder;
-  const top=Math.max($(".hud").getBoundingClientRect().bottom+4,sr.bottom-9-h);
+  // The slot and heads already share the same translation. Allow a full tilt
+  // reversal against the fixed HUD (2 × 10 × .42) and the slower moon
+  // (2 × 16 × (.62 - .08)) without measuring the scene on every frame.
+  const moving=!reduced() && !glassOff();
+  const top=Math.max($(".hud").getBoundingClientRect().bottom+(moving ? 10 : 4),sr.bottom-9-h);
   const tail=type==="speech" ? Math.max(12,Math.min(26,(face.top-top-h)*.54)) : 0;
   const bound=x=>Math.max(1,Math.min(sr.width-w-1,x));
   let left=bound(target+dir*Math.max(18,shoulder+28-w/2)-w/2);
   const moon=$("#moon").getBoundingClientRect();
-  if(moon.width && moon.bottom>top-6 && moon.top<top+h+tail+4){
-    const before=moon.left-sr.left-w-9, after=moon.right-sr.left+9;
+  const gap=moving ? 20 : 9;
+  if(moon.width && moon.bottom>top-9 && moon.top<top+h+tail+9){
+    const before=moon.left-sr.left-w-gap, after=moon.right-sr.left+gap;
     if(left>before && left<after){
-      left=bound(before>=0 && (after+w>sr.width || left-before<after-left) ? before : after);
+      // On short screens neither side may fit the full margin. Keep the
+      // better clearance instead of jumping to the far edge under the moon.
+      const roomLeft=before, roomRight=sr.width-w-after;
+      const useLeft=roomLeft<0 || roomRight<0 ? roomLeft>=roomRight : left-before<after-left;
+      left=bound(useLeft ? before : after);
     }
   }
   const bend=-dir*Math.min(15,face.width*.13);

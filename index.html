@@ -1812,7 +1812,8 @@ body.day .rays i{background:repeating-conic-gradient(from 0deg,rgba(255,224,160,
 /* ================= v13 ================= */
 /* глубина кадра: палец по пустому месту и наклон телефона пишут --dx/--dy на сцену. Небо и луна почти стоят, хребты смещаются сильнее,
    котики ещё сильнее, лепестки переднего плана сильнее всех. Только transform/translate, без размытия */
-#duo{translate:calc(var(--dx,0)*.62px) calc(var(--dy,0)*.42px);will-change:translate}
+#duo,#bslot{translate:calc(var(--dx,0)*.62px) calc(var(--dy,0)*.42px)}
+#duo{will-change:translate}
 .nearfx{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;translate:calc(var(--dx,0)*.84px) calc(var(--dy,0)*.56px);transition:opacity 1.2s}
 .stage:not(.home-on) .nearfx,.app.gaze .nearfx{opacity:0}
 .nearfx i{position:absolute;top:-6%;width:11px;height:7px;border-radius:70% 0 70% 0;background:linear-gradient(135deg,#ff9fb4,#b8344f);opacity:.75;
@@ -1821,9 +1822,9 @@ body.day .rays i{background:repeating-conic-gradient(from 0deg,rgba(255,224,160,
 .nearfx i:nth-child(4n){background:linear-gradient(135deg,#f3e3b0,#c78f52);opacity:.45}
 @keyframes petal{0%{transform:translate3d(0,0,0) rotate(0deg)}25%{transform:translate3d(18px,27vh,0) rotate(140deg)}50%{transform:translate3d(-12px,54vh,0) rotate(250deg)}
   75%{transform:translate3d(14px,81vh,0) rotate(390deg)}100%{transform:translate3d(-6px,110vh,0) rotate(520deg)}}
-.app.lowfx #duo,.app.lowfx .nearfx{translate:none}
+.app.lowfx #duo,.app.lowfx #bslot,.app.lowfx .nearfx{translate:none}
 .app.lowfx .nearfx{display:none}
-@media (prefers-reduced-motion:reduce){#duo,.nearfx{translate:none}.nearfx{display:none}}
+@media (prefers-reduced-motion:reduce){#duo,#bslot,.nearfx{translate:none}.nearfx{display:none}}
 
 /* контурный свет на шерсти: цвет и сила зависят от погоды, луны и времени суток, переходят за 3 с */
 @property --rimo{syntax:"<number>";inherits:true;initial-value:.3}
@@ -2733,11 +2734,11 @@ body.day #skyPrint.dew{color:#123d5c}
   left:0;
   bottom:18px;
   width:max-content;
-  min-width:5.2em;
-  max-width:min(60vw,100%);
-  --pad:9px 16px;
+  min-width:4.6em;
+  max-width:min(56vw,100%);
+  --pad:6px 12px;
   color:#f3e3b0;
-  font:600 clamp(15px,4.11vw,16px)/1.25 var(--ui);
+  font:600 clamp(15px,2.1vw,16px)/1.2 var(--ui);
   text-align:center;
   text-shadow:0 1px 2px #160c21;
   transform-origin:var(--tip-x) calc(100% + var(--tail));
@@ -2747,17 +2748,17 @@ body.day #skyPrint.dew{color:#123d5c}
 #bubble[data-type=thought],#bubble[data-type=whisper] {
   --edge:rgba(221,210,255,.62);
   color:#d7cff7;
-  --pad:17px 20px;
-  min-width:7em;
+  --pad:14px 16px;
+  min-width:6em;
 }
 #bubble[data-type=whisper] {
-  --pad:1px 5px;
-  font-size:clamp(15px,2vw,16px);
+  --pad:0 2px;
+  font-size:15px;
   color:rgba(225,219,255,.92);
   text-shadow:0 0 .45px #10071f,0 0 .5px #10071f,0 0 1px #110923,
     0 1px 2px #110923,0 0 3px #110923,0 0 5px #160c27,0 0 9px #160c27;
 }
-@media(min-width:760px){#bubble {font-size:18px;max-width:min(28ch,100%)}}
+@media(min-width:760px){#bubble {max-width:min(26ch,100%)}}
 .bform { position:relative; padding:var(--pad); transform-origin:var(--tip-x) calc(100% + var(--tail)) }
 #bubble .bt,.bline { display:block }
 #bubble .bt { position:relative }
@@ -2803,14 +2804,15 @@ body.day #skyPrint.dew{color:#123d5c}
 .btrail i:nth-child(2){width:7px;height:7px;left:calc(var(--bend) * .55 - 3.5px);top:13px}
 .btrail i:nth-child(3){width:4px;height:4px;left:calc(var(--bend) - 2px);top:23px}
 #bubble[data-type=whisper] .btrail {opacity:.78;transform:scale(.8);transform-origin:top}
-#bubble .qchips {flex-wrap:nowrap;gap:4px;margin:6px -9px 0}
+#bubble .qchips {flex-wrap:nowrap;gap:4px;margin:4px -6px 0}
 #bubble .qchip {min-width:44px;min-height:44px;padding:4px 7px;font:600 13px/1.15 var(--ui)}
-#bubble.question {--pad:6px 14px}
+#bubble.question {--pad:5px 11px}
 @media(max-width:359px){
-  #bubble.question .bline {margin-inline:-7px}
+  #bubble.question {max-width:60vw}
+  #bubble.question .bline {margin-inline:-4px}
 }
 @media(max-height:620px){
-  #bubble.question {--pad:4px 14px;line-height:1.1}
+  #bubble.question {--pad:4px 11px;line-height:1.1}
   #bubble .qchips {margin-top:2px}
 }
 #duo .pet .nm {transition:opacity .2s}
@@ -4946,15 +4948,24 @@ function placeBubble(){
   const dir=side==="lapula" ? 1 : side==="alisa" ? -1 : 0;
   const shoulder=Math.min(92,face.width*.46);
   const aim=target+dir*shoulder;
-  const top=Math.max($(".hud").getBoundingClientRect().bottom+4,sr.bottom-9-h);
+  // The slot and heads already share the same translation. Allow a full tilt
+  // reversal against the fixed HUD (2 × 10 × .42) and the slower moon
+  // (2 × 16 × (.62 - .08)) without measuring the scene on every frame.
+  const moving=!reduced() && !glassOff();
+  const top=Math.max($(".hud").getBoundingClientRect().bottom+(moving ? 10 : 4),sr.bottom-9-h);
   const tail=type==="speech" ? Math.max(12,Math.min(26,(face.top-top-h)*.54)) : 0;
   const bound=x=>Math.max(1,Math.min(sr.width-w-1,x));
   let left=bound(target+dir*Math.max(18,shoulder+28-w/2)-w/2);
   const moon=$("#moon").getBoundingClientRect();
-  if(moon.width && moon.bottom>top-6 && moon.top<top+h+tail+4){
-    const before=moon.left-sr.left-w-9, after=moon.right-sr.left+9;
+  const gap=moving ? 20 : 9;
+  if(moon.width && moon.bottom>top-9 && moon.top<top+h+tail+9){
+    const before=moon.left-sr.left-w-gap, after=moon.right-sr.left+gap;
     if(left>before && left<after){
-      left=bound(before>=0 && (after+w>sr.width || left-before<after-left) ? before : after);
+      // On short screens neither side may fit the full margin. Keep the
+      // better clearance instead of jumping to the far edge under the moon.
+      const roomLeft=before, roomRight=sr.width-w-after;
+      const useLeft=roomLeft<0 || roomRight<0 ? roomLeft>=roomRight : left-before<after-left;
+      left=bound(useLeft ? before : after);
     }
   }
   const bend=-dir*Math.min(15,face.width*.13);
