@@ -8,6 +8,9 @@ src = read_source()
 photos = (here / "photos.js").read_text(encoding="utf-8")
 assert src.count("/*PHOTO_DATA*/") == 1, "в исходнике должна быть ровно одна метка /*PHOTO_DATA*/"
 out = src.replace("/*PHOTO_DATA*/", photos).replace("/*FRAME_METER*/", (here.parent / "shared/frame-meter.js").read_text(encoding="utf-8"))
+font = (here / "fonts/Irch-Regular.ttf").read_bytes()
+assert out.count("/*IRCH_FONT*/") == 1
+out = out.replace("/*IRCH_FONT*/", "data:font/ttf;base64," + base64.b64encode(font).decode("ascii"))
 shared = here.parent / "shared"
 cats = [shared / "cat-plush.js", shared / "cat-canvas.js"]
 out = out.replace("/*CAT_PLUSH*/", "\n".join(f.read_text(encoding="utf-8") for f in cats))

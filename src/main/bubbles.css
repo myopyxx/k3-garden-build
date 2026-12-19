@@ -1,3 +1,8 @@
+@font-face {
+  font-family:Irch;
+  src:url("/*IRCH_FONT*/") format("truetype");
+  font-style:normal;font-weight:400;font-display:swap;
+}
 /* One glass layer. The fill and the rim share the same outline, including the tail. */
 #bubble {
   --edge:rgba(222,198,248,.52);
@@ -9,11 +14,11 @@
   left:0;
   bottom:18px;
   width:max-content;
-  min-width:5.2em;
-  max-width:min(60vw,100%);
-  --pad:9px 16px;
+  min-width:66px;
+  max-width:min(56vw,100%);
+  --pad:8px 18px;
   color:#f3e3b0;
-  font:600 clamp(15px,4.11vw,16px)/1.25 var(--ui);
+  font:400 clamp(22px,6.1vw,24px)/1 Irch,var(--ui);
   text-align:center;
   text-shadow:0 1px 2px #160c21;
   transform-origin:var(--tip-x) calc(100% + var(--tail));
@@ -22,22 +27,23 @@
 #bubble[data-side=alisa] { --edge:rgba(245,200,76,.55); --veil:rgba(17,9,30,.66) }
 #bubble[data-type=thought],#bubble[data-type=whisper] {
   --edge:rgba(221,210,255,.62);
-  color:#d7cff7;
-  --pad:17px 20px;
-  min-width:7em;
+  color:#e5dcff;
+  --pad:18px 30px;
+  min-width:92px;
 }
 #bubble[data-type=whisper] {
-  --pad:1px 5px;
-  font-size:clamp(15px,2vw,16px);
-  color:rgba(225,219,255,.92);
-  text-shadow:0 0 .45px #10071f,0 0 .5px #10071f,0 0 1px #110923,
+  --pad:3px 4px 12px;
+  font-size:19px;
+  color:rgba(231,227,255,.85);
+  text-shadow:.6px 0 0 #10071f,-.6px 0 0 #10071f,0 .6px 0 #10071f,0 -.6px 0 #10071f,
+    0 0 .45px #10071f,0 0 .5px #10071f,0 0 1px #110923,
     0 1px 2px #110923,0 0 3px #110923,0 0 5px #160c27,0 0 9px #160c27;
 }
-@media(min-width:760px){#bubble {font-size:18px;max-width:min(28ch,100%)}}
+@media(min-width:760px){#bubble {max-width:min(310px,100%)}}
 .bform { position:relative; padding:var(--pad); transform-origin:var(--tip-x) calc(100% + var(--tail)) }
 #bubble .bt,.bline { display:block }
 #bubble .bt { position:relative }
-.bline { overflow-wrap:anywhere }
+.bline { overflow-wrap:anywhere;-webkit-text-stroke:.22px currentColor }
 .bline .w {display:inline-block;max-width:100%}
 .bline .syllable {display:inline-block;max-width:100%}
 .bline .syllable .w {display:inline}
@@ -66,8 +72,21 @@
 @media(prefers-reduced-transparency:reduce){
   .bglass {background:#281c36;-webkit-backdrop-filter:none;backdrop-filter:none}
 }
-#bubble[data-type=whisper] :is(.brim,.bglass),#bubble[data-type=speech] .btrail {display:none}
-#bubble[data-type=whisper] .bglass {-webkit-backdrop-filter:none;backdrop-filter:none}
+#bubble:is([data-type=whisper],[data-type=sleep]) :is(.brim,.bglass),
+#bubble:is([data-type=speech],[data-type=exclamation],[data-type=sleep]) .btrail {display:none}
+#bubble[data-type=sleep] {
+  --pad:0;min-width:0;font:500 italic 22px/1.1 var(--serif);letter-spacing:.1em;
+  color:#dfd6ff;text-shadow:0 1px 3px #160c21,0 1px 6px #160c21;
+}
+#bubble[data-type=exclamation] {--edge:#ffd697}
+#bubble[data-type=exclamation].pop .bform {animation:bubbleSpring .4s var(--spring-pop) backwards,bubbleShake .32s .4s ease-out}
+@keyframes bubbleShake {
+  0%,100% {transform:translateX(0)}
+  24% {transform:translateX(-2px) rotate(-1.5deg)}
+  55% {transform:translateX(2px) rotate(1deg)}
+  80% {transform:translateX(-1px)}
+}
+#bubble:is([data-type=whisper],[data-type=sleep]) .bglass {-webkit-backdrop-filter:none;backdrop-filter:none}
 .btrail {position:absolute;left:var(--tip-x);top:100%}
 .btrail i {
   position:absolute;
@@ -79,14 +98,15 @@
 .btrail i:nth-child(2){width:7px;height:7px;left:calc(var(--bend) * .55 - 3.5px);top:13px}
 .btrail i:nth-child(3){width:4px;height:4px;left:calc(var(--bend) - 2px);top:23px}
 #bubble[data-type=whisper] .btrail {opacity:.78;transform:scale(.8);transform-origin:top}
-#bubble .qchips {flex-wrap:nowrap;gap:4px;margin:6px -9px 0}
-#bubble .qchip {min-width:44px;min-height:44px;padding:4px 7px;font:600 13px/1.15 var(--ui)}
-#bubble.question {--pad:6px 14px}
+#bubble .qchips {flex-wrap:nowrap;gap:4px;margin:4px -6px 0}
+#bubble .qchip {min-width:44px;min-height:44px;padding:4px 7px;font:400 19px/1 Irch,var(--ui);-webkit-text-stroke:.2px currentColor}
+#bubble.question {--pad:5px 11px;font-size:21px}
 @media(max-width:359px){
-  #bubble.question .bline {margin-inline:-7px}
+  #bubble.question {max-width:60vw}
+  #bubble.question .bline {margin-inline:-4px}
 }
 @media(max-height:620px){
-  #bubble.question {--pad:4px 14px;line-height:1.1}
+  #bubble.question {--pad:4px 11px;font-size:18px;line-height:1.04}
   #bubble .qchips {margin-top:2px}
 }
 #duo .pet .nm {transition:opacity .2s}

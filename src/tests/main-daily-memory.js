@@ -20,7 +20,10 @@ assert.equal(await completed.locator('svg').count(), 0);
 assert.equal(await completed.evaluate(element => getComputedStyle(element).backgroundColor), 'rgba(0, 0, 0, 0)');
 await p.evaluate(()=>{S.owned.bow=true;putOn('l','bow',true);applyLook();save();openDiary();});assert(await p.getByText('Когда на Лапуле бантик',{exact:false}).count());await p.evaluate(()=>{closeSheet();$('#miniPlayer').click();});
 await p.locator('.mb-crank').press('ArrowRight');assert.equal(await p.evaluate(()=>!!S.concertMemory),false);await p.locator('.mb-crank').press('ArrowRight');assert.equal(await p.evaluate(()=>!!S.concertMemory),true);assert(await p.evaluate(()=>app.classList.contains('memory-concert')));
-await p.waitForTimeout(6200);assert.equal(await p.evaluate(()=>app.classList.contains('memory-concert')),false);
+await p.waitForTimeout(6200);
+await p.evaluate(()=>paintDailyRequest());
+assert(await completed.isHidden(), "Completed request must stay dismissed after repaint");
+assert.equal(await p.evaluate(()=>app.classList.contains('memory-concert')),false);
 await p.reload();await p.click('#btnStart');await p.evaluate(()=>openDiary());assert(await p.getByText('За левым ухом лучше. Запомни.',{exact:true}).count());const replay = p.getByRole('button', {name:'Концерт для двоих Послушать снова'});
 const spacing = await replay.evaluate(button => {
   const rect = button.getBoundingClientRect();
