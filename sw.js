@@ -22,6 +22,10 @@ self.addEventListener("activate", e => {
   );
 });
 
+function notifyNet(offline) {
+  self.clients.matchAll({ type: "window" }).then(cs => cs.forEach(c => c.postMessage({ type: "net-status", offline })));
+}
+
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
@@ -30,12 +34,16 @@ self.addEventListener("fetch", e => {
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(cached => {
       const net = fetch(req).then(res => {
+        notifyNet(false);
         if (res && res.ok && res.type === "basic") {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(req, copy));
         }
         return res;
-      }).catch(() => cached);
+      }).catch(() => {
+        notifyNet(true);
+        return cached;
+      });
       if (cached) {
         e.waitUntil(net);
         return cached;
