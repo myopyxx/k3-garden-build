@@ -319,7 +319,7 @@ body.day .sparkle{display:block}
 .ticket{position:relative;margin-bottom:14px;text-align:center;animation:popIn .8s var(--spring-pop);filter:drop-shadow(0 18px 26px rgba(0,0,0,.4));--tk:linear-gradient(160deg,#2a1830,#140c1a)}
 /* билет из двух частей: основа и отрывной корешок. Полукруглые вырезы по бокам сделаны маской, между частями пунктир */
 .ticket .tk-main,.ticket .tk-stub{position:relative;overflow:hidden;background:var(--tk);box-shadow:inset 0 0 0 1.5px rgba(245,200,76,.55),inset 0 0 40px rgba(245,200,76,.08)}
-.ticket .tk-main{padding:26px 20px 20px;border-radius:24px 24px 6px 6px;
+.ticket .tk-main{padding:26px 20px 36px;border-radius:24px 24px 6px 6px;
   -webkit-mask:radial-gradient(circle 10px at 0 100%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% 100%,#0000 96%,#000) right/51% 100% no-repeat;
   mask:radial-gradient(circle 10px at 0 100%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% 100%,#0000 96%,#000) right/51% 100% no-repeat}
 .ticket .tk-stub{padding:16px 20px 20px;border-radius:6px 6px 24px 24px;transform-origin:0 0;
@@ -755,6 +755,7 @@ body.day .moon .shade{opacity:0}
 .crest .e{font-size:30px}
 .crest b{font:600 11.5px/1 var(--ui)}
 .crest span{font-size:9px;color:var(--muted)}
+.crest .hrt{font-size:26px;line-height:1}
 .crest[aria-checked="true"]{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px var(--c),0 0 26px -8px var(--c)}
 .crest[aria-checked="true"]::after{content:"";position:absolute;top:10px;right:10px;width:18px;height:18px;border-radius:9px;background:var(--c) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 12.5l4 4L18 8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/12px no-repeat}
 .crest.pressed{transform:scale(.95);transition-duration:70ms}
@@ -1471,7 +1472,7 @@ html,body{background:#0f0a17}
 .awseg .segind{position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 8px)/3);border-radius:21px;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.09));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 12px rgba(0,0,0,.2);translate:calc(var(--si)*100%) 0;transition:translate .44s var(--spring-glass)}
 .awhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 4px;margin-bottom:6px}
-.awhead b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:400 27px/1.1 var(--script);color:var(--ink);text-shadow:0 0 16px rgba(243,227,176,.25)}
+.awhead b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:.16em .24em .14em;margin:-.16em -.24em -.14em;font:400 27px/1.1 var(--script);color:var(--ink);text-shadow:0 0 16px rgba(243,227,176,.25)}
 .awhead span{font:600 11px/1 var(--ui);color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
 .starmap{position:relative;height:300px;margin:6px 22px 20px;touch-action:pan-y}
 .starmap.in{animation:conIn .5s var(--spring-glass) backwards}
@@ -1857,7 +1858,7 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
   background:radial-gradient(circle at 35% 30%,#fff3c4,#f5c84c 55%,#b8862a);box-shadow:0 3px 10px rgba(0,0,0,.45),0 0 0 4px rgba(245,200,76,.18);font-size:14px;line-height:1}
 .ticket.live:not(.drag) .tknob{animation:knobHint 2.2s ease-in-out 1s infinite}
 @keyframes knobHint{0%,60%,100%{translate:0}75%{translate:16px}}
-.tear-hint{position:absolute;left:0;right:0;top:-44px;text-align:center;font-size:11px;color:var(--muted);pointer-events:none;transition:opacity .3s}
+.tear-hint{position:absolute;left:0;right:0;top:-34px;text-align:center;font-size:11px;color:var(--muted);pointer-events:none;transition:opacity .3s}
 .ticket.drag .tear-hint,.ticket.torn .tear-hint{opacity:0}
 .ticket.torn .tear-track{display:none}
 @media (prefers-reduced-motion:reduce){.ticket.live:not(.drag) .tknob{animation:none}.ticket.live .tk-stub,.ticket.torn .tk-stub{transition:none}}
@@ -3232,7 +3233,7 @@ function hud(animate){
 const ACH = [
   {id:"pet1",  e:"🐾", t:"Первое мурр",       s:"погладить котика",                ok:()=>S.pets>=1},
   {id:"both",  e:"💞", t:"Без любимчиков",    s:"погладить и Алису, и Лапулю",     ok:()=>S.petA>0&&S.petL>0},
-  {id:"pet100",e:"🫶", t:"Ручные вампирши",   s:"100 поглаживаний",                ok:()=>S.pets>=100, p:()=>[S.pets, 100]},
+  {id:"pet100",e:"😻", t:"Ручные вампирши",   s:"100 поглаживаний",                ok:()=>S.pets>=100, p:()=>[S.pets, 100]},
   {id:"hunt",  e:"🌙", t:"Охотница",          s:"три звезды в «Ночной охоте»",     ok:()=>runS(1)>=3},
   {id:"ring",  e:"💍", t:"Можно на солнце",   s:"получить кольцо дневного света",  ok:()=>runS(2)>=1},
   {id:"astral",e:"🔦", t:"Не испугалась",     s:"пройти «Астрал»",                 ok:()=>runS(3)>=1},
@@ -4052,7 +4053,7 @@ function openSettings(){
     const crests = document.createElement("div"); crests.className = "crests"; crests.setAttribute("role","radiogroup"); crests.setAttribute("aria-label","Команда");
     TEAMS.forEach(t => {
       const c = document.createElement("button"); c.className = "crest"; c.setAttribute("role","radio"); c.style.setProperty("--c", t.c);
-      c.innerHTML = '<span class="hrt" aria-hidden="true">💗</span><b></b><span></span>'; c.style.setProperty("--h", t.h); c.querySelector("b").textContent = t.t; c.querySelector("span:last-child").textContent = t.s;
+      c.innerHTML = '<span class="e hrt" aria-hidden="true"></span><b></b><span></span>'; c.style.setProperty("--h", t.h); c.querySelector(".hrt").textContent = t.e; c.querySelector("b").textContent = t.t; c.querySelector("span:last-child").textContent = t.s;
       c.setAttribute("aria-checked", S.team === t.id);
       c.onclick = () => { S.team = t.id; S.teamPicked = 1; save(); applyLook(); crests.querySelectorAll(".crest").forEach(x => x.setAttribute("aria-checked", x === c)); snd.toggle(true); haptic(10);
         if (!reduced()) c.animate([{transform:"scale(.92)"},{transform:"scale(1)"}], {duration:700, easing:springPop()}); };
