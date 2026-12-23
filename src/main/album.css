@@ -36,6 +36,7 @@
   transform:translateX(-120%);animation:albSheen 6s ease-in-out infinite}
 @keyframes albSheen{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
 
+.alb-bento .pola .c{display:none}
 .bento-num{position:absolute;top:10px;left:10px;z-index:3;padding:4px 8px;border-radius:999px;
   font:700 9.5px/1 var(--ui);letter-spacing:.1em;color:rgba(255,248,235,.88);
   background:rgba(14,8,24,.56);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -56,7 +57,7 @@
   background:rgba(14,8,24,.76);border:1px solid rgba(243,227,176,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   text-align:center;font:600 10px/1.2 var(--ui);color:#f3e3b0}
 
-.pola .drtag{position:absolute;top:10px;right:10px;z-index:4;padding:4px 9px 4px 20px;border-radius:999px;
+.pola .drtag{position:absolute;bottom:42px;left:50%;z-index:4;transform:translateX(-50%);padding:4px 9px 4px 20px;border-radius:999px;
   white-space:nowrap;font:600 8.5px/1 var(--ui);letter-spacing:.08em;text-transform:uppercase;color:#ffd9dc;
   background:rgba(56,8,18,.9);border:1px solid rgba(255,100,120,.28);box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .pola .drtag::before{content:"";position:absolute;left:8px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;
