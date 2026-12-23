@@ -10,7 +10,7 @@ def read_source():
         raise ValueError("Expected one /*garden:levels*/")
     html = html.replace("/*garden:levels*/", levels)
     for name in ("far.svg", "mid.svg", "near.svg", "garden.js", "garden.css", "home.js", "home.css", "bubbles.js", "bubbles.css", "duet.css", "duet.js",
-                 "crossing.js", "keepsakes.css", "postcard-art.js", "keepsakes.js", "desktop.css", "desktop.js", "transfer.js", "transfer-ui.js"):
+                 "crossing.js", "keepsakes.css", "postcard-art.js", "keepsakes.js", "album.css", "album.js", "desktop.css", "desktop.js", "transfer.js", "transfer-ui.js"):
         marker = f"<!--garden:{name}-->" if name.endswith(".svg") else f"/*garden:{name}*/"
         if html.count(marker) != 1:
             raise ValueError(f"Expected one {marker}")

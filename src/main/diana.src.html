@@ -269,35 +269,7 @@ body.day .sparkle{display:block}
 .ep .lock .e{font-size:13px}
 
 /* ---------- альбом ---------- */
-.polas{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.pola{position:relative;background:linear-gradient(160deg,rgba(255,255,255,.15),rgba(255,255,255,.04));color:var(--ink);padding:8px 8px 12px;border-radius:20px;border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 30px rgba(6,3,14,.38);transition:transform .45s var(--spring-pop),border-color .25s;cursor:pointer;margin:0;animation:polaIn .7s var(--spring-pop) backwards}
-@keyframes polaIn{from{opacity:0;transform:translateY(22px) scale(.92)}}
-.pola.pressed{transform:scale(.96);transition-duration:80ms}
-.pola .ph{position:relative;aspect-ratio:1;border-radius:14px;background:linear-gradient(135deg,#c98d93,#6d5a86);overflow:hidden;display:grid;place-items:center;color:#fff;text-align:center;font-size:10.5px;padding:8px}
-.pola .ph.has{padding:0}
-.pola .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.pola .ph.lock{background:#241d2d;color:#b8aab4}
-.pola .ph.lock .e{display:block;font-size:30px;margin-bottom:6px;filter:grayscale(1)}
-.pola .c{font:italic 600 18px/1.12 var(--serif);text-align:center;margin-top:8px;color:var(--ink);text-shadow:0 1px 6px rgba(0,0,0,.35)}
-.pola .mcount{position:absolute;top:7px;right:7px;z-index:2;padding:3px 8px;border-radius:999px;font:600 10px/1.2 var(--ui);color:#fff;background:rgba(16,10,28,.58);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.alb-seg{max-width:340px;margin:0 auto 12px}
-.alb-pane{display:none}
-.alb-pane.on{display:block;animation:vin .35s var(--spring-soft)}
-.alb-wheel{display:flex;align-items:center;gap:14px;overflow-x:auto;overflow-y:visible;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none;perspective:900px;padding:16px max(18px,calc(50% - 115px)) 24px;margin:0 -16px}
-.alb-wheel::-webkit-scrollbar{display:none}
-.alb-wheel .pola{flex:0 0 min(64vw,230px);scroll-snap-align:center;transform-style:preserve-3d;will-change:transform,opacity;
-  background:linear-gradient(160deg,rgba(68,44,88,.72),rgba(24,15,38,.9));border:1px solid rgba(243,227,176,.2);
-  box-shadow:inset 0 1px 0 rgba(255,244,220,.26),0 14px 30px rgba(6,3,14,.45)}
-.alb-wheel .pola.active{border-color:rgba(243,227,176,.52);box-shadow:inset 0 1px 0 rgba(255,244,220,.42),0 18px 38px rgba(6,3,14,.55),0 0 26px rgba(243,227,176,.14)}
-.alb-dots{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:4px}
-.alb-dots button{width:7px;height:7px;border-radius:999px;background:rgba(243,227,176,.26);transition:width .35s var(--spring-pop),background .25s;padding:0;border:0}
-.alb-dots button.on{width:20px;background:linear-gradient(90deg,#f3e3b0,#ff9aa8)}
-.viewer{position:absolute;inset:0;z-index:60;display:none;place-items:center;padding:24px;background:rgba(6,4,12,.6);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
-.viewer.on{display:grid;animation:fadeIn .35s ease-out}
-@keyframes fadeIn{from{opacity:0}}
-.viewer .pola{width:100%;max-width:360px;animation:popIn .8s var(--spring-pop);opacity:1;background:linear-gradient(160deg,rgba(46,30,62,.92),rgba(24,16,38,.96))}
-.viewer .pola .c{font-size:24px}
-@keyframes popIn{from{transform:scale(.6) rotate(-6deg);opacity:0}}
+/*garden:album.css*/
 
 /* ---------- списки ---------- */
 .group{border-radius:24px;overflow:hidden;margin-bottom:18px;background:var(--fill)}
@@ -753,28 +725,6 @@ body.day .moon .shade{opacity:0}
 .hang .pin{position:absolute;left:50%;top:-16px;width:10px;height:24px;margin-left:-5px;border-radius:2px;z-index:2;background:linear-gradient(90deg,#9a6e48,#d9b088 50%,#9a6e48);box-shadow:0 2px 3px rgba(0,0,0,.45)}
 .hang .pola{animation:none;transform:none!important}
 .hang .pola.pressed{transform:scale(.96)!important}
-.pola .ph.dev{position:relative;padding:0;background:#e9e0d6}
-.pola .ph.dev img{filter:blur(12px) saturate(.5) brightness(1.08);transform:scale(1.18)}
-.pola .ph.dev .milk{position:absolute;inset:0;background:#efe6dc;opacity:var(--milk,.9)}
-.pola .ph.dev .need{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:600 10px/1 var(--ui);color:#6b5a6e}
-/* проявочная */
-.pola.darkroom{position:relative;box-shadow:0 16px 34px rgba(0,0,0,.5),0 0 0 1px rgba(255,60,70,.18),0 0 38px rgba(255,40,60,.38)}
-.pola.darkroom .ph.dev img{filter:blur(var(--blur,12px)) saturate(.6) brightness(1.05)}
-.pola.darkroom .ph.dev .milk{opacity:var(--milk,.8);background:#f1e2dc}
-.pola.darkroom .ph.dev::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:multiply;background:radial-gradient(circle at 50% 28%,rgba(255,110,110,.38),rgba(170,10,30,.5))}
-.pola.darkroom .ph.dev::before{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:60%;z-index:2;pointer-events:none;
-  background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,230,230,.22),rgba(255,255,255,0));animation:trayWave 5.5s ease-in-out infinite}
-@keyframes trayWave{0%{transform:translateX(0)}60%,100%{transform:translateX(330%)}}
-.pola.darkroom .ph.dev .need{z-index:3;color:#ffe3e6;font-size:10.5px;text-shadow:0 1px 6px rgba(110,0,16,.8)}
-.pola .drtag{position:absolute;bottom:-9px;left:50%;z-index:4;transform:translateX(-50%);padding:4px 9px 4px 20px;border-radius:999px;white-space:nowrap;
-  font:600 8.5px/1 var(--ui);letter-spacing:.1em;text-transform:uppercase;color:#ffd9dc;background:rgba(60,8,16,.92);box-shadow:0 4px 10px rgba(0,0,0,.35)}
-.pola .drtag::before{content:"";position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#ff3b4e;box-shadow:0 0 8px 2px rgba(255,40,60,.8);animation:drLamp 2.4s ease-in-out infinite}
-@keyframes drLamp{50%{opacity:.55;box-shadow:0 0 4px 1px rgba(255,40,60,.5)}}
-@media (prefers-reduced-motion:reduce){.pola.darkroom .ph.dev::before{display:none}}
-.pola.developing .ph img{animation:develop 2.6s cubic-bezier(.2,.7,.2,1) forwards}
-.pola.developing .ph .milk,.pola.developing .ph .need{animation:milkOff 2.2s ease forwards}
-@keyframes develop{from{filter:blur(12px) saturate(.5) brightness(1.08);transform:scale(1.18)}to{filter:blur(0) saturate(1) brightness(1);transform:scale(1)}}
-@keyframes milkOff{to{opacity:0}}
 
 /* награды: медали */
 .trophy{display:flex;align-items:center;justify-content:center;gap:28px;margin:4px 0 26px}
@@ -2310,8 +2260,15 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
               <span class="arena-film-copy"><strong>После последнего боя</strong><small></small></span>
             </button>
           </div>
-          <div class="alb-wheel" id="polas" aria-label="Колесо снимков"></div>
-          <div class="alb-dots" id="albDots" aria-hidden="true"></div>
+          <div class="alb-stage" id="albStage">
+            <div class="alb-meta">
+              <span class="alb-kicker" id="albKicker">КАДР 01 / 06</span>
+              <div class="alb-title" id="albTitle"></div>
+              <span class="alb-badge" id="albBadge"></span>
+            </div>
+            <div class="alb-wheel" id="polas" aria-label="Колесо снимков"></div>
+            <div class="alb-strip" id="albStrip" aria-label="Миниатюры снимков"></div>
+          </div>
         </div>
         <div class="alb-pane" data-alb="prints">
           <div id="albumPrints" hidden></div>
@@ -4527,206 +4484,8 @@ function openEpisode(L){
   }, null, {medium: innerHeight >= 780 && !perksFor(L.n).length});
 }
 
-/* ---------- альбом: гирлянда ---------- */
-function polaroid(ph, state, have){
-  const f = document.createElement("figure"); f.className = "pola";
-  const d = document.createElement("div"); d.className = "ph";
-  if (state === "dev"){
-    d.classList.add("dev");
-    if (ph.src){ const im = document.createElement("img"); im.decoding = "async"; im.loading = "lazy"; im.src = ph.src; im.alt = ""; d.appendChild(im); }
-    const milk = document.createElement("span"); milk.className = "milk"; milk.style.setProperty("--milk", (.95 - .4*Math.min(1, have/ph.need)).toFixed(2)); d.appendChild(milk);
-    const n = document.createElement("span"); n.className = "need num"; n.textContent = "★ " + have + " / " + ph.need; d.appendChild(n);
-  } else if (ph.src){ d.classList.add("has"); const im = document.createElement("img"); im.decoding = "async"; im.loading = "lazy"; im.src = ph.src; im.alt = ph.caption; im.onerror = () => { d.classList.remove("has"); d.textContent = "фото не нашлось"; }; d.appendChild(im); }
-  else d.textContent = "сюда фото";
-  const c = document.createElement("figcaption"); c.className = "c"; c.textContent = ph.nocap ? "" : ph.caption;
-  f.append(d, c); return f;
-}
-/* проявочная: следующий закрытый снимок лежит под красным светом и проясняется с каждой звездой от прошлого порога до своего */
-const drBlur = k => 11 - 8.5*k, drMilk = k => .55 - .4*k;
-function darkroom(f, ph, idx, have){
-  const prev = idx ? CONFIG.photos[idx - 1].need : 0, span = Math.max(1, ph.need - prev), k = Math.max(0, Math.min(1, (have - prev)/span)), left = ph.need - have;
-  f.classList.add("darkroom"); f.style.setProperty("--blur", drBlur(k).toFixed(1) + "px"); f.style.setProperty("--milk", drMilk(k).toFixed(2));
-  const n = f.querySelector(".need"); if (n) n.textContent = `ещё ${left} ${plural(left, "звезда", "звезды", "звёзд")}`;
-  const tag = document.createElement("span"); tag.className = "drtag"; tag.textContent = "проявляется"; f.appendChild(tag);
-  /* если со времени прошлого взгляда добавились звёзды, снимок проявляется на глазах */
-  const seen = S.darkSeen && S.darkSeen.i === idx ? S.darkSeen.have : have;
-  if (seen < have && !reduced()){
-    const k0 = Math.max(0, Math.min(1, (seen - prev)/span)), im = f.querySelector(".ph img"), mk = f.querySelector(".milk");
-    setTimeout(() => { if (!f.isConnected) return; shutterSnd(true); haptic(10);
-      if (im) im.animate([{filter: `blur(${drBlur(k0).toFixed(1)}px) saturate(.6) brightness(1.05)`}, {filter: `blur(${drBlur(k).toFixed(1)}px) saturate(.6) brightness(1.05)`}], {duration: 2200, easing: "cubic-bezier(.3,.6,.2,1)"});
-      if (mk) mk.animate([{opacity: drMilk(k0)}, {opacity: drMilk(k)}], {duration: 2200, easing: "ease-out"}); }, 600);
-  }
-  S.darkSeen = {i: idx, have}; save();
-}
-/* новый снимок проявляют руками: трут слой проявителя, пока не откроется 55 % кадра. Под слоем снимок сначала в сепии и набирает цвет.
-   На пороге вспышка и пружинная отдача. С клавиатуры хватает Enter */
-function scratchDevelop(f, ph, backs, onDone){
-  const dev = f.querySelector(".ph.dev"); if (!dev) return onDone();
-  f.classList.add("scratch"); const im = dev.querySelector("img"); if (im) im.alt = "";
-  const tag = document.createElement("span"); tag.className = "drtag"; tag.textContent = "потри снимок"; f.appendChild(tag);
-  f.setAttribute("aria-label", "Снимок готов. Потри его пальцем или нажми Enter, чтобы проявить");
-  const c = document.createElement("canvas"); c.className = "scratch-layer"; dev.appendChild(c);
-  const r0 = dev.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(r0.width) || 140, H = Math.round(r0.height) || W;   /* если альбом ещё не на экране, берём обычный размер карточки */
-  c.width = W*dpr; c.height = H*dpr; const g = c.getContext("2d"); g.scale(dpr, dpr);
-  /* проявитель: непрозрачная розовая бумага под красной лампой, с разводами */
-  g.fillStyle = "#e3c7c5"; g.fillRect(0, 0, W, H);
-  const rg = g.createRadialGradient(W/2, H*.3, 6, W/2, H/2, W*.8); rg.addColorStop(0, "rgba(255,120,120,.5)"); rg.addColorStop(1, "rgba(150,14,34,.78)"); g.fillStyle = rg; g.fillRect(0, 0, W, H);
-  for (let i = 0; i < 14; i++){ const x = Math.random()*W, y = Math.random()*H, r = 10 + Math.random()*26, b = g.createRadialGradient(x, y, 0, x, y, r); b.addColorStop(0, "rgba(255,210,205,.16)"); b.addColorStop(1, "rgba(255,210,205,0)"); g.fillStyle = b; g.fillRect(x - r, y - r, r*2, r*2); }
-  const N = 10, grid = new Uint8Array(N*N), BR = Math.max(16, W*.15); let cleared = 0, lastP = null, rubs = 0, done = false, down = false;
-  const rub = (x, y) => {
-    g.globalCompositeOperation = "destination-out";
-    const br = g.createRadialGradient(x, y, BR*.25, x, y, BR); br.addColorStop(0, "rgba(0,0,0,1)"); br.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = br; g.beginPath(); g.arc(x, y, BR, 0, 6.2832); g.fill();
-    const cx0 = Math.max(0, Math.floor((x - BR*.7)/W*N)), cx1 = Math.min(N - 1, Math.floor((x + BR*.7)/W*N)), cy0 = Math.max(0, Math.floor((y - BR*.7)/H*N)), cy1 = Math.min(N - 1, Math.floor((y + BR*.7)/H*N));
-    for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) if (!grid[cy*N + cx]){ grid[cy*N + cx] = 1; cleared++; }
-  };
-  const finish = () => { if (done) return; done = true;
-    c.style.pointerEvents = "none"; c.animate([{opacity: 1}, {opacity: 0}], {duration: reduced() ? 1 : 520, easing: "ease-out", fill: "forwards"}).onfinish = () => c.remove();
-    tag.remove(); f.style.setProperty("--sep", 0); f.classList.remove("scratch"); shutterSnd(true); snd.collect(true); haptic([12, 40, 18]);
-    if (!reduced()){ f.classList.add("devflash"); setTimeout(() => f.classList.remove("devflash"), 800); }
-    const [x, y] = centerOf(f); FX.burst(x, y, {emojis: ["✨"], n: 12, size: [12, 20], grav: 120});
-    setTimeout(onDone, 560); };
-  const at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left)/r.width*W, (e.clientY - r.top)/r.height*H]; };
-  const stroke = e => { const [x, y] = at(e);
-    if (lastP){ const d = Math.hypot(x - lastP[0], y - lastP[1]), n = Math.max(1, Math.ceil(d/(BR*.45))); for (let i = 1; i <= n; i++) rub(lastP[0] + (x - lastP[0])*i/n, lastP[1] + (y - lastP[1])*i/n); } else rub(x, y);
-    lastP = [x, y]; const k = cleared/(N*N);
-    f.style.setProperty("--sep", Math.max(0, 1 - k/.55).toFixed(3));
-    if (++rubs % 5 === 0){ snd.tick(Math.min(.97, k/.55)); snd.splash(); haptic(4); }
-    if (k >= .55) finish(); };
-  c.addEventListener("pointerdown", e => { e.stopPropagation(); down = true; lastP = null; try { c.setPointerCapture(e.pointerId); } catch(_){} stroke(e); });
-  c.addEventListener("pointermove", e => { if (down && !done) stroke(e); });
-  ["pointerup", "pointercancel"].forEach(t => c.addEventListener(t, () => { down = false; lastP = null; }));
-  c.addEventListener("click", e => e.stopPropagation());
-  f.onclick = () => { if (!done && !reduced()) tag.animate([{transform: "translateX(-50%) scale(1)"}, {transform: "translateX(-50%) scale(1.14)"}, {transform: "translateX(-50%) scale(1)"}], {duration: 360, easing: "ease-out"}); };
-  f.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); finish(); } };
-}
-let albTab = "photos", wheelRaf = 0;
-function updateWheel(){
-  wheelRaf = 0;
-  const box = $("#polas"); if (!box || !box.clientWidth) return;
-  const cards = [...box.querySelectorAll(".pola")]; if (!cards.length) return;
-  const cx = box.scrollLeft + box.clientWidth/2, step = cards[0].offsetWidth + 14;
-  let best = 0, bd = 1e9;
-  cards.forEach((c, i) => {
-    const cc = c.offsetLeft + c.offsetWidth/2, d = (cc - cx)/step, ad = Math.min(1.6, Math.abs(d));
-    if (ad < bd){ bd = ad; best = i; }
-    const sc = 1 - Math.min(1, ad)*.16, ry = Math.max(-24, Math.min(24, -d*18)), ty = Math.min(1, ad)*12, op = 1 - Math.min(1, ad)*.38;
-    c.style.transform = `translateY(${ty.toFixed(1)}px) scale(${sc.toFixed(3)}) rotateY(${ry.toFixed(1)}deg)`;
-    c.style.opacity = op.toFixed(3);
-  });
-  cards.forEach((c, i) => c.classList.toggle("active", i === best));
-  const dots = $("#albDots"); if (dots) [...dots.children].forEach((b, i) => b.classList.toggle("on", i === best));
-}
-function queueWheel(){ if (!wheelRaf) wheelRaf = requestAnimationFrame(updateWheel); }
-$("#polas")?.addEventListener("scroll", queueWheel, {passive: true});
-$("#polas")?.addEventListener("wheel", e => {
-  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)){ e.preventDefault(); $("#polas").scrollLeft += e.deltaY; }
-}, {passive: false});
-function setAlbTab(id){
-  albTab = id;
-  const seg = $("#albSeg"); if (!seg) return;
-  const btns = [...seg.querySelectorAll("button[data-alb]")], ind = seg.querySelector(".seg-ind");
-  const act = btns.find(b => b.dataset.alb === id) || btns[0];
-  btns.forEach(b => b.setAttribute("aria-selected", b === act));
-  if (ind && act && act.offsetWidth){ ind.style.width = act.offsetWidth + "px"; ind.style.transform = `translateX(${act.offsetLeft - 4}px)`; }
-  document.querySelectorAll("#v-album .alb-pane").forEach(p => p.classList.toggle("on", p.dataset.alb === id));
-  if (id === "photos") requestAnimationFrame(updateWheel);
-}
-$("#albSeg")?.addEventListener("click", e => {
-  const b = e.target.closest("button[data-alb]"); if (!b) return;
-  snd.tap(); haptic(6); setAlbTab(b.dataset.alb);
-});
-addEventListener("resize", () => { if ($("#v-album").classList.contains("on")){ setAlbTab(albTab); updateWheel(); } });
-function renderAlbum(){
-  renderArenaMemory(); renderDiaryCard(); renderSnaps();
-  renderPrintShelf($("#albumPrints"));
-  setAlbTab(albTab);
-  const box = $("#polas"), dots = $("#albDots"); box.innerHTML = ""; if (dots) dots.innerHTML = ""; const have = totalStars();
-  const unlockedNow = CONFIG.photos.filter(p => have >= p.need).length, fresh = [];
-  CONFIG.photos.forEach((ph, idx) => {
-    const open = have >= ph.need, isNew = open && idx >= (S.seenPh || 0);
-    const f = polaroid(ph, open ? (isNew ? "dev" : "open") : "dev", have);
-    if (!open && idx === unlockedNow) darkroom(f, ph, idx, have);
-    if (open && !isNew && ph.more && ph.more.length){
-      const mc = document.createElement("span"); mc.className = "mcount"; mc.textContent = "1/" + (1 + ph.more.length);
-      f.querySelector(".ph")?.appendChild(mc);
-    }
-    f.tabIndex = 0; f.setAttribute("role","button"); f.setAttribute("aria-label", open ? ph.caption : "Снимок проявляется: " + have + " из " + ph.need + " звёзд");
-    const view = () => {
-      if (!f.classList.contains("active")){ f.scrollIntoView({behavior: reduced() ? "auto" : "smooth", inline: "center", block: "nearest"}); snd.tap(); return; }
-      if (!open){ shake(f, 5); snd.wrong(); return; }
-      openViewer(ph);
-    };
-    f.onclick = view;
-    if (isNew) fresh.push({f, ph, backs: [], idx, view});
-    box.appendChild(f);
-    if (dots){ const db = document.createElement("button"); db.type = "button"; db.onclick = () => { f.scrollIntoView({behavior: reduced() ? "auto" : "smooth", inline: "center", block: "nearest"}); snd.tap(); }; dots.appendChild(db); }
-  });
-  requestAnimationFrame(() => {
-    const target = fresh[0]?.f || box.querySelector(".pola");
-    if (target) box.scrollLeft = Math.max(0, target.offsetLeft + target.offsetWidth/2 - box.clientWidth/2);
-    updateWheel();
-  });
-  if (fresh.length){
-    /* проявляют по одному, по порядку: следующий новый снимок ждёт своей очереди */
-    const {f, ph, backs, idx, view} = fresh[0];
-    fresh.slice(1).forEach(x => { const n = x.f.querySelector(".need"); if (n) n.textContent = "следующий"; x.f.onclick = () => shake(x.f, 4); });
-    scratchDevelop(f, ph, backs, () => {
-      S.seenPh = Math.max(S.seenPh || 0, idx + 1); save();
-      if (!f.isConnected) return;
-      const nf = polaroid(ph, "open"); nf.tabIndex = 0; nf.setAttribute("role","button"); nf.setAttribute("aria-label", ph.caption); nf.onclick = view;
-      if (ph.more && ph.more.length){ const mc = document.createElement("span"); mc.className = "mcount"; mc.textContent = "1/" + (1 + ph.more.length); nf.querySelector(".ph")?.appendChild(mc); }
-      f.replaceWith(nf);
-      updateWheel();
-      if (fresh.length > 1) setTimeout(renderAlbum, 500);
-    });
-  }
-}
-
-/* просмотр снимка: если снимков два, они лежат стопкой и перекладываются по касанию */
-function openViewer(ph){
-  const origin = document.activeElement;
-  const v = $("#viewer"); v.innerHTML = "";
-  const list = [ph].concat((ph.more || []).map(src => ({src, caption: "", nocap: true})));
-  const deck = document.createElement("div"); deck.className = "deck";
-  const cards = list.map((p, i) => { const c = polaroid(p, "open"); c.classList.add("card", i ? "under" : "top"); c.style.zIndex = list.length - i; deck.appendChild(c);
-    const ph = c.querySelector(".ph"); if (ph) ph.insertAdjacentHTML("beforeend", '<i class="foil-glare" aria-hidden="true"></i>'); return c; });
-  v.appendChild(deck);
-  /* снимок как настоящая карточка в руке: наклоняется за пальцем, по глянцу скользит блик */
-  if (!reduced()){
-    const tilt = e => { const r = deck.getBoundingClientRect(), nx = Math.max(-1, Math.min(1, ((e.clientX - r.left)/r.width - .5)*2)), ny = Math.max(-1, Math.min(1, ((e.clientY - r.top)/r.height - .5)*2));
-      deck.style.setProperty("--vry", (nx*8).toFixed(2) + "deg"); deck.style.setProperty("--vrx", (-ny*8).toFixed(2) + "deg"); deck.style.setProperty("--vsx", (50 + nx*38).toFixed(1) + "%"); deck.style.setProperty("--vsh", "1");
-      /* голограмма бежит против наклона */
-      deck.style.setProperty("--fx", (50 - nx*35).toFixed(1) + "%"); deck.style.setProperty("--fy", (50 - ny*35).toFixed(1) + "%"); deck.style.setProperty("--fbx", (50 + nx*40).toFixed(1) + "%"); deck.style.setProperty("--fby", (50 + ny*40).toFixed(1) + "%"); deck.style.setProperty("--fo", "1"); };
-    const flat = () => { deck.style.setProperty("--vry", "0deg"); deck.style.setProperty("--vrx", "0deg"); deck.style.setProperty("--vsh", "0"); deck.style.setProperty("--fo", "0"); };
-    v.onpointermove = tilt; v.onpointerdown = tilt; v.onpointerup = flat; v.onpointerleave = flat; v.onpointercancel = flat;
-  }
-  if (list.length > 1){
-    const dots = document.createElement("div"); dots.className = "vdots"; dots.innerHTML = list.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("");
-    const hint = document.createElement("div"); hint.className = "vhint"; hint.textContent = gardenLayout.matches ? "Щёлкни по снимку или нажми пробел" : "коснись снимка";
-    v.append(dots, hint);
-    let cur = 0, busy = false;
-    deck.onclick = e => {
-      e.stopPropagation(); if (busy) return; busy = true;
-      const top = cards[cur]; cur = (cur + 1) % cards.length; const next = cards[cur];
-      hint.classList.add("off"); snd.tap(); haptic(8);
-      top.classList.add("fly");
-      setTimeout(() => {
-        cards.forEach(c => c.style.zIndex = 1); next.style.zIndex = 3; top.style.zIndex = 0;
-        top.classList.remove("fly", "top"); top.classList.add("under"); next.classList.remove("under"); next.classList.add("top");
-        dots.querySelectorAll("i").forEach((d, i) => d.classList.toggle("on", i === cur));
-      }, reduced() ? 0 : 230);
-      setTimeout(() => busy = false, reduced() ? 50 : 620);
-    };
-  }
-  const close = document.createElement("button");
-  close.className = "round viewer-close";
-  close.setAttribute("aria-label","Закрыть фото");
-  close.innerHTML = '✕';
-  v.append(close);
-  if (list.length>1){ deck.tabIndex=0; deck.setAttribute("role","button"); deck.setAttribute("aria-label","Следующий снимок"); }
-  v.classList.add("on"); snd.sheet(true); focusInside(v);
-  v.onclick = () => { v.classList.remove("on"); snd.sheet(false); origin?.focus({preventScroll:true}); };
-}
+/* ---------- альбом ---------- */
+/*garden:album.js*/
 
 /* ---------- награды: медали ---------- */
 function countUp(el, to, ms=900){
