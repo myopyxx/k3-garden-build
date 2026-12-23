@@ -1,11 +1,11 @@
-/* ========== АЛЬБОМ (Editorial Bento Memory Gallery) ========== */
+/* ========== АЛЬБОМ (Editorial Bento + Liquid Glass + Constellations) ========== */
 function polaroid(ph, state, have){
   const f = document.createElement("figure"); f.className = "pola";
   const d = document.createElement("div"); d.className = "ph";
   if (state === "dev"){
     d.classList.add("dev");
     if (ph.src){ const im = document.createElement("img"); im.decoding = "async"; im.loading = "lazy"; im.src = ph.src; im.alt = ""; d.appendChild(im); }
-    const milk = document.createElement("span"); milk.className = "milk"; milk.style.setProperty("--milk", (.95 - .4*Math.min(1, have/ph.need)).toFixed(2)); d.appendChild(milk);
+    const milk = document.createElement("span"); milk.className = "milk"; milk.style.setProperty("--milk", (.88 - .46*Math.min(1, have/Math.max(1, ph.need))).toFixed(2)); d.appendChild(milk);
     const n = document.createElement("span"); n.className = "need num"; n.textContent = "★ " + have + " / " + ph.need; d.appendChild(n);
   } else if (ph.src){
     d.classList.add("has");
@@ -17,7 +17,7 @@ function polaroid(ph, state, have){
   f.append(d, c); return f;
 }
 
-const drBlur = k => 11 - 8.5*k, drMilk = k => .55 - .4*k;
+const drBlur = k => 9.5 - 6.8*k, drMilk = k => .48 - .36*k;
 function darkroom(f, ph, idx, have){
   const prev = idx ? CONFIG.photos[idx - 1].need : 0, span = Math.max(1, ph.need - prev), k = Math.max(0, Math.min(1, (have - prev)/span)), left = ph.need - have;
   f.classList.add("darkroom"); f.style.setProperty("--blur", drBlur(k).toFixed(1) + "px"); f.style.setProperty("--milk", drMilk(k).toFixed(2));
@@ -68,7 +68,7 @@ function scratchDevelop(f, ph, backs, onDone){
   c.addEventListener("pointermove", e => { if (down && !done) stroke(e); });
   ["pointerup", "pointercancel"].forEach(t => c.addEventListener(t, () => { down = false; lastP = null; }));
   c.addEventListener("click", e => e.stopPropagation());
-  f.onclick = () => { if (!done && !reduced()) tag.animate([{transform: "scale(1)"}, {transform: "scale(1.12)"}, {transform: "scale(1)"}], {duration: 340, easing: "ease-out"}); };
+  f.onclick = () => { if (!done && !reduced()) tag.animate([{transform: "translateX(-50%) scale(1)"}, {transform: "translateX(-50%) scale(1.12)"}, {transform: "translateX(-50%) scale(1)"}], {duration: 340, easing: "ease-out"}); };
   f.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); finish(); } };
 }
 
@@ -88,36 +88,104 @@ $("#albSeg")?.addEventListener("click", e => {
 });
 addEventListener("resize", () => { if ($("#v-album").classList.contains("on")) setAlbTab(albTab); });
 
+function updateBentoHead(unlocked, total, have){
+  const head = $("#albBentoHead"), cnt = $("#albBentoCount"), hint = $("#albBentoHint"), fill = $("#albBentoFill");
+  const next = CONFIG.photos.find(p => have < p.need);
+  if (cnt) cnt.textContent = `${unlocked} / ${total}`;
+  if (hint) hint.textContent = next ? `ещё ${next.need - have} ★ до кадра` : "все кадры открыты ✦";
+  if (fill) fill.style.width = Math.round(unlocked/Math.max(1, total)*100) + "%";
+  if (head) head.classList.toggle("done", !next);
+}
+
 function decorateBentoTile(f, ph, idx, total, open, isNew){
   f.style.setProperty("--bi", idx);
   if (idx === 0) f.classList.add("hero");
   else if (idx === total - 1) f.classList.add("finale");
   f.classList.add(open && !isNew ? "open" : "locked");
+  const ret = document.createElement("span"); ret.className = "bento-reticle"; ret.setAttribute("aria-hidden", "true");
   const num = document.createElement("span"); num.className = "bento-num num";
   num.textContent = `№ 0${idx + 1}`;
-  f.appendChild(num);
+  f.append(ret, num);
+  const count = 1 + (ph.more ? ph.more.length : 0);
   if (open && !isNew){
-    const count = 1 + (ph.more ? ph.more.length : 0);
     if (count > 1){
       f.classList.add("mstack");
       const mc = document.createElement("span"); mc.className = "mcount"; mc.textContent = `1 / ${count}`;
       f.appendChild(mc);
+    } else {
+      const sp = document.createElement("span"); sp.className = "bento-spark"; sp.setAttribute("aria-hidden", "true"); sp.textContent = "✦";
+      f.appendChild(sp);
     }
     const cap = document.createElement("span"); cap.className = "bento-cap";
     cap.textContent = ph.caption || "";
     f.appendChild(cap);
+  } else if (count > 1){
+    const mc = document.createElement("span"); mc.className = "mcount"; mc.textContent = `${count} кадра`;
+    f.appendChild(mc);
+  }
+}
+
+function renderPrintsArchive(){
+  const wrap = $("#printsArchive"); if (!wrap) return;
+  wrap.innerHTML = "";
+  if (typeof PRINTS === "undefined" || typeof printSign !== "function") return;
+  const gotCount = PRINTS.filter(k => findPrint(k.id)).length;
+  const head = document.createElement("div"); head.className = "alb-meter lg";
+  head.innerHTML = `<i class="rim" aria-hidden="true"></i><div class="alb-meter-top"><span class="alb-bento-kicker">Созвездия · <b class="num">${gotCount} / ${PRINTS.length}</b></span><span class="alb-bento-hint num">${gotCount === PRINTS.length ? "небо собрано ✦" : "эпизоды 7, 9 и 10"}</span></div><div class="alb-meter-bar"><b style="width:${Math.round(gotCount/PRINTS.length*100)}%"></b></div>`;
+  const clue = document.createElement("p"); clue.className = "prints-clue";
+  clue.textContent = gotCount ? "Коснись созвездия, чтобы собрать открытку или закрепить её в небе" : "Выбери любое созвездие ниже, чтобы узнать, где его поймать";
+  const grid = document.createElement("div"); grid.className = "prints-grid";
+  PRINTS.forEach((kind, i) => {
+    const got = findPrint(kind.id);
+    const tile = document.createElement("button"); tile.type = "button";
+    tile.className = "print-tile " + (got ? "got" : "locked");
+    tile.style.setProperty("--bi", i);
+    const pinned = got && S.gardenPrint === kind.id;
+    tile.innerHTML = printSign(kind, !!got) + `<strong>${kind.title}</strong><small class="num">${got ? (pinned ? "✓ в небе" : `★ ${got.stars}/3 · эп. ${kind.level}`) : `эпизод ${kind.level}`}</small>`;
+    tile.onclick = () => {
+      if (got){ snd.tap(); haptic(8); openPrint(kind.id, tile); return; }
+      snd.tap(); haptic(5);
+      grid.querySelectorAll(".selected").forEach(x => x.classList.remove("selected"));
+      tile.classList.add("selected");
+      clue.textContent = `«${kind.title}»: ${kind.clue}`;
+      clue.classList.remove("pop"); void clue.offsetWidth; clue.classList.add("pop");
+    };
+    grid.appendChild(tile);
+  });
+  wrap.append(head, clue, grid);
+}
+
+function renderDiaryExtras(){
+  const ms = $("#memSummary"), empty = $("#snapsEmpty");
+  if (ms){
+    const notes = Object.keys(S.diary || {}).length, k = typeof giftKinds === "function" ? giftKinds() : 0;
+    ms.textContent = `${notes} зап. · шкатулка ${k}/7`;
+  }
+  if (empty){
+    const has = typeof loadSnaps === "function" && loadSnaps().length > 0;
+    empty.hidden = has;
+    if (!has){
+      const wdOpen = $("#tabWardrobe") && !$("#tabWardrobe").hidden;
+      empty.innerHTML = '<button type="button" class="snaps-empty"><span class="se-ic" aria-hidden="true">📸</span><span><strong>Фотобудка</strong><small>' + (wdOpen ? "Наряди котиков в Гардеробе и сделай снимок на память" : "Откроется вместе с Гардеробом") + "</small></span></button>";
+      empty.firstElementChild.onclick = () => {
+        snd.tap(); haptic(6);
+        if (wdOpen) showView("v-wardrobe"); else shake(empty, 4);
+      };
+    }
   }
 }
 
 function renderAlbum(){
   renderArenaMemory(); renderDiaryCard(); renderSnaps();
   renderPrintShelf($("#albumPrints"));
+  renderPrintsArchive();
+  renderDiaryExtras();
   setAlbTab(albTab);
-  const box = $("#polas"), cnt = $("#albBentoCount");
+  const box = $("#polas");
   box.innerHTML = "";
   const have = totalStars(), total = CONFIG.photos.length;
   const unlockedNow = CONFIG.photos.filter(p => have >= p.need).length, fresh = [];
-  if (cnt) cnt.textContent = `${unlockedNow} / ${total}`;
+  updateBentoHead(unlockedNow, total, have);
   CONFIG.photos.forEach((ph, idx) => {
     const open = have >= ph.need, isNew = open && idx >= (S.seenPh || 0);
     const f = polaroid(ph, open ? (isNew ? "dev" : "open") : "dev", have);
@@ -125,8 +193,14 @@ function renderAlbum(){
     if (!open && idx === unlockedNow) darkroom(f, ph, idx, have);
     f.tabIndex = 0; f.setAttribute("role","button"); f.setAttribute("aria-label", open ? ph.caption : "Снимок проявляется: " + have + " из " + ph.need + " звёзд");
     const view = () => {
-      if (!open){ shake(f, 5); snd.wrong(); return; }
-      openViewer(ph);
+      if (!open){
+        shake(f, 5); snd.wrong();
+        const need = f.querySelector(".need");
+        if (need && !reduced()){ need.classList.remove("bump"); void need.offsetWidth; need.classList.add("bump"); }
+        return;
+      }
+      if (!reduced()){ const [x, y] = centerOf(f); FX.burst(x, y, {emojis: ["✦", "✨"], n: 4, size: [9, 14], grav: 60}); }
+      openViewer(ph, idx);
     };
     f.onclick = view;
     if (isNew) fresh.push({f, ph, backs: [], idx, view});
@@ -147,14 +221,19 @@ function renderAlbum(){
   }
 }
 
-function openViewer(ph){
+function openViewer(ph, idx){
   const origin = document.activeElement;
   const v = $("#viewer"); v.innerHTML = "";
   const list = [ph].concat((ph.more || []).map(src => ({src, caption: "", nocap: true})));
+  const numIdx = typeof idx === "number" ? idx + 1 : (CONFIG.photos.indexOf(ph) + 1 || 1);
+  const bar = document.createElement("div"); bar.className = "viewer-bar";
+  const pill = document.createElement("span"); pill.className = "viewer-pill num";
+  const setPill = cur => { pill.textContent = list.length > 1 ? `№ 0${numIdx} · ${cur + 1} / ${list.length}` : `КАДР 0${numIdx} / 0${CONFIG.photos.length}`; };
+  setPill(0); bar.appendChild(pill);
   const deck = document.createElement("div"); deck.className = "deck";
   const cards = list.map((p, i) => { const c = polaroid(p, "open"); c.classList.add("card", i ? "under" : "top"); c.style.zIndex = list.length - i; deck.appendChild(c);
     const phEl = c.querySelector(".ph"); if (phEl) phEl.insertAdjacentHTML("beforeend", '<i class="foil-glare" aria-hidden="true"></i>'); return c; });
-  v.appendChild(deck);
+  v.append(bar, deck);
   if (!reduced()){
     const tilt = e => { const r = deck.getBoundingClientRect(), nx = Math.max(-1, Math.min(1, ((e.clientX - r.left)/r.width - .5)*2)), ny = Math.max(-1, Math.min(1, ((e.clientY - r.top)/r.height - .5)*2));
       deck.style.setProperty("--vry", (nx*8).toFixed(2) + "deg"); deck.style.setProperty("--vrx", (-ny*8).toFixed(2) + "deg"); deck.style.setProperty("--vsx", (50 + nx*38).toFixed(1) + "%"); deck.style.setProperty("--vsh", "1");
@@ -162,15 +241,16 @@ function openViewer(ph){
     const flat = () => { deck.style.setProperty("--vry", "0deg"); deck.style.setProperty("--vrx", "0deg"); deck.style.setProperty("--vsh", "0"); deck.style.setProperty("--fo", "0"); };
     v.onpointermove = tilt; v.onpointerdown = tilt; v.onpointerup = flat; v.onpointerleave = flat; v.onpointercancel = flat;
   }
+  let flip = null;
   if (list.length > 1){
     const dots = document.createElement("div"); dots.className = "vdots"; dots.innerHTML = list.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("");
     const hint = document.createElement("div"); hint.className = "vhint"; hint.textContent = gardenLayout.matches ? "Щёлкни по снимку или свайпни" : "коснись или свайпни";
     v.append(dots, hint);
     let cur = 0, busy = false, sx = 0;
-    const flip = (dir = 1) => {
+    flip = (dir = 1) => {
       if (busy) return; busy = true;
       const top = cards[cur]; cur = (cur + dir + cards.length) % cards.length; const next = cards[cur];
-      hint.classList.add("off"); snd.tap(); haptic(8);
+      hint.classList.add("off"); snd.tap(); haptic(8); setPill(cur);
       top.classList.add("fly");
       setTimeout(() => {
         cards.forEach(c => c.style.zIndex = 1); next.style.zIndex = 3; top.style.zIndex = 0;
@@ -189,6 +269,14 @@ function openViewer(ph){
   close.innerHTML = '✕';
   v.append(close);
   if (list.length > 1){ deck.tabIndex = 0; deck.setAttribute("role","button"); deck.setAttribute("aria-label","Следующий снимок"); }
+  const onKey = e => {
+    if (e.key === "Escape"){ e.preventDefault(); dismiss(); }
+    else if (flip && (e.key === "ArrowRight" || e.key === " ")){ e.preventDefault(); flip(1); }
+    else if (flip && e.key === "ArrowLeft"){ e.preventDefault(); flip(-1); }
+  };
+  const dismiss = () => { removeEventListener("keydown", onKey); v.classList.remove("on"); snd.sheet(false); origin?.focus({preventScroll:true}); };
+  addEventListener("keydown", onKey);
+  close.onclick = e => { e.stopPropagation(); dismiss(); };
   v.classList.add("on"); snd.sheet(true); focusInside(v);
-  v.onclick = () => { v.classList.remove("on"); snd.sheet(false); origin?.focus({preventScroll:true}); };
+  v.onclick = dismiss;
 }
