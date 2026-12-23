@@ -1,13 +1,4 @@
-/* ========== АЛЬБОМ (Editorial Bento + Liquid Glass + Constellations + Flip + Slideshow) ========== */
-const ALB_NOTES = [
-  {who: "Алиса", note: "Осень, тёплый плед и моё любимое плечо. Если перевернёшь кадр — я обязательно замурчу."},
-  {who: "Лапуля", note: "Я не моргнула! Просто солнце в глаза светило. Алиса сама просила меня попозировать."},
-  {who: "Алиса", note: "Самый уютный вечер под лампой. Тут даже я почти перестала ворчать."},
-  {who: "Лапуля", note: "Кисточки, краски и две кошки на столе. Мы старались рисовать ровно — честно."},
-  {who: "Алиса", note: "Секретный знак для тебя одной. Нашла ли ты уже все созвездия на небе?"},
-  {who: "Алиса и Лапуля", note: "Четыре кадра одного вечера. Листай стопку, чтобы сохранить каждый момент."}
-];
-
+/* ========== АЛЬБОМ (Editorial Bento + Liquid Glass + Constellations + Slideshow) ========== */
 function polaroid(ph, state, have){
   const f = document.createElement("figure"); f.className = "pola";
   const d = document.createElement("div"); d.className = "ph";
@@ -128,8 +119,7 @@ function startMemoryShow(photos){
   const origin = document.activeElement, v = $("#viewer"); v.innerHTML = "";
   const items = [];
   photos.forEach((ph, i) => {
-    const meta = ALB_NOTES[CONFIG.photos.indexOf(ph)] || {who: "Дневники Алисы", note: ""};
-    [ph.src].concat(ph.more || []).filter(Boolean).forEach(src => items.push({src, title: ph.caption || meta.who, sub: meta.note}));
+    [ph.src].concat(ph.more || []).filter(Boolean).forEach(src => items.push({src, title: ph.caption || ""}));
   });
   if (!items.length) return;
   let idx = 0, timer = 0;
@@ -139,7 +129,7 @@ function startMemoryShow(photos){
   const frame = document.createElement("div"); frame.className = "show-frame";
   const img = new Image();
   const copy = document.createElement("div"); copy.className = "show-copy";
-  copy.innerHTML = "<b></b><small></small>";
+  copy.innerHTML = "<b></b>";
   frame.append(img, copy);
   const close = document.createElement("button");
   close.className = "round viewer-close"; close.setAttribute("aria-label", "Закрыть показ"); close.innerHTML = "✕";
@@ -155,7 +145,6 @@ function startMemoryShow(photos){
     img.src = it.src; img.alt = it.title;
     if (!reduced()){ img.style.animation = "none"; void img.offsetWidth; img.style.animation = ""; }
     copy.querySelector("b").textContent = it.title;
-    copy.querySelector("small").textContent = it.sub;
     timer = setTimeout(() => showSlide(idx + 1), 3400);
   };
   frame.onclick = e => { e.stopPropagation(); snd.tap(); showSlide(idx + 1); };
@@ -323,7 +312,6 @@ function openViewer(ph, idx){
   const list = [ph].concat((ph.more || []).map(src => ({src, caption: "", nocap: true})));
   const foundIdx = typeof idx === "number" ? idx : CONFIG.photos.indexOf(ph);
   const numIdx = foundIdx >= 0 ? foundIdx + 1 : 0;
-  const noteMeta = foundIdx >= 0 ? ALB_NOTES[foundIdx] : {who: "Ночной сад", note: "Память о тихой победе под луной."};
 
   const bar = document.createElement("div"); bar.className = "viewer-bar";
   const pill = document.createElement("span"); pill.className = "viewer-pill num";
@@ -334,27 +322,21 @@ function openViewer(ph, idx){
   setPill(0);
 
   const tools = document.createElement("div"); tools.className = "viewer-tools";
-  const flipBtn = document.createElement("button"); flipBtn.type = "button"; flipBtn.className = "viewer-btn";
-  flipBtn.setAttribute("aria-pressed", "false"); flipBtn.textContent = "↻ Оборот";
   const saveBtn = document.createElement("button"); saveBtn.type = "button"; saveBtn.className = "viewer-btn";
   saveBtn.textContent = "📥 Сохранить";
-  tools.append(flipBtn, saveBtn);
+  tools.append(saveBtn);
   bar.append(pill, tools);
 
   const deck = document.createElement("div"); deck.className = "deck";
   const cards = list.map((p, i) => {
     const c = polaroid(p, "open"); c.classList.add("card", i ? "under" : "top"); c.style.zIndex = list.length - i;
     const phEl = c.querySelector(".ph"); if (phEl) phEl.insertAdjacentHTML("beforeend", '<i class="foil-glare" aria-hidden="true"></i>');
-    const back = document.createElement("div"); back.className = "pola-back";
-    back.innerHTML = `<span class="pb-tag">ЗАПИСКА НА ОБОРОТЕ</span><p class="pb-quote"></p><div class="pb-foot"><span>— ${noteMeta.who}</span><span class="num">${ph.need ? "★ " + ph.need + " звёзд" : "с первой встречи"}</span></div>`;
-    back.querySelector(".pb-quote").textContent = "«" + noteMeta.note + "»";
-    c.appendChild(back);
     deck.appendChild(c); return c;
   });
   v.append(bar, deck);
 
   if (!reduced()){
-    const tilt = e => { if (deck.classList.contains("flipped")) return;
+    const tilt = e => {
       const r = deck.getBoundingClientRect(), nx = Math.max(-1, Math.min(1, ((e.clientX - r.left)/r.width - .5)*2)), ny = Math.max(-1, Math.min(1, ((e.clientY - r.top)/r.height - .5)*2));
       deck.style.setProperty("--vry", (nx*8).toFixed(2) + "deg"); deck.style.setProperty("--vrx", (-ny*8).toFixed(2) + "deg"); deck.style.setProperty("--vsx", (50 + nx*38).toFixed(1) + "%"); deck.style.setProperty("--vsh", "1");
       deck.style.setProperty("--fx", (50 - nx*35).toFixed(1) + "%"); deck.style.setProperty("--fy", (50 - ny*35).toFixed(1) + "%"); deck.style.setProperty("--fbx", (50 + nx*40).toFixed(1) + "%"); deck.style.setProperty("--fby", (50 + ny*40).toFixed(1) + "%"); deck.style.setProperty("--fo", "1"); };
@@ -363,14 +345,6 @@ function openViewer(ph, idx){
   }
 
   let cur = 0, flipCard = null;
-  const toggleBack = e => {
-    if (e) e.stopPropagation();
-    const on = deck.classList.toggle("flipped");
-    flipBtn.setAttribute("aria-pressed", String(on));
-    flipBtn.textContent = on ? "↺ Лицо" : "↻ Оборот";
-    snd.page ? snd.page() : snd.tap(); haptic(8);
-  };
-  flipBtn.onclick = toggleBack;
   saveBtn.onclick = e => {
     e.stopPropagation(); snd.tap(); haptic(8);
     const src = cards[cur]?.querySelector("img")?.src || ph.src;
@@ -384,7 +358,6 @@ function openViewer(ph, idx){
     let busy = false, sx = 0;
     flipCard = (dir = 1) => {
       if (busy) return;
-      if (deck.classList.contains("flipped")){ toggleBack(); return; }
       busy = true;
       const top = cards[cur]; cur = (cur + dir + cards.length) % cards.length; const next = cards[cur];
       hint.classList.add("off"); snd.tap(); haptic(8); setPill(cur);
@@ -400,18 +373,17 @@ function openViewer(ph, idx){
     deck.addEventListener("pointerup", e => { const dx = e.clientX - sx; if (Math.abs(dx) > 42){ e.stopPropagation(); flipCard(dx < 0 ? 1 : -1); } });
     deck.onclick = e => { e.stopPropagation(); flipCard(1); };
   } else {
-    deck.onclick = toggleBack;
+    deck.onclick = e => e.stopPropagation();
   }
 
   const close = document.createElement("button");
   close.className = "round viewer-close"; close.setAttribute("aria-label","Закрыть фото"); close.innerHTML = '✕';
   v.append(close);
-  deck.tabIndex = 0; deck.setAttribute("role","button"); deck.setAttribute("aria-label", list.length > 1 ? "Следующий снимок" : "Перевернуть карточку");
+  if (list.length > 1){ deck.tabIndex = 0; deck.setAttribute("role","button"); deck.setAttribute("aria-label", "Следующий снимок"); }
   const onKey = e => {
     if (e.key === "Escape"){ e.preventDefault(); dismiss(); }
     else if (flipCard && (e.key === "ArrowRight" || e.key === " ")){ e.preventDefault(); flipCard(1); }
     else if (flipCard && e.key === "ArrowLeft"){ e.preventDefault(); flipCard(-1); }
-    else if (e.key === "Enter"){ e.preventDefault(); toggleBack(); }
   };
   const dismiss = () => { removeEventListener("keydown", onKey); v.classList.remove("on"); snd.sheet(false); origin?.focus({preventScroll:true}); };
   addEventListener("keydown", onKey);

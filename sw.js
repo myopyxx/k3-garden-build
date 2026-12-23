@@ -1,4 +1,4 @@
-const CACHE = "alisa-diaries-v7";
+const CACHE = "alisa-diaries-v8";
 const ASSETS = [
   "./",
   "./index.html",
