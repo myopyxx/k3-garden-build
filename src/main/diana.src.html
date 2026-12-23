@@ -3122,8 +3122,8 @@ function catSVG(c, opts={}){
 const catBox = (k, cls="") => `<div class="cat ${k === "l" ? "lap " : ""}${cls}" data-k="${k}"><div class="turn"><div class="breathe">${k === "a" ? catSVG(CONFIG.alisa) : catSVG(CONFIG.lapula, {fangs:false})}</div></div></div>`;
 function duoHTML(){
   const sp = [[12,20],[80,14],[86,58],[8,64],[50,6],[30,88]].map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;animation-delay:${i*.27}s"></i>`).join("");
-  return `<div class="pet" data-cat="lapula" role="button" tabindex="0" aria-label="Погладить Лапулю"><div class="sparkle">${sp}</div>${catBox("l")}<div class="nm">${CONFIG.lapula.name}</div></div>
-          <div class="pet" data-cat="alisa" role="button" tabindex="0" aria-label="Погладить Алису">${catBox("a")}<div class="nm">${CONFIG.alisa.name}</div></div>`;
+  return `<div class="pet" data-cat="lapula" role="button" tabindex="0" aria-label="Погладить Лапулю"><div class="sparkle">${sp}</div>${catBox("l")}<span class="zz" aria-hidden="true">z</span><span class="zz" aria-hidden="true">z</span><div class="nm">${CONFIG.lapula.name}</div></div>
+          <div class="pet" data-cat="alisa" role="button" tabindex="0" aria-label="Погладить Алису">${catBox("a")}<span class="zz" aria-hidden="true">z</span><span class="zz" aria-hidden="true">z</span><div class="nm">${CONFIG.alisa.name}</div></div>`;
 }
 function blinkLoop(cat){ setTimeout(() => { if (!cat.isConnected) return; cat.classList.add("blink"); setTimeout(() => cat.classList.remove("blink"), 130); blinkLoop(cat); }, 1800 + Math.random()*4200); }
 
@@ -3354,7 +3354,7 @@ function speakFx(side){
 /* взгляд: зрачки следят за пальцем */
 let gazeT = 0, gazeRaf = 0;
 /* режим созерцания на главной */
-{ let gz = 0; const arm = () => { clearTimeout(gz); app.classList.remove("gaze"); gz = setTimeout(() => { if (homeLive() && !over && S.event !== "quarrel") app.classList.add("gaze"); else arm(); }, 3500); };
+{ let gz = 0, nl = 0; const arm = () => { clearTimeout(gz); clearTimeout(nl); app.classList.remove("gaze", "nightlight"); gz = setTimeout(() => { if (homeLive() && !over && S.event !== "quarrel"){ app.classList.add("gaze"); nl = setTimeout(() => { if (homeLive() && !over && S.event !== "quarrel" && !app.classList.contains("asking")) app.classList.add("nightlight"); }, 25000); } else arm(); }, 3500); };
   ["pointerdown", "keydown"].forEach(t => addEventListener(t, arm, {passive: true, capture: true})); setTimeout(arm, 0); }
 function homeLive(){ return $("#v-home").classList.contains("on") && !$("#game").classList.contains("on") && !openSh && !document.querySelector("#splash:not(.off)") && !$("#viewer").classList.contains("on"); }
 function setGaze(c, x, y){ if (!c) return; c.style.setProperty("--gx", x.toFixed(2) + "px"); c.style.setProperty("--gy", y.toFixed(2) + "px"); c.style.setProperty("--gn", (x/3.6).toFixed(3)); c.style.setProperty("--gm", (y/2.8).toFixed(3)); }
@@ -3479,7 +3479,7 @@ setInterval(() => {
   if (idle.sleeping || S.event === "quarrel") return;
   const t = (performance.now() - idle.last)/1000;
   if (t > 80) return sleepCats(false);
-  { const hh = new Date().getHours(); if ((hh >= 23 || hh < 5) && t > 38 && !idle.lapNap) return lapNap(); }
+  { const hh = new Date().getHours(); if ((hh >= 21 || hh < 6) && t > 38 && !idle.lapNap) return lapNap(); }
   if (S.idleTalk!==false && t > 26 && idle.lines === 0 && !idle.memTried){ idle.memTried = 1; if (Math.random() < .5){ idle.lines = 1; remember(0); return; } }
   if (S.idleTalk!==false && t > 26 + idle.lines*24 && idle.lines < 2){
     idle.lines++; const songHint = idle.lines === 1 && !S.songSeen && CONFIG.song && CONFIG.song.yandex;
@@ -3590,7 +3590,8 @@ function pet(el, e, soft){
   if (e && Number.isFinite(e.clientX) && !soft){
     const rx = (e.clientX - r0.left)/r0.width, ry = (e.clientY - r0.top)/r0.height;
     zone = ry < .32 ? 0 : ry < .52 && Math.abs(rx - .5) < .34 ? 1 : 2;
-    if (!reduced() && petZone(cat, who, zone, rx, ry, stroke)) said = true;
+    if (handleNoseBoop(cat, who, rx, ry)) said = true;
+    else if (!reduced() && petZone(cat, who, zone, rx, ry, stroke)) said = true;
   }
   if (e && e.clientX && !reduced() && !soft){
     const ry = (e.clientY - r0.top)/r0.height;
@@ -4972,12 +4973,24 @@ function egg(id){ S.egg = S.egg || {}; if (!S.egg[id]){ S.egg[id] = 1; note("egg
   }
   setTimeout(randomStar, 30000 + Math.random()*45000);
   let winT = 0;
-  function houseTap(){
+  function houseTap(e){
     const all = [...document.querySelectorAll("#wins .win")];
+    const hitWin = e && e.target && e.target.closest && e.target.closest("#wins .win");
     const dark = x => x.classList.contains("off") || x.classList.contains("nt");
-    if (all.every(dark)) return;
+    if (hitWin){
+      windowTap(hitWin);
+      if (!all.every(dark)) $("#winEyes").classList.remove("on");
+      return;
+    }
+    if (all.every(dark)){
+      clearTimeout(winT);
+      $("#winEyes").classList.remove("on");
+      all.forEach((x, idx) => setTimeout(() => { x.classList.remove("off", "nt"); }, idx * 90));
+      if (ensureRunning()) noise({type:"bandpass", freq:1900, Q:2, envOpts:{a:.005, d:.04, peak:.06}});
+      haptic(8);
+      return;
+    }
     const w = all.find(x => !dark(x));
-    const r = document.querySelector("#wins").closest("svg").querySelector(".house").getBoundingClientRect();
     if (!reduced()) document.querySelector(".ridge.near .house").animate([{opacity:1}, {opacity:.86}, {opacity:1}], {duration:220});
     windowTap(w);
   }
@@ -4994,15 +5007,37 @@ function egg(id){ S.egg = S.egg || {}; if (!S.egg[id]){ S.egg[id] = 1; note("egg
     const [x, y] = centerOf(m); FX.burst(x, y, {emojis:["✨"], n:6, size:[10,16], grav:60});
     if (ensureRunning()) fmBell({f: PENTA[5 + Math.floor(Math.random()*5)], dur:.4, peak:.07, send:.4}); haptic(6);
   }
+  let moonHold = 0, moonBeamT = 0;
+  function clearMoonHold(){ clearTimeout(moonHold); moonHold = 0; }
+  function startMoonHold(){
+    clearMoonHold();
+    moonHold = setTimeout(() => {
+      moonHold = 0;
+      if (!homeLive()) return;
+      app.classList.add("moonbeam");
+      if (ensureRunning()){ fmBell({f: 523.25, dur: .9, peak: .07, send: .45}); fmBell({f: 783.99, t: ctx.currentTime + .08, dur: 1.1, peak: .06, send: .45}); }
+      haptic([10, 30, 12]);
+      clearTimeout(moonBeamT); moonBeamT = setTimeout(() => app.classList.remove("moonbeam"), 6500);
+    }, 460);
+  }
   home.addEventListener("pointerdown", e => {
-    if (!isEmpty(e.target)) return;
+    const dr = $("#duo")?.getBoundingClientRect();
+    if (dr && e.clientY >= dr.bottom - 48 && e.clientY <= dr.bottom + 14) handleBoxKnock(e, !!(e.target.closest && e.target.closest(".vg-box")));
+    if (!isEmpty(e.target)){
+      const vgBox = e.target.closest && e.target.closest(".vg-box");
+      if (vgBox) handleBoxKnock(e, true);
+      const hsWin = e.target.closest && e.target.closest("#wins .win");
+      if (hsWin) houseTap(e);
+      return;
+    }
     if (liveStar && inRect(e, liveStar.getBoundingClientRect(), 34)) return wishCatch(liveStar);
-    if (inRect(e, moon.getBoundingClientRect(), 16)) return moonTap();
+    if (inRect(e, moon.getBoundingClientRect(), 16)){ startMoonHold(); return moonTap(); }
     const gs = document.querySelector("#guests .gst.on"); if (gs && inRect(e, gs.getBoundingClientRect(), 20)) return guestTap(gs);
-    const hs = document.querySelector(".ridge.near .house"); if (hs && inRect(e, hs.getBoundingClientRect(), 12)) return houseTap();
+    const hs = document.querySelector(".ridge.near .house"); if (hs && inRect(e, hs.getBoundingClientRect(), 12)) return houseTap(e);
     const m = [...document.querySelectorAll(".motes i")].find(el => inRect(e, el.getBoundingClientRect(), 20)); if (m) return moteTap(m);
     cancelAnimationFrame(spring); drag = {x:e.clientX, y:e.clientY, t:performance.now(), bx:dx, by:dy};
   });
+  ["pointerup", "pointercancel"].forEach(t => addEventListener(t, clearMoonHold, {passive: true}));
   addEventListener("pointermove", e => { if (!drag) return; dx = Math.max(-46, Math.min(46, drag.bx + (e.clientX - drag.x)*.5)); dy = Math.max(-26, Math.min(26, drag.by + (e.clientY - drag.y)*.3)); setPar(); }, {passive:true});
   const up = e => {
     if (!drag) return; const d = drag; drag = null; springBack();
@@ -5102,7 +5137,10 @@ const MOON_E = ["🌑","🌒","🌓","🌔","🌕","🌖","🌗","🌘"];
 function moonLabel(){
   if (S.day) return;
   let l = $("#mlabel"); if (!l){ l = document.createElement("div"); l.id = "mlabel"; l.className = "mlabel lg"; l.setAttribute("aria-live", "polite"); l.innerHTML = '<span class="me" aria-hidden="true"></span><span class="mt"></span><i class="rim" aria-hidden="true"></i>'; $(".hud").appendChild(l); }
-  const f = moonPhase(); l.querySelector(".me").textContent = MOON_E[Math.round(f*8) % 8]; l.querySelector(".mt").textContent = moonName(f) + (fullMoon() ? " · шкала короче" : "");
+  const f = moonPhase(); l.querySelector(".me").textContent = MOON_E[Math.round(f*8) % 8];
+  const curD = f * SYNODIC, half = SYNODIC / 2;
+  const daysLeft = curD <= half ? Math.ceil(half - curD) : Math.ceil(SYNODIC - curD + half);
+  l.querySelector(".mt").textContent = fullMoon() ? "полнолуние · шкала короче" : `${moonName(f)} · 🌕 через ${daysLeft} ${plural(daysLeft, "день", "дня", "дней")}`;
   restartClass(l, "on"); clearTimeout(l._t); l._t = setTimeout(() => { l.classList.remove("on"); app.classList.remove("moonpill"); }, 2600);
   /* на узком экране пилюля может встать поверх реплики: тогда реплика на эти 2,6 с уступает место */
   app.classList.toggle("moonpill", pillHitsBubble());
@@ -5487,7 +5525,7 @@ function maybeGift(){
     S.giftDay = dayKey(); S.giftNext = (S.giftNext + 1 + Math.floor(Math.random()*(GIFTS.length - 1))) % GIFTS.length;
     S.giftBox = S.giftBox || {}; const gi = GIFTS.indexOf(G), was = S.giftBox[gi];
     S.giftBox[gi] = {n: (was ? was.n : 0) + 1, first: was ? was.first : Date.now()};
-    earn(n); dayNote().gift = {e: G.e, who: G.who}; save(); checkAch();
+    earn(n); dayNote().gift = {e: G.e, who: G.who}; S.trinketIdx = gi; save(); syncTrinket(); checkAch();
     snd.collect(true); haptic(14); setBubble(G.t, G.who);
     const [cx, cy] = centerOf(b); FX.burst(cx, cy, {emojis: ["✨"], n: 8, size: [12, 18], grav: 120}); popNum("+" + n, cx, cy - 18);
     flyDrops(b, n); setTimeout(() => hud(true), 900);
@@ -6875,7 +6913,7 @@ function glassOff(){ return S.glass === false; }
 function applyGlass(){ app.classList.toggle("lowfx", glassOff()); }
 delete S.lowfxAt;
 applyGlass();
-function renderAll(){ applyHomePreferences(); paintDailyRequest(); applyLook(); applyEvent(); applySeason(); hud(); applyMoon(); applyHouseTime(); applyWeather(); applyGuest(); showView(document.querySelector(".view.on").id); }
+function renderAll(){ applyHomePreferences(); paintDailyRequest(); applyLook(); applyEvent(); applySeason(); hud(); applyMoon(); applyHouseTime(); applyWeather(); applyGuest(); syncTrinket(); showView(document.querySelector(".view.on").id); }
 app.addEventListener("scroll", () => { if (app.scrollTop || app.scrollLeft){ app.scrollTop = 0; app.scrollLeft = 0; } });
 try { if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) app.classList.add("pwa"); } catch(e){}
 (function worldFx(){
