@@ -62,4 +62,5 @@ function installAudioLifecycle(ensureCtx){
     if (c.currentTime === lastT){ setTimeout(() => c.suspend().catch(() => {}), 250); setTimeout(() => c.resume().catch(() => {}), 500); }
     lastT = c.currentTime;
   }, 2000);
+  return unlock;
 }
