@@ -153,8 +153,8 @@ body.day .stars{opacity:.08}
 .edge-top,.edge-bot{position:absolute;left:0;right:0;pointer-events:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .edge-top{top:0;height:calc(env(safe-area-inset-top) + 96px);z-index:7;opacity:var(--edge,0);
   background:linear-gradient(rgba(10,6,20,.6),rgba(10,6,20,0));-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
-.edge-bot{bottom:0;height:calc(var(--tab-h) + env(safe-area-inset-bottom) + 40px);z-index:8;
-  background:linear-gradient(rgba(10,6,20,0),rgba(10,6,20,.55));-webkit-mask-image:linear-gradient(transparent,#000 55%);mask-image:linear-gradient(transparent,#000 55%)}
+.edge-bot{bottom:0;height:calc(var(--tab-h) + env(safe-area-inset-bottom) + 40px);z-index:8;-webkit-backdrop-filter:none;backdrop-filter:none;
+  background:radial-gradient(60% 70% at 24% 86%,rgba(192,40,60,.22),transparent 70%),radial-gradient(55% 70% at 78% 88%,rgba(165,120,235,.22),transparent 70%),linear-gradient(rgba(10,6,20,0),rgba(10,6,20,.38) 85%)}
 
 .views{position:absolute;inset:0;z-index:1}
 .view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:calc(env(safe-area-inset-top) + 66px) 16px calc(var(--tab-h) + env(safe-area-inset-bottom) + 34px);display:none;-webkit-overflow-scrolling:touch}
@@ -163,21 +163,22 @@ body.day .stars{opacity:.08}
 .title{font:400 54px/1.05 var(--script);text-shadow:0 0 22px rgba(243,227,176,.32);margin:0 4px 2px;transform-origin:0 100%;will-change:transform,opacity}
 .sub{color:var(--muted);font-size:11.5px;margin:0 4px 18px}
 
-/* таб-бар: капсула Liquid Glass с преломлением, спекулярной кромкой и живой линзой */
+/* таб-бар: кристальная капсула Liquid Glass с преломлением, спекулярной кромкой и живой линзой */
 .tabs{position:absolute;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));height:calc(var(--tab-h) - 4px);z-index:9;display:flex;padding:6px;border-radius:34px;touch-action:none;overflow:hidden;
-  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 48%,rgba(255,255,255,.10));
-  -webkit-backdrop-filter:blur(28px) saturate(2.2) brightness(1.06);backdrop-filter:blur(28px) saturate(2.2) brightness(1.06);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.12),0 14px 36px rgba(8,4,18,.42)}
-.tabs::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:.65;
-  background:radial-gradient(48% 120% at var(--lx,50%) 0%,rgba(255,255,255,.22),transparent 70%)}
+  background:rgba(24,16,38,.16);
+  -webkit-backdrop-filter:blur(22px) saturate(2.3) brightness(1.08) contrast(1.05);backdrop-filter:blur(22px) saturate(2.3) brightness(1.08) contrast(1.05);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.52),inset 0 -1px 0 rgba(255,255,255,.16),inset 0 8px 18px rgba(255,255,255,.06),0 14px 36px rgba(6,3,14,.45)}
+.tabs::before{content:none}
+.tabs::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:.75;
+  background:radial-gradient(42% 110% at var(--lx,50%) 0%,rgba(255,255,255,.24),transparent 68%)}
 .tab-ind{position:absolute;top:6px;bottom:6px;left:6px;border-radius:28px;z-index:-1;pointer-events:none;overflow:hidden;
-  background:radial-gradient(110% 90% at var(--lx,50%) 14%,rgba(255,255,255,.36),rgba(255,255,255,.14) 55%,rgba(255,255,255,.08));
-  -webkit-backdrop-filter:blur(10px) saturate(2.4) brightness(1.16) contrast(1.06);backdrop-filter:blur(10px) saturate(2.4) brightness(1.16) contrast(1.06);
-  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.78),inset 0 -1.5px 1px rgba(210,235,255,.26),inset 1px 0 2px rgba(255,215,240,.22),inset -1px 0 2px rgba(195,235,255,.22),0 6px 18px rgba(0,0,0,.22);
+  background:radial-gradient(120% 100% at var(--lx,50%) 8%,rgba(255,255,255,.26),rgba(255,255,255,.05) 58%,rgba(255,255,255,.12));
+  -webkit-backdrop-filter:blur(6px) saturate(2.5) brightness(1.22) contrast(1.08);backdrop-filter:blur(6px) saturate(2.5) brightness(1.22) contrast(1.08);
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.82),inset 0 -1.5px 1px rgba(210,235,255,.28),inset 1px 0 2px rgba(255,215,240,.22),inset -1px 0 2px rgba(195,235,255,.22),0 6px 18px rgba(0,0,0,.22);
   transition:transform .7s var(--spring-pop),width .7s var(--spring-pop),scale .5s var(--spring-pop),background .3s}
 .tab-ind.drag{scale:var(--sx,1.14) var(--sy,1.1);
-  background:radial-gradient(110% 90% at var(--lx,50%) 10%,rgba(255,255,255,.46),rgba(255,255,255,.18) 55%,rgba(255,255,255,.10));
-  box-shadow:inset 0 2px 1.5px rgba(255,255,255,.9),inset 0 -2px 2px rgba(210,235,255,.34),inset 0 0 20px rgba(255,255,255,.16),0 12px 28px rgba(0,0,0,.3);
+  background:radial-gradient(120% 100% at var(--lx,50%) 6%,rgba(255,255,255,.34),rgba(255,255,255,.08) 58%,rgba(255,255,255,.16));
+  box-shadow:inset 0 2px 1.5px rgba(255,255,255,.92),inset 0 -2px 2px rgba(210,235,255,.36),inset 0 0 20px rgba(255,255,255,.14),0 12px 28px rgba(0,0,0,.3);
   transition:transform 60ms linear,width .3s,scale .22s ease-out}
 .app.lowfx .tab-ind,.app.sheet-on .tab-ind{-webkit-backdrop-filter:none;backdrop-filter:none}
 @media(prefers-reduced-transparency:reduce){.tab-ind{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.24)}}
