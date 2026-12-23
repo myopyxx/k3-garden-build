@@ -280,11 +280,18 @@ body.day .sparkle{display:block}
 .pola .ph.lock .e{display:block;font-size:30px;margin-bottom:6px;filter:grayscale(1)}
 .pola .c{font:italic 600 18px/1.12 var(--serif);text-align:center;margin-top:8px;color:var(--ink);text-shadow:0 1px 6px rgba(0,0,0,.35)}
 .pola .mcount{position:absolute;top:7px;right:7px;z-index:2;padding:3px 8px;border-radius:999px;font:600 10px/1.2 var(--ui);color:#fff;background:rgba(16,10,28,.58);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.alb-seg{max-width:340px;margin:0 auto 16px}
+.alb-seg{max-width:340px;margin:0 auto 12px}
 .alb-pane{display:none}
 .alb-pane.on{display:block;animation:vin .35s var(--spring-soft)}
-.alb-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:2px 0 10px}
-@media(min-width:760px){.alb-grid{grid-template-columns:repeat(3,1fr);gap:16px}}
+.alb-wheel{display:flex;align-items:center;gap:14px;overflow-x:auto;overflow-y:visible;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none;perspective:900px;padding:16px max(18px,calc(50% - 115px)) 24px;margin:0 -16px}
+.alb-wheel::-webkit-scrollbar{display:none}
+.alb-wheel .pola{flex:0 0 min(64vw,230px);scroll-snap-align:center;transform-style:preserve-3d;will-change:transform,opacity;
+  background:linear-gradient(160deg,rgba(68,44,88,.72),rgba(24,15,38,.9));border:1px solid rgba(243,227,176,.2);
+  box-shadow:inset 0 1px 0 rgba(255,244,220,.26),0 14px 30px rgba(6,3,14,.45)}
+.alb-wheel .pola.active{border-color:rgba(243,227,176,.52);box-shadow:inset 0 1px 0 rgba(255,244,220,.42),0 18px 38px rgba(6,3,14,.55),0 0 26px rgba(243,227,176,.14)}
+.alb-dots{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:4px}
+.alb-dots button{width:7px;height:7px;border-radius:999px;background:rgba(243,227,176,.26);transition:width .35s var(--spring-pop),background .25s;padding:0;border:0}
+.alb-dots button.on{width:20px;background:linear-gradient(90deg,#f3e3b0,#ff9aa8)}
 .viewer{position:absolute;inset:0;z-index:60;display:none;place-items:center;padding:24px;background:rgba(6,4,12,.6);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
 .viewer.on{display:grid;animation:fadeIn .35s ease-out}
 @keyframes fadeIn{from{opacity:0}}
@@ -2303,7 +2310,8 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
               <span class="arena-film-copy"><strong>После последнего боя</strong><small></small></span>
             </button>
           </div>
-          <div class="alb-grid" id="polas"></div>
+          <div class="alb-wheel" id="polas" aria-label="Колесо снимков"></div>
+          <div class="alb-dots" id="albDots" aria-hidden="true"></div>
         </div>
         <div class="alb-pane" data-alb="prints">
           <div id="albumPrints" hidden></div>
@@ -4591,7 +4599,28 @@ function scratchDevelop(f, ph, backs, onDone){
   f.onclick = () => { if (!done && !reduced()) tag.animate([{transform: "translateX(-50%) scale(1)"}, {transform: "translateX(-50%) scale(1.14)"}, {transform: "translateX(-50%) scale(1)"}], {duration: 360, easing: "ease-out"}); };
   f.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); finish(); } };
 }
-let albTab = "photos";
+let albTab = "photos", wheelRaf = 0;
+function updateWheel(){
+  wheelRaf = 0;
+  const box = $("#polas"); if (!box || !box.clientWidth) return;
+  const cards = [...box.querySelectorAll(".pola")]; if (!cards.length) return;
+  const cx = box.scrollLeft + box.clientWidth/2, step = cards[0].offsetWidth + 14;
+  let best = 0, bd = 1e9;
+  cards.forEach((c, i) => {
+    const cc = c.offsetLeft + c.offsetWidth/2, d = (cc - cx)/step, ad = Math.min(1.6, Math.abs(d));
+    if (ad < bd){ bd = ad; best = i; }
+    const sc = 1 - Math.min(1, ad)*.16, ry = Math.max(-24, Math.min(24, -d*18)), ty = Math.min(1, ad)*12, op = 1 - Math.min(1, ad)*.38;
+    c.style.transform = `translateY(${ty.toFixed(1)}px) scale(${sc.toFixed(3)}) rotateY(${ry.toFixed(1)}deg)`;
+    c.style.opacity = op.toFixed(3);
+  });
+  cards.forEach((c, i) => c.classList.toggle("active", i === best));
+  const dots = $("#albDots"); if (dots) [...dots.children].forEach((b, i) => b.classList.toggle("on", i === best));
+}
+function queueWheel(){ if (!wheelRaf) wheelRaf = requestAnimationFrame(updateWheel); }
+$("#polas")?.addEventListener("scroll", queueWheel, {passive: true});
+$("#polas")?.addEventListener("wheel", e => {
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)){ e.preventDefault(); $("#polas").scrollLeft += e.deltaY; }
+}, {passive: false});
 function setAlbTab(id){
   albTab = id;
   const seg = $("#albSeg"); if (!seg) return;
@@ -4600,17 +4629,18 @@ function setAlbTab(id){
   btns.forEach(b => b.setAttribute("aria-selected", b === act));
   if (ind && act && act.offsetWidth){ ind.style.width = act.offsetWidth + "px"; ind.style.transform = `translateX(${act.offsetLeft - 4}px)`; }
   document.querySelectorAll("#v-album .alb-pane").forEach(p => p.classList.toggle("on", p.dataset.alb === id));
+  if (id === "photos") requestAnimationFrame(updateWheel);
 }
 $("#albSeg")?.addEventListener("click", e => {
   const b = e.target.closest("button[data-alb]"); if (!b) return;
   snd.tap(); haptic(6); setAlbTab(b.dataset.alb);
 });
-addEventListener("resize", () => { if ($("#v-album").classList.contains("on")) setAlbTab(albTab); });
+addEventListener("resize", () => { if ($("#v-album").classList.contains("on")){ setAlbTab(albTab); updateWheel(); } });
 function renderAlbum(){
   renderArenaMemory(); renderDiaryCard(); renderSnaps();
   renderPrintShelf($("#albumPrints"));
   setAlbTab(albTab);
-  const box = $("#polas"); box.innerHTML = ""; const have = totalStars();
+  const box = $("#polas"), dots = $("#albDots"); box.innerHTML = ""; if (dots) dots.innerHTML = ""; const have = totalStars();
   const unlockedNow = CONFIG.photos.filter(p => have >= p.need).length, fresh = [];
   CONFIG.photos.forEach((ph, idx) => {
     const open = have >= ph.need, isNew = open && idx >= (S.seenPh || 0);
@@ -4622,12 +4652,19 @@ function renderAlbum(){
     }
     f.tabIndex = 0; f.setAttribute("role","button"); f.setAttribute("aria-label", open ? ph.caption : "Снимок проявляется: " + have + " из " + ph.need + " звёзд");
     const view = () => {
+      if (!f.classList.contains("active")){ f.scrollIntoView({behavior: reduced() ? "auto" : "smooth", inline: "center", block: "nearest"}); snd.tap(); return; }
       if (!open){ shake(f, 5); snd.wrong(); return; }
       openViewer(ph);
     };
     f.onclick = view;
     if (isNew) fresh.push({f, ph, backs: [], idx, view});
     box.appendChild(f);
+    if (dots){ const db = document.createElement("button"); db.type = "button"; db.onclick = () => { f.scrollIntoView({behavior: reduced() ? "auto" : "smooth", inline: "center", block: "nearest"}); snd.tap(); }; dots.appendChild(db); }
+  });
+  requestAnimationFrame(() => {
+    const target = fresh[0]?.f || box.querySelector(".pola");
+    if (target) box.scrollLeft = Math.max(0, target.offsetLeft + target.offsetWidth/2 - box.clientWidth/2);
+    updateWheel();
   });
   if (fresh.length){
     /* проявляют по одному, по порядку: следующий новый снимок ждёт своей очереди */
@@ -4639,6 +4676,7 @@ function renderAlbum(){
       const nf = polaroid(ph, "open"); nf.tabIndex = 0; nf.setAttribute("role","button"); nf.setAttribute("aria-label", ph.caption); nf.onclick = view;
       if (ph.more && ph.more.length){ const mc = document.createElement("span"); mc.className = "mcount"; mc.textContent = "1/" + (1 + ph.more.length); nf.querySelector(".ph")?.appendChild(mc); }
       f.replaceWith(nf);
+      updateWheel();
       if (fresh.length > 1) setTimeout(renderAlbum, 500);
     });
   }
