@@ -1,4 +1,4 @@
-const CACHE = "alisa-diaries-v2";
+const CACHE = "alisa-diaries-v3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -33,7 +33,7 @@ self.addEventListener("fetch", e => {
   if (url.origin !== self.location.origin) return;
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(cached => {
-      const net = fetch(req).then(res => {
+      const net = fetch(req, { cache: "no-cache" }).then(res => {
         notifyNet(false);
         if (res && res.ok && res.type === "basic") {
           const copy = res.clone();
