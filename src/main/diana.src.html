@@ -3220,7 +3220,6 @@ const QUARREL = {
   lapula: ["не сейчас, у нас ссора", "я не дуюсь. я думаю", "пусть первая подойдёт", "наряды теперь тоже раздельно", "я плюшевая, но гордая", "мурр на паузе"]
 };
 const MILES = {50: "пятидесятое мурр. я считаю", 100: "сотое. мы официально ручные", 250: "двести пятьдесят. рекорд двора", 500: "пятьсот. лапки устали? у нас нет", 1000: "тысяча мурр. ты легенда"};
-const BELLY = {alisa: ["живот нельзя. это ловушка", "это была проверка. ты не прошла"], lapula: ["живот только по записи", "ловушка сработала"]};
 const KNEAD = {alisa: "я пеку печеньки", lapula: "мну. не мешай"};
 let purr = null, purrT = 0, phraseIn = 5 + Math.floor(Math.random()*5), sinceLine = 0, lastPhrase = "";
 const PETS_PER_DROP = 15;
@@ -3490,19 +3489,14 @@ function pet(el, e, soft){
   let said = false, zone = 1;
   const meta = petMeta; petMeta = null;
   cat.classList.add("happy"); clearTimeout(cat._hp); cat._hp = setTimeout(() => cat.classList.remove("happy"), 2600);
-  /* четыре зоны, как у живой кошки: макушка и уши, щёки и подбородок, спина по шерсти, против шерсти.
-     Капель зоны не меняют: шкала растёт одинаково, отличается только ответ кошки */
+  /* три зоны, как у живой кошки: макушка и уши, щёки и подбородок, спина */
   if (e && Number.isFinite(e.clientX) && !soft){
     const rx = (e.clientX - r0.left)/r0.width, ry = (e.clientY - r0.top)/r0.height;
-    zone = stroke && meta && meta.against ? 3 : ry < .32 ? 0 : ry < .52 && Math.abs(rx - .5) < .34 ? 1 : 2;
+    zone = ry < .32 ? 0 : ry < .52 && Math.abs(rx - .5) < .34 ? 1 : 2;
     if (!reduced() && petZone(cat, who, zone, rx, ry, stroke)) said = true;
   }
   if (e && e.clientX && !reduced() && !soft){
-    const rx = (e.clientX - r0.left)/r0.width, ry = (e.clientY - r0.top)/r0.height;
-    if (zone !== 3 && ry > .68 && rx > .28 && rx < .72 && sinceLine >= 5 && !said && Math.random() < .3){
-      cat.animate([{transform:"none"}, {transform:`translateX(${who === "alisa" ? 4 : -4}px) rotate(${who === "alisa" ? 4 : -4}deg)`, offset:.25}, {transform:"none"}], {duration:380, easing:"ease-out"});
-      snd.hmph(); setBubble(pick(BELLY[who]), who,"exclamation"); said = true;
-    }
+    const ry = (e.clientY - r0.top)/r0.height;
     if (ry >= .7){
       /* лапки и животик: лапки мнут, а раз за шкалу из-под пальца может выкатиться янтарная росинка, +1 капля. Не чаще раза в 25 с */
       cat.classList.add("paws"); clearTimeout(cat._kn); cat._kn = setTimeout(() => cat.classList.remove("paws"), 900);          /* свой класс: «knead» занят удержанием */
@@ -3547,8 +3541,7 @@ function pet(el, e, soft){
   clearTimeout(purrT); purrT = setTimeout(() => { if (purr){ purr.stop(); purr = null; } }, 1500);
   if (!reduced() && !soft && !stroke) petMotion(cat, [{transform:"scale(1,1)"},{transform:"scale(1.1,.86)",offset:.18},{transform:"scale(.95,1.07)",offset:.45},{transform:"scale(1.02,.98)",offset:.72},{transform:"scale(1,1)"}],{duration:620,easing:"ease-out"});
   const x = e?.clientX ?? (r0.left + r0.width/2), y = e?.clientY ?? (r0.top + r0.height/3);
-  if (zone === 3) FX.burst(x, y, {emojis: ["💢"], n: 1, speed: [60, 110], size: [16, 20], grav: -40, life: [.6, .8]});
-  else FX.burst(x, y, {emojis: ov ? ["✨","⭐"] : ["💕","💗","✨"], n: soft || stroke ? 2 : 4, speed:[120,240], spread:1.4, size:[16,24], grav:-60, life:[.8,1.2]});
+  FX.burst(x, y, {emojis: ov ? ["✨","⭐"] : ["💕","💗","✨"], n: soft || stroke ? 2 : 4, speed:[120,240], spread:1.4, size:[16,24], grav:-60, life:[.8,1.2]});
   setFx(x, y, stroke);
   sinceLine++;
   if (said){ sinceLine = 0; phraseIn = 5 + Math.floor(Math.random()*5); }
@@ -3574,10 +3567,9 @@ function pet(el, e, soft){
   checkAch(!ov && S.purr === 0 ? save : savePetProgress);
 }
 let petMeta = null;
-const AGAINST = {alisa: ["против шерсти? серьёзно?", "я тебе не щётка"], lapula: ["шерсть растёт в другую сторону", "эй. гладь обратно"]};
-/* ответ на зону: уши, подбородок, спина, против шерсти. Возвращает true, если кошка что-то сказала */
+/* ответ на зону: уши, подбородок, спина */
 function petZone(cat, who, zone, rx, ry, stroke){
-  const now = performance.now(), tmp = (k, ms) => { cat.classList.add(k); clearTimeout(cat["_z" + k]); cat["_z" + k] = setTimeout(() => cat.classList.remove(k), ms); };
+  const tmp = (k, ms) => { cat.classList.add(k); clearTimeout(cat["_z" + k]); cat["_z" + k] = setTimeout(() => cat.classList.remove(k), ms); };
   if (zone === 0){
     tmp("earflat", 1100);
     if (!stroke && Math.random() < .3){ const k = rx < .5 ? "flickL" : "flickR"; restartClass(cat, k); setTimeout(() => cat.classList.remove(k), 460); }
@@ -3590,14 +3582,6 @@ function petZone(cat, who, zone, rx, ry, stroke){
     clearTimeout(cat._hd); cat._hd = setTimeout(() => ["--hx", "--hy", "--hr"].forEach(v => cat.style.removeProperty(v)), 1200);
     petFx.deep = true;
   } else if (zone === 2){ if (stroke || ry < .7) tmp("arch", 700); }
-  else {
-    cat.classList.remove("happy");
-    if (now - (cat._ruf || 0) < 2500) return false; cat._ruf = now;
-    tmp("ruffle", 520); snd.mew(who); haptic([4, 20, 4]);
-    cat._away = now + 800; setGaze(cat, (who === "alisa" ? 1 : -1)*3.4, -.6);
-    setTimeout(() => { if ((cat._away || 0) <= performance.now() + 5) setGaze(cat, 0, 0); }, 820);
-    if (sinceLine >= 3 && Math.random() < .35){ setBubble(pick(AGAINST[who]), who); return true; }
-  }
   return false;
 }
 /* вторая кошка замечает, что гладят не её: смотрит, зевает напоказ или подвигается ближе */
