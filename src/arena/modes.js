@@ -81,8 +81,8 @@ const MODES = {
       if (s.k > 0 && (f.x < s.x0 + m || f.x > s.x1 - m || f.y < s.y0 + m || f.y > s.y1 - m)) return c;
       if (tgt && (dist(f, tgt) < T*7 || f.power >= tgt.power)) return engagePoint(f, tgt);
       const p = nearest(f, G.picks.filter(p => p.k === "power")); if (p && dist(f, p) < T*8) return p;
-      let best = null, bd = 1e9; for (const k in G.map.boxHp){ const [cx, cy] = k.split(",").map(Number), b = {x: (cx + .5)*T, y: (cy + .5)*T}, d = dist(f, b); if (d < bd){ bd = d; best = b; } }
-      if (best){ f.ai.box = best; if (bd < f.C.range*T*.9 && f.ammo >= 1 && f.cd <= 0 && Math.random() < .25) fire(f, angTo(f, best), best); return bd < f.C.range*T*.7 ? {x: f.x, y: f.y} : best; }
+      let best = null, bd = 1e18; for (const b of G.map.boxes){ if (b.hp <= 0) continue; const d = distSq(f, b); if (d < bd){ bd = d; best = b; } }
+      if (best){ bd = Math.sqrt(bd); f.ai.box = best; if (bd < f.C.range*T*.9 && f.ammo >= 1 && f.cd <= 0 && Math.random() < .25) fire(f, angTo(f, best), best); return bd < f.C.range*T*.7 ? {x: f.x, y: f.y} : best; }
       return tgt ? engagePoint(f, tgt) : c;
     },
     hud(){

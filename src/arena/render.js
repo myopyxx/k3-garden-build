@@ -183,7 +183,7 @@ function drawBlock(c, cx, cy, kind){
   const x = cx*T, y = cy*T;
   if (kind === "#"){ c.fillStyle = "#3a2d4c"; c.fillRect(x, y + T - WH, T, WH); c.fillStyle = "#56466e"; c.fillRect(x, y - WH, T, T);
     c.strokeStyle = "rgba(0,0,0,.25)"; c.lineWidth = 1.5; c.strokeRect(x + .75, y - WH + .75, T - 1.5, T - 1.5); c.fillStyle = "rgba(255,255,255,.05)"; c.fillRect(x + 6, y - WH + 6, T - 12, 4); }
-  else { const hp = G.map.boxHp[cx + "," + cy] ?? 3200, k = hp/3200;
+  else { const box = G.map.boxGrid[cy * G.map.W + cx], hp = box ? box.hp : 3200, k = hp/3200;
     c.fillStyle = "#8a6440"; c.fillRect(x + 3, y + T - WH, T - 6, WH - 2); c.fillStyle = "#b98a5c"; c.fillRect(x + 3, y - WH + 4, T - 6, T - 6);
     c.fillStyle = "#d8b98a"; c.fillRect(x + T/2 - 4, y - WH + 4, 8, T - 6);
     if (k < .66){ c.strokeStyle = "#5e3f22"; c.lineWidth = 2; c.beginPath(); c.moveTo(x + 10, y - WH + 10); c.lineTo(x + 18, y - WH + 20); c.lineTo(x + 14, y - WH + 28); c.stroke(); }
@@ -253,7 +253,7 @@ function render(t){
   }
   while (next < visible.length) drawFighter(c, visible[next++], t);
   /* кусты поверх: бойцы в них спрятаны */
-  for (let y = cy0; y <= cy1; y++) for (let x = cx0; x <= cx1; x++) if (m.g[y][x] === "b"){ const near = Math.abs((x + .5)*T - me.x) < T*1.3 && Math.abs((y + .5)*T - me.y) < T*1.3, ru = G.t - (G.rustle[x + "," + y] ?? -9);
+  for (let y = cy0; y <= cy1; y++) for (let x = cx0; x <= cx1; x++) if (m.g[y][x] === "b"){ const near = Math.abs((x + .5)*T - me.x) < T*1.3 && Math.abs((y + .5)*T - me.y) < T*1.3, ru = G.t - (G.rustle[y * m.W + x] ?? -9);
     drawBush(c, x, y, t, near, ru < .45 && !reduced() ? 1 - ru/.45 : 0); }
   /* снаряды */
   for (const s of G.shots){ if (!inView(s.x, s.y)) continue;

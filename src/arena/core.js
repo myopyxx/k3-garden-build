@@ -5,6 +5,7 @@ const T = 48;                                   /* размер клетки в 
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, k) => a + (b - a)*k;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const distSq = (a, b) => { const dx = a.x - b.x, dy = a.y - b.y; return dx*dx + dy*dy; };
 const angTo = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
 const rand = (a, b) => a + Math.random()*(b - a);
 const pick = a => a[Math.floor(Math.random()*a.length)];
@@ -15,7 +16,7 @@ const AUTO = /[?&]auto=1/.test(location.search);           /* тест: игро
 const KEY = "night-arena-v1";
 const S = (() => { let s = {}; try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){}
   return Object.assign({cat: "alisa", cups: 0, sfx: true, hap: true, how: false, rec: {gems: {w: 0, l: 0, d: 0}, surv: {best: 0, wins: 0}, waves: {best: 0, wins: 0}}}, s); })();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ console.warn("arena save failed:", e); } };
 
 /* цвета кошек как в «Дневниках» */
 // Цвет ткани в лунном свете, основной тон и глубокая складка.
@@ -30,32 +31,16 @@ const AC = window.AudioContext || window.webkitAudioContext;
 let ctx, sfxBus, revSend, noiseBuf;
 function initAudio(){
   if (ctx || !AC) return ctx;
-  ctx = new AC({latencyHint: "interactive"});
-  const glue = ctx.createDynamicsCompressor(); glue.threshold.value = -18; glue.knee.value = 12; glue.ratio.value = 3; glue.attack.value = .005; glue.release.value = .15;
-  const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .08;
-  const master = ctx.createGain(); master.gain.value = .8; glue.connect(lim).connect(master).connect(ctx.destination);
-  sfxBus = ctx.createGain(); sfxBus.gain.value = .9; sfxBus.connect(glue);
-  const len = Math.floor(ctx.sampleRate*1.4), ir = ctx.createBuffer(2, len, ctx.sampleRate);
-  for (let c = 0; c < 2; c++){ const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random()*2 - 1)*Math.pow(1 - i/len, 2.6); }
-  const conv = ctx.createConvolver(); conv.buffer = ir; const wlp = ctx.createBiquadFilter(); wlp.type = "lowpass"; wlp.frequency.value = 5000;
-  revSend = ctx.createGain(); revSend.connect(conv).connect(wlp).connect(glue);
-  noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random()*2 - 1;
+  const g = initAudioGraph(AC, {masterGain: .8, impulseSec: 1.4, impulseDecay: 2.6});
+  if (g) ({ctx, sfxBus, revSend, noiseBuf} = g);
   return ctx;
 }
-let silentDone = false;
-function unlock(){ initAudio(); if (!ctx) return; if (ctx.state !== "running") ctx.resume().catch(() => {});
-  if (!silentDone){ silentDone = true; const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, ctx.sampleRate); s.connect(ctx.destination); s.start(0); } }
-["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach(ev => addEventListener(ev, unlock, {capture: true, passive: true}));
-document.addEventListener("visibilitychange", () => { if (!ctx) return; if (document.hidden) ctx.suspend().catch(() => {}); else ctx.resume().catch(() => {}); });
-let lastT = -1; setInterval(() => { if (!ctx || document.hidden || ctx.state !== "running") return; if (ctx.currentTime === lastT){ setTimeout(() => ctx.suspend().catch(() => {}), 250); setTimeout(() => ctx.resume().catch(() => {}), 500); } lastT = ctx.currentTime; }, 2000);
+installAudioLifecycle(onlyExisting => onlyExisting ? ctx : initAudio());
 const ok = () => { if (!ctx || !S.sfx) return false; if (ctx.state === "suspended" || ctx.state === "interrupted") ctx.resume().catch(() => {}); return ctx.state === "running"; };
 const lastPlay = {};
 const can = (id, ms = 40) => { if (!ok()) return false; const n = performance.now(); if (n - (lastPlay[id] || 0) < ms) return false; lastPlay[id] = n; return true; };
-function env(t, {a = .005, d = .15, peak = .3, sus = 0, hold = 0, r = .08} = {}){
-  const g = ctx.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a);
-  if (sus > 0){ g.gain.setTargetAtTime(peak*sus, t + a, d/3); g.gain.setTargetAtTime(.0001, t + a + d + hold, r/4); } else g.gain.exponentialRampToValueAtTime(.0001, t + a + d);
-  return g; }
-const endT = (t, o) => t + (o.a ?? .005) + (o.d ?? .15) + (o.hold ?? 0) + (o.r ?? .08) + .05;
+const env = (t, o) => createAudioEnv(ctx, t, o);
+const endT = audioEndTime;
 function voice({type = "sine", f = 440, f2 = null, glide = .05, t = ctx.currentTime, e = {}, send = 0, lp = null, vol = 1}){
   const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + glide);
   const g = env(t, Object.assign({}, e, {peak: (e.peak ?? .3)*vol})); let n = o;

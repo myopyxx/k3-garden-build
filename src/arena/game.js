@@ -64,19 +64,27 @@ function visibleTo(f, team){
 }
 
 /* =================== ПУТЬ (поиск в ширину по клеткам) =================== */
+let _bfsPrev = new Int32Array(0), _bfsQ = new Int32Array(0);
+const _bfsDx = [1, -1, 0, 0, 1, 1, -1, -1], _bfsDy = [0, 0, 1, -1, 1, -1, 1, -1];
 function pathTo(f, gx, gy){
   const m = G.map, sx = clamp(Math.floor(f.x/T), 0, m.W - 1), sy = clamp(Math.floor(f.y/T), 0, m.H - 1);
   let tx = clamp(Math.floor(gx/T), 0, m.W - 1), ty = clamp(Math.floor(gy/T), 0, m.H - 1);
   if (solidWalk(m.g[ty][tx])){ const p = freeSpot(gx, gy, 10); tx = clamp(Math.floor(p.x/T), 0, m.W - 1); ty = clamp(Math.floor(p.y/T), 0, m.H - 1); }
-  const prev = new Int32Array(m.W*m.H).fill(-1), q = [sy*m.W + sx]; prev[q[0]] = q[0]; let found = false;
-  for (let h = 0; h < q.length; h++){ const c = q[h]; if (c === ty*m.W + tx){ found = true; break; }
+  const N = m.W * m.H;
+  if (_bfsPrev.length < N){ _bfsPrev = new Int32Array(N); _bfsQ = new Int32Array(N); }
+  _bfsPrev.fill(-1, 0, N);
+  const start = sy * m.W + sx, goal = ty * m.W + tx;
+  let qt = 0, found = false;
+  _bfsQ[qt++] = start; _bfsPrev[start] = start;
+  for (let h = 0; h < qt; h++){ const c = _bfsQ[h]; if (c === goal){ found = true; break; }
     const cx = c % m.W, cy = (c - cx)/m.W;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]){
-      const nx = cx + dx, ny = cy + dy; if (nx < 0 || ny < 0 || nx >= m.W || ny >= m.H) continue;
+    for (let i = 0; i < 8; i++){
+      const dx = _bfsDx[i], dy = _bfsDy[i], nx = cx + dx, ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= m.W || ny >= m.H) continue;
       if (solidWalk(m.g[ny][nx])) continue; if (dx && dy && (solidWalk(m.g[cy][nx]) || solidWalk(m.g[ny][cx]))) continue;
-      const n = ny*m.W + nx; if (prev[n] !== -1) continue; prev[n] = c; q.push(n); } }
+      const n = ny*m.W + nx; if (_bfsPrev[n] !== -1) continue; _bfsPrev[n] = c; _bfsQ[qt++] = n; } }
   if (!found) return null;
-  const out = []; let c = ty*m.W + tx; while (c !== prev[c]){ out.push({x: (c % m.W + .5)*T, y: (Math.floor(c/m.W) + .5)*T}); c = prev[c]; }
+  const out = []; let c = goal; while (c !== _bfsPrev[c]){ out.push({x: (c % m.W + .5)*T, y: (Math.floor(c/m.W) + .5)*T}); c = _bfsPrev[c]; }
   return out.reverse();
 }
 
@@ -110,15 +118,16 @@ function slash(f, ang, dmg, R){
 }
 const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; return d; };
 function hitBoxesArc(f, ang, R, dmg){
-  const m = G.map; for (const k in m.boxHp){ const [cx, cy] = k.split(",").map(Number), bx = (cx + .5)*T, by = (cy + .5)*T;
-    if (Math.hypot(bx - f.x, by - f.y) < R + T*.5 && Math.abs(angDiff(Math.atan2(by - f.y, bx - f.x), ang)) < .8) hurtBox(cx, cy, dmg, f); }
+  const maxD = (R + T*.5) * (R + T*.5);
+  for (const b of G.map.boxes){ if (b.hp <= 0) continue;
+    if (distSq(f, b) < maxD && Math.abs(angDiff(angTo(f, b), ang)) < .8) hurtBox(b.cx, b.cy, dmg, f); }
 }
 function hurtBox(cx, cy, dmg, by){
-  const m = G.map, k = cx + "," + cy; if (!(k in m.boxHp)) return;
-  m.boxHp[k] -= dmg; G.fx.push({k: "chip", x: (cx + .5)*T, y: (cy + .5)*T, t: 0, T: .3});
+  const m = G.map, b = m.boxGrid[cy * m.W + cx]; if (!b || b.hp <= 0) return;
+  b.hp -= dmg; G.fx.push({k: "chip", x: b.x, y: b.y, t: 0, T: .3});
   if (by === G.me) snd.box();
-  if (m.boxHp[k] <= 0){ delete m.boxHp[k]; m.g[cy][cx] = "."; puff((cx + .5)*T, (cy + .5)*T, "#b98a5c", 14);
-    G.picks.push({k: "power", x: (cx + .5)*T, y: (cy + .5)*T, t: 0}); }
+  if (b.hp <= 0){ b.hp = 0; m.boxGrid[cy * m.W + cx] = undefined; m.g[cy][cx] = "."; puff(b.x, b.y, "#b98a5c", 14);
+    G.picks.push({k: "power", x: b.x, y: b.y, t: 0}); }
 }
 /* суперудары */
 function castSuper(f, ang, d){
@@ -182,7 +191,7 @@ function banner(big, small, ms){ const b = $("#banner"); b.querySelector("b").te
 /* =================== ИИ =================== */
 /* думает 4–5 раз в секунду: выбирает цель и точку, куда идти; стреляет каждый кадр, если цель в прицеле */
 function enemiesOf(f){ return G.fighters.filter(o => !o.dead && o.team !== f.team && visibleTo(o, f.team)); }
-function nearest(f, list){ let best = null, bd = 1e9; for (const o of list){ const d = dist(f, o); if (d < bd){ bd = d; best = o; } } return best; }
+function nearest(f, list){ let best = null, bd = 1e18; for (const o of list){ const d = distSq(f, o); if (d < bd){ bd = d; best = o; } } return best; }
 function aiThink(f){
   const ai = f.ai, foes = enemiesOf(f); let tgt = nearest(f, foes);
   if (tgt && dist(f, tgt) > T*11) tgt = null;
@@ -262,7 +271,7 @@ function stepFighter(f, dt){
   f.lean = lerp(f.lean, reduced() || f.dash ? 0 : clamp(f.vx/f.C.speed, -1, 1)*.11, 1 - Math.exp(-12*dt));
   const dirTo = Math.cos(f.moveFace ?? f.face) < 0 ? -1 : 1; f.dirS = f.dirS ? lerp(f.dirS, dirTo, 1 - Math.exp(-18*dt)) : dirTo;
   if (!f.C.fly && !f.dash && spd > 40){ f.step += spd*dt; if (f.step > 34){ f.step = 0; if (!reduced() && onScreen(f)) G.parts.push({x: f.x - f.vx*.04 + rand(-4, 4), y: f.y + f.r*.55, vx: -f.vx*.08, vy: -12, t: 0, T: .38, col: "rgba(214,198,232,.5)", s: rand(2.5, 4), puff: true}); }
-    if (inBush(f) && seenByMe(f)) G.rustle[Math.floor(f.x/T) + "," + Math.floor(f.y/T)] = G.t; }
+    if (inBush(f) && seenByMe(f)) G.rustle[Math.floor(f.y/T) * G.map.W + Math.floor(f.x/T)] = G.t; }
   /* подбор */
   for (let i = G.picks.length - 1; i >= 0; i--){ const p = G.picks[i]; if (p.tx !== undefined || p.t < .25) continue; if (Math.hypot(p.x - f.x, p.y - f.y) > f.r + 16) continue;
     if (p.k === "gem" && isTeamFighter(f)){ f.gems++; if (f === G.me) G.myGems = (G.myGems || 0) + 1; G.picks.splice(i, 1); if (f === G.me) snd.gem(); else if (f.team === G.me.team) snd.gem(); G.nums.push({x: f.x, y: f.y - f.r*2, s: "+1 🩸", t: 0, col: "#ff8a9e"}); }
@@ -277,17 +286,17 @@ function stepShots(dt){
     for (let j = 0; j < n && !dead; j++){
       s.x += s.vx*dt/n; s.y += s.vy*dt/n; s.left -= step/n; if (s.left <= 0){ dead = true; G.fx.push({k: "fizz", x: s.x, y: s.y, t: 0, T: .18, col: s.look === "drop" ? "#ff8fa3" : "#e9dcc4"}); break; }
       const c = cellAt(s.x, s.y); if (solidShot(c)){ dead = true; if (c === "x") hurtBox(Math.floor(s.x/T), Math.floor(s.y/T), s.dmg, s.owner); G.fx.push({k: "spark", x: s.x - s.vx*dt/n, y: s.y - s.vy*dt/n, t: 0, T: .2}); break; }
-      for (const o of G.fighters){ if (o.dead || o.team === s.team || (o.dash && o.dash.k === "pounce")) continue; if (Math.hypot(o.x - s.x, o.y - s.y) < o.r + s.r){ if (!o.spawnShield) hurt(o, s.dmg, s.owner); dead = true; G.fx.push({k: "spark", x: s.x, y: s.y, t: 0, T: .2, hit: true}); break; } } }
-    if (dead) G.shots.splice(i, 1); }
+      for (const o of G.fighters){ if (o.dead || o.team === s.team || (o.dash && o.dash.k === "pounce")) continue; const dx = o.x - s.x, dy = o.y - s.y, rr = o.r + s.r; if (dx*dx + dy*dy < rr*rr){ if (!o.spawnShield) hurt(o, s.dmg, s.owner); dead = true; G.fx.push({k: "spark", x: s.x, y: s.y, t: 0, T: .2, hit: true}); break; } } }
+    if (dead){ G.shots[i] = G.shots[G.shots.length - 1]; G.shots.pop(); } }
   for (let i = G.lobs.length - 1; i >= 0; i--){ const L = G.lobs[i]; L.t += dt; if (L.t < L.T) continue;
-    G.lobs.splice(i, 1); G.fx.push({k: "ring", x: L.x1, y: L.y1, R: L.rad, t: 0, T: .35, col: L.look === "bomb" ? "#f3f0d8" : "#e8f0c8"}); puff(L.x1, L.y1, "#e9f2d0", L.look === "bomb" ? 16 : 8);
+    G.lobs[i] = G.lobs[G.lobs.length - 1]; G.lobs.pop(); G.fx.push({k: "ring", x: L.x1, y: L.y1, R: L.rad, t: 0, T: .35, col: L.look === "bomb" ? "#f3f0d8" : "#e8f0c8"}); puff(L.x1, L.y1, "#e9f2d0", L.look === "bomb" ? 16 : 8);
     if (L.owner === G.me || dist(G.me, {x: L.x1, y: L.y1}) < T*6) snd.boom(L.owner === G.me ? .9 : .4);
-    for (const o of G.fighters) if (!o.dead && o.team !== L.team && Math.hypot(o.x - L.x1, o.y - L.y1) < L.rad + o.r*.5 && !o.spawnShield) hurt(o, L.dmg, L.owner);
-    const m = G.map; for (const k in m.boxHp){ const [cx, cy] = k.split(",").map(Number); if (Math.hypot((cx + .5)*T - L.x1, (cy + .5)*T - L.y1) < L.rad + T*.4) hurtBox(cx, cy, L.dmg, L.owner); } }
+    for (const o of G.fighters) if (!o.dead && o.team !== L.team && distSq(o, {x: L.x1, y: L.y1}) < (L.rad + o.r*.5)*(L.rad + o.r*.5) && !o.spawnShield) hurt(o, L.dmg, L.owner);
+    const maxD = (L.rad + T*.4)*(L.rad + T*.4); for (const b of G.map.boxes){ if (b.hp <= 0) continue; const dx = b.x - L.x1, dy = b.y - L.y1; if (dx*dx + dy*dy < maxD) hurtBox(b.cx, b.cy, L.dmg, L.owner); } }
 }
 function stepFx(dt){
-  for (const arr of [G.fx, G.nums]) for (let i = arr.length - 1; i >= 0; i--){ arr[i].t += dt; if (arr[i].t > (arr[i].T || .8)) arr.splice(i, 1); }
-  for (let i = G.parts.length - 1; i >= 0; i--){ const p = G.parts[i]; p.t += dt; if (p.t > p.T){ G.parts.splice(i, 1); continue; } const dr = Math.pow(.9, dt*60); p.vx *= dr; p.vy *= dr; p.x += p.vx*dt; p.y += p.vy*dt; }
+  for (const arr of [G.fx, G.nums]) for (let i = arr.length - 1; i >= 0; i--){ arr[i].t += dt; if (arr[i].t > (arr[i].T || .8)){ arr[i] = arr[arr.length - 1]; arr.pop(); } }
+  for (let i = G.parts.length - 1; i >= 0; i--){ const p = G.parts[i]; p.t += dt; if (p.t > p.T){ G.parts[i] = G.parts[G.parts.length - 1]; G.parts.pop(); continue; } const dr = Math.pow(.9, dt*60); p.vx *= dr; p.vy *= dr; p.x += p.vx*dt; p.y += p.vy*dt; }
   for (const p of G.picks){ p.t += dt;
     if (p.tx === undefined && p.t > .25){ let best = null, bd = 1e9; for (const f of G.fighters){ if (f.dead || !isTeamFighter(f) || (p.k === "power" && G.mode !== "surv")) continue; const d = Math.hypot(p.x - f.x, p.y - f.y); if (d < f.r + 40 && d < bd){ bd = d; best = f; } }
       if (best){ const k = Math.min(1, 520*dt/Math.max(bd, 1)); p.x = lerp(p.x, best.x, k); p.y = lerp(p.y, best.y, k); } }
