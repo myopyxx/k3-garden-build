@@ -1389,7 +1389,7 @@ body.day .moon .phase{opacity:0}
 .meter[data-streak="2"] #purrN,.meter[data-streak="3"] #purrN{color:#ffe2a0}
 .app.cuddle #duo .pet[data-cat=alisa] .turn{transform:translateX(-14px) rotate(-5deg)}
 .app.cuddle #duo .pet[data-cat=lapula] .turn{transform:translateX(14px) rotate(5deg)}
-.love-wash{position:absolute;inset:0;z-index:20;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,rgba(255,145,190,.30),rgba(255,96,154,.17) 46%,rgba(255,120,172,.07) 78%,transparent);mix-blend-mode:screen;opacity:0}
+.love-wash{position:absolute;inset:0;z-index:20;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,rgba(255,145,190,.28),rgba(255,96,154,.15) 46%,rgba(255,120,172,.06) 78%,transparent);opacity:0}
 @media (prefers-reduced-motion:reduce){.cat.washing .wpaw,.cat.washing .tongue,.cat.tailplay .tail{animation:none!important}}
 .cat.pout .eye{transform:scaleY(.5);transition:transform .18s ease}
 .cat.pout .el{transform:rotate(-16deg);transform-origin:80% 90%;transition:transform .2s}
@@ -2818,6 +2818,9 @@ function haptic(p=10){
       const i = document.createElement("input"); i.type = "checkbox"; i.setAttribute("switch",""); i.tabIndex = -1;
       hapLabel.appendChild(i); document.body.appendChild(hapLabel);
     }
+    const now = performance.now();
+    if (now - (haptic._t || 0) < 45) return;
+    haptic._t = now;
     hapLabel.click();
   } catch(e){}
 }
@@ -2898,8 +2901,13 @@ const FX = (() => {
       if (x + r < 0 || y + r < 0 || x - r > bounds.width || y - r > bounds.height) continue;
       mark(x, y, r);
       const fade = Math.min(1, (p.life - age)/(p.life*.3));
-      const rot = p.rot + p.vr*age, cos = dpr*Math.cos(rot), sin = dpr*Math.sin(rot);
-      g.setTransform(cos, sin, -sin, cos, x*dpr, y*dpr); g.globalAlpha = fade;
+      if (p.rot || p.vr){
+        const rot = p.rot + p.vr*age, cos = dpr*Math.cos(rot), sin = dpr*Math.sin(rot);
+        g.setTransform(cos, sin, -sin, cos, x*dpr, y*dpr);
+      } else {
+        g.setTransform(dpr, 0, 0, dpr, x*dpr, y*dpr);
+      }
+      g.globalAlpha = fade;
       if (p.sprite){
         const w = p.size*(.6 + .4*fade)*(p.mote ? 1 : 1.35);
         g.drawImage(p.sprite, -w/2, -w/2, w, w);
@@ -2955,17 +2963,21 @@ const FX = (() => {
       start();
     },
     petDust(cx, cy, gold = false, n = 3){
+      if (parts.length > 90) return;
       if (reduced()) n = 1;
+      else if (parts.length > 40) n = Math.min(n, 2);
       const [x, y] = local(cx, cy), born = performance.now(), spr = gold ? goldSpr : moteSpr;
-      for (let i = 0; i < n && parts.length < 220; i++){
+      for (let i = 0; i < n && parts.length < 100; i++){
         const useHeart = i === 0 && n >= 2 && !gold;
         parts.push({x: x + (Math.random() - .5)*18, y: y + (Math.random() - .5)*12, vx: (Math.random() - .5)*95, vy: -70 - Math.random()*75, grav: -10, drag: .94, rot: useHeart ? (Math.random() - .5)*.35 : 0, vr: useHeart ? (Math.random() - .5)*1.2 : 0, born, life: .75 + Math.random()*.45, size: useHeart ? 14 + Math.random()*4 : 10 + Math.random()*7, sprite: useHeart ? heartSpr : spr, mote: true, swayAmp: 7 + Math.random()*7, swayFreq: 4 + Math.random()*3, phase: Math.random()*6.28});
       }
       start();
     },
     petRipple(cx, cy, gold = false){
-      const [x, y] = local(cx, cy), born = performance.now();
-      if (!reduced()){
+      const born = performance.now();
+      if (!reduced() && parts.length < 85 && born - (this._rp || 0) >= 70){
+        this._rp = born;
+        const [x, y] = local(cx, cy);
         parts.push({x, y, ripple: true, r0: 8, r1: 52, lw: 2.5, alpha: .78, born, life: .44, col: gold ? "rgba(245,200,76,.85)" : "rgba(255,226,184,.78)"});
         parts.push({x, y, ripple: true, r0: 4, r1: 32, lw: 1.8, alpha: .55, born, life: .34, col: gold ? "rgba(255,245,200,.8)" : "rgba(255,180,204,.75)"});
       }
@@ -2982,11 +2994,15 @@ const FX = (() => {
     }
   };
 })();
+let loveWashEl = null, loveAt = 0;
 function loveGlow(){
   if (reduced()) return;
-  const w = document.createElement("div"); w.className = "love-wash"; w.setAttribute("aria-hidden", "true");
-  app.appendChild(w);
-  w.animate([{opacity:0},{opacity:1,offset:.22},{opacity:0}], {duration:1250, easing:"ease-out"}).onfinish = () => w.remove();
+  const now = performance.now();
+  if (now - loveAt < 800) return;
+  loveAt = now;
+  if (!loveWashEl){ loveWashEl = document.createElement("div"); loveWashEl.className = "love-wash"; loveWashEl.setAttribute("aria-hidden", "true"); app.appendChild(loveWashEl); }
+  loveWashEl._anim?.cancel();
+  loveWashEl._anim = loveWashEl.animate([{opacity:0},{opacity:1,offset:.22},{opacity:0}], {duration:1200, easing:"ease-out"});
 }
 function centerOf(el){ const r = el.getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2]; }
 function popNum(text, cx, cy, kind){
@@ -3515,6 +3531,9 @@ function applyStreak(){ const m = $("#purr"); if (m) m.dataset.streak = petFx.st
 // При нескольких касаниях между кадрами на каждом элементе видна только последняя пружина.
 const pendingPetMotions = new Map();
 function petMotion(el, frames, timing){
+  const now = performance.now();
+  if (now - (el._pmAt || 0) < 85) return;
+  el._pmAt = now;
   if (!pendingPetMotions.size) requestAnimationFrame(() => {
     for (const [target, motion] of pendingPetMotions){
       target._petMotion?.cancel();
@@ -5106,12 +5125,16 @@ function egg(id){ S.egg = S.egg || {}; if (!S.egg[id]){ S.egg[id] = 1; note("egg
   addEventListener("pointerup", up); addEventListener("pointercancel", up);
   /* объятия: обе котика под пальцами одновременно */
   const touching = new Map();
-  let hugEnd;
+  let hugEnd, hugFxAt = 0;
   $("#duo").addEventListener("pointerdown", e => { const p = e.target.closest(".pet"); if (!p) return; touching.set(e.pointerId, p.dataset.cat);
     const v = [...touching.values()]; if (v.includes("alisa") && v.includes("lapula") && S.event !== "quarrel"){
-      const [a, b] = [...document.querySelectorAll("#duo .pet")].map(petRect);
-      loveGlow();
-      FX.burst((a.left + a.width/2 + b.left + b.width/2)/2, a.top + a.height/2 - 40, {emojis:["💞","🤍","✨"], n:14, size:[16,26], grav:-50, life:[1,1.5]});
+      const now = performance.now();
+      if (now - hugFxAt > 700){
+        hugFxAt = now;
+        const [a, b] = [...document.querySelectorAll("#duo .pet")].map(petRect);
+        loveGlow();
+        FX.burst((a.left + a.width/2 + b.left + b.width/2)/2, a.top + a.height/2 - 40, {emojis:["💞","🤍","✨"], n:8, size:[16,24], grav:-50, life:[.9,1.3]});
+      }
       if (!hugEnd){ egg("hug"); setBubble("обнимашки засчитаны", "both"); }
       app.classList.add("makeup"); clearTimeout(hugEnd);
       hugEnd = setTimeout(() => { app.classList.remove("makeup"); hugEnd = 0; }, 1400); } });
