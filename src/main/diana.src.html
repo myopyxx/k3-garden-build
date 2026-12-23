@@ -191,8 +191,8 @@ body.day .stars{opacity:.08}
 /* ---------- главная ---------- */
 .home{position:relative;display:flex;flex-direction:column;align-items:center;min-height:100%}
 .duo{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:center;gap:2px;width:100%;margin-top:16px}
-.duo::before{content:"";position:absolute;left:4%;right:4%;bottom:46px;height:70px;border-radius:50%;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(243,227,176,.2),rgba(243,227,176,.06) 60%,transparent)}
+.duo::before{content:"";position:absolute;left:4%;right:4%;bottom:46px;height:74px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(243,227,176,.26),rgba(243,227,176,.08) 60%,transparent)}
 .pet{position:relative;flex:1;max-width:190px;display:flex;flex-direction:column;align-items:center;cursor:pointer;touch-action:manipulation}
 .pet .nm{font:400 34px/1.1 var(--script);color:var(--ink);margin-top:2px;text-shadow:0 2px 14px rgba(0,0,0,.5)}
 .cat{width:100%;transform-origin:50% 100%}
@@ -976,7 +976,7 @@ svg.sti{width:1em;height:1em;display:block}
 .pet.sleeping .zz+.zz{animation-delay:1.7s}
 @keyframes zz{0%{opacity:0;transform:translate(0,0) scale(.6)}25%{opacity:.85}100%{opacity:0;transform:translate(16px,-38px) scale(1.15)}}
 .meter .dropl{position:relative;width:16px;height:16px;display:inline-block;flex:none;--drop-glow:255,78,104}
-.meter .dropl::before{content:"";position:absolute;inset:-7px;pointer-events:none;
+.meter .dropl::before{content:"";position:absolute;inset:-7px;pointer-events:none;opacity:.32;background:radial-gradient(circle,rgba(var(--drop-glow),.55),transparent 70%);transition:opacity .35s}
   background:radial-gradient(ellipse closest-side,rgba(var(--drop-glow),.65),rgba(var(--drop-glow),.24) 45%,transparent);
   opacity:var(--pk,0);transition:opacity .35s ease}
 .meter.over .dropl::before{opacity:1}
@@ -2238,7 +2238,7 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
           <div class="dock ears" id="dock">
             <button class="dk side lg" id="btnWardrobe"><span class="de" aria-hidden="true"><svg class="icv"><use href="#w-bow"/></svg></span><span>Гардероб</span><i class="edge" aria-hidden="true"></i><i class="rim" aria-hidden="true"></i></button>
             <button class="dk play" id="btnPlay"><svg class="play-mark" viewBox="0 0 22 24" aria-hidden="true"><path d="M3 5.1Q3 .6 7 2.9L19 10Q22.3 12 19 14L7 21.1Q3 23.4 3 18.9Z"/></svg>Играть</button>
-            <button class="dk side lg" id="btnShop"><span class="de" aria-hidden="true">🛍️</span><span>Лавка</span><i class="edge" aria-hidden="true"></i><i class="rim" aria-hidden="true"></i></button>
+            <button class="dk side lg" id="btnShop"><span class="de" aria-hidden="true"><svg class="ico"><use href="#i-bag"/></svg></span><span>Лавка</span><i class="edge" aria-hidden="true"></i><i class="rim" aria-hidden="true"></i></button>
           </div>
           <button type="button" id="dailyRequest" hidden>
             <span class="request-pill"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg>Просьба дня <span class="row-progress"></span></span>

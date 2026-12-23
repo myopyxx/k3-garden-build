@@ -18,8 +18,8 @@
   background:radial-gradient(ellipse at 12% 105%,#ffa79e4f,transparent 62%),
     radial-gradient(ellipse at 95% 0%,#ddabfd42,transparent 68%),
     linear-gradient(160deg,#b04870e8,#812c55e8 56%,#622443f0);
-  box-shadow:inset 0 1px 1px #ffefeabe,inset 0 -1px 1px #ffcae477,
-    inset 0 0 0 1px #ffc9e454,inset 0 5px 11px #ffe6ed1f,0 5px 14px #17092160;
+  box-shadow:inset 0 1.5px 1px #fff4eed4,inset 0 -1px 1px #ffcae477,
+    inset 0 0 0 1px #ffc9e460,inset 0 6px 14px #ffe6ed24,0 8px 22px #8a284e70,0 4px 12px #17092160;
   -webkit-backdrop-filter:blur(13px) saturate(1.35);backdrop-filter:blur(13px) saturate(1.35);
   text-shadow:0 1px 3px #3e1522;
 }
