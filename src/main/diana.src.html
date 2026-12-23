@@ -1389,6 +1389,7 @@ body.day .moon .phase{opacity:0}
 .meter[data-streak="2"] #purrN,.meter[data-streak="3"] #purrN{color:#ffe2a0}
 .app.cuddle #duo .pet[data-cat=alisa] .turn{transform:translateX(-14px) rotate(-5deg)}
 .app.cuddle #duo .pet[data-cat=lapula] .turn{transform:translateX(14px) rotate(5deg)}
+.love-wash{position:absolute;inset:0;z-index:20;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,rgba(255,145,190,.30),rgba(255,96,154,.17) 46%,rgba(255,120,172,.07) 78%,transparent);mix-blend-mode:screen;opacity:0}
 @media (prefers-reduced-motion:reduce){.cat.washing .wpaw,.cat.washing .tongue,.cat.tailplay .tail{animation:none!important}}
 .cat.pout .eye{transform:scaleY(.5);transition:transform .18s ease}
 .cat.pout .el{transform:rotate(-16deg);transform-origin:80% 90%;transition:transform .2s}
@@ -2839,10 +2840,10 @@ function drawEmoji(g, e, x, y, size, rot=0, alpha=1){
 const FX = (() => {
   const cv = $("#fx"), g = cv.getContext("2d"), parts = [];
   const makeGlowSpr = (c0, c1) => {
-    const c = document.createElement("canvas"); c.width = c.height = 16;
-    const x = c.getContext("2d"), gr = x.createRadialGradient(8, 8, 0, 8, 8, 8);
-    gr.addColorStop(0, c0); gr.addColorStop(.45, c1); gr.addColorStop(1, "rgba(255,255,255,0)");
-    x.fillStyle = gr; x.fillRect(0, 0, 16, 16); return c;
+    const c = document.createElement("canvas"); c.width = c.height = 24;
+    const x = c.getContext("2d"), gr = x.createRadialGradient(12, 12, 0, 12, 12, 12);
+    gr.addColorStop(0, c0); gr.addColorStop(.24, c0); gr.addColorStop(.52, c1); gr.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = gr; x.fillRect(0, 0, 24, 24); return c;
   };
   const moteSpr = makeGlowSpr("rgba(255,244,220,1)", "rgba(255,208,160,.65)");
   const goldSpr = makeGlowSpr("rgba(255,248,196,1)", "rgba(245,200,76,.75)");
@@ -2981,6 +2982,12 @@ const FX = (() => {
     }
   };
 })();
+function loveGlow(){
+  if (reduced()) return;
+  const w = document.createElement("div"); w.className = "love-wash"; w.setAttribute("aria-hidden", "true");
+  app.appendChild(w);
+  w.animate([{opacity:0},{opacity:1,offset:.22},{opacity:0}], {duration:1250, easing:"ease-out"}).onfinish = () => w.remove();
+}
 function centerOf(el){ const r = el.getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2]; }
 function popNum(text, cx, cy, kind){
   const r = app.getBoundingClientRect(), d = document.createElement("div");
@@ -3552,7 +3559,7 @@ function pet(el, e, soft){
     if (petFx.soloWho !== who || now - petFx.at > 1600){ petFx.soloWho = who; petFx.soloAt = now; }
     else if (now - petFx.soloAt > 5000 && (!petFx.jealAt || now - petFx.jealAt > 20000) && !reduced() && !ov){ petFx.jealAt = now; jealous(who === "alisa" ? "lapula" : "alisa"); }
     if (!ov && !petFx.duet && petFx.who && petFx.who !== who && now - petFx.at < 1400){ petFx.duet = true; S.purr++;
-      if (!reduced()){ app.classList.add("duet"); clearTimeout(petFx.dt); petFx.dt = setTimeout(() => app.classList.remove("duet"), 620); const d = petRect($("#duo")); FX.burst(d.left + d.width/2, d.top + d.height*.42, {emojis: ["✨"], n: 3, size: [12, 18], speed: [40, 110], grav: -30, life: [.6, .9]}); }
+      if (!reduced()){ loveGlow(); app.classList.add("duet"); clearTimeout(petFx.dt); petFx.dt = setTimeout(() => app.classList.remove("duet"), 620); const d = petRect($("#duo")); FX.burst(d.left + d.width/2, d.top + d.height*.42, {emojis: ["✨"], n: 3, size: [12, 18], speed: [40, 110], grav: -30, life: [.6, .9]}); }
       if (ensureRunning()) fmBell({f: 987.77, dur: .5, peak: .05, send: .35}); }
     petFx.who = who; petFx.at = now;
     /* серия: новая шкала начата не позже 3,5 с после прошлой, ступень нагрева растёт до третьей. 4 с без поглаживаний остужают */
@@ -5103,6 +5110,7 @@ function egg(id){ S.egg = S.egg || {}; if (!S.egg[id]){ S.egg[id] = 1; note("egg
   $("#duo").addEventListener("pointerdown", e => { const p = e.target.closest(".pet"); if (!p) return; touching.set(e.pointerId, p.dataset.cat);
     const v = [...touching.values()]; if (v.includes("alisa") && v.includes("lapula") && S.event !== "quarrel"){
       const [a, b] = [...document.querySelectorAll("#duo .pet")].map(petRect);
+      loveGlow();
       FX.burst((a.left + a.width/2 + b.left + b.width/2)/2, a.top + a.height/2 - 40, {emojis:["💞","🤍","✨"], n:14, size:[16,26], grav:-50, life:[1,1.5]});
       if (!hugEnd){ egg("hug"); setBubble("обнимашки засчитаны", "both"); }
       app.classList.add("makeup"); clearTimeout(hugEnd);
