@@ -1,13 +1,4 @@
-/* ========== АЛЬБОМ (AAA Memory Gallery + Filmstrip) ========== */
-const ALB_AMBIENTS = [
-  "rgba(235,140,165,.24)",
-  "rgba(150,185,245,.22)",
-  "rgba(245,195,125,.22)",
-  "rgba(210,120,175,.24)",
-  "rgba(175,155,245,.22)",
-  "rgba(245,115,140,.26)"
-];
-
+/* ========== АЛЬБОМ (Editorial Bento Memory Gallery) ========== */
 function polaroid(ph, state, have){
   const f = document.createElement("figure"); f.className = "pola";
   const d = document.createElement("div"); d.className = "ph";
@@ -48,7 +39,7 @@ function scratchDevelop(f, ph, backs, onDone){
   const tag = document.createElement("span"); tag.className = "drtag"; tag.textContent = "потри снимок"; f.appendChild(tag);
   f.setAttribute("aria-label", "Снимок готов. Потри его пальцем или нажми Enter, чтобы проявить");
   const c = document.createElement("canvas"); c.className = "scratch-layer"; dev.appendChild(c);
-  const r0 = dev.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(r0.width) || 140, H = Math.round(r0.height) || W;
+  const r0 = dev.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(r0.width) || 160, H = Math.round(r0.height) || 200;
   c.width = W*dpr; c.height = H*dpr; const g = c.getContext("2d"); g.scale(dpr, dpr);
   g.fillStyle = "#e3c7c5"; g.fillRect(0, 0, W, H);
   const rg = g.createRadialGradient(W/2, H*.3, 6, W/2, H/2, W*.8); rg.addColorStop(0, "rgba(255,120,120,.5)"); rg.addColorStop(1, "rgba(150,14,34,.78)"); g.fillStyle = rg; g.fillRect(0, 0, W, H);
@@ -77,46 +68,11 @@ function scratchDevelop(f, ph, backs, onDone){
   c.addEventListener("pointermove", e => { if (down && !done) stroke(e); });
   ["pointerup", "pointercancel"].forEach(t => c.addEventListener(t, () => { down = false; lastP = null; }));
   c.addEventListener("click", e => e.stopPropagation());
-  f.onclick = () => { if (!done && !reduced()) tag.animate([{transform: "translateX(-50%) scale(1)"}, {transform: "translateX(-50%) scale(1.14)"}, {transform: "translateX(-50%) scale(1)"}], {duration: 360, easing: "ease-out"}); };
+  f.onclick = () => { if (!done && !reduced()) tag.animate([{transform: "scale(1)"}, {transform: "scale(1.12)"}, {transform: "scale(1)"}], {duration: 340, easing: "ease-out"}); };
   f.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); finish(); } };
 }
 
-let albTab = "photos", wheelRaf = 0, albMeta = [], albCur = -1;
-function updateWheel(){
-  wheelRaf = 0;
-  const box = $("#polas"); if (!box || !box.clientWidth) return;
-  const cards = [...box.querySelectorAll(".pola")]; if (!cards.length) return;
-  const cx = box.scrollLeft + box.clientWidth/2, step = cards[0].offsetWidth + 14;
-  let best = 0, bd = 1e9;
-  cards.forEach((c, i) => {
-    const cc = c.offsetLeft + c.offsetWidth/2, d = (cc - cx)/step, ad = Math.min(1.6, Math.abs(d));
-    if (ad < bd){ bd = ad; best = i; }
-    const sc = 1 - Math.min(1, ad)*.16, ry = Math.max(-22, Math.min(22, -d*16)), ty = Math.min(1, ad)*10, op = 1 - Math.min(1, ad)*.42;
-    c.style.transform = `translateY(${ty.toFixed(1)}px) scale(${sc.toFixed(3)}) rotateY(${ry.toFixed(1)}deg)`;
-    c.style.opacity = op.toFixed(3);
-  });
-  cards.forEach((c, i) => c.classList.toggle("active", i === best));
-  const strip = $("#albStrip"); if (strip) [...strip.children].forEach((b, i) => b.classList.toggle("on", i === best));
-  const stage = $("#albStage"); if (stage) stage.style.setProperty("--amb", ALB_AMBIENTS[best % ALB_AMBIENTS.length]);
-  const m = albMeta[best];
-  if (m && best !== albCur){
-    albCur = best;
-    const metaEl = $("#albMeta"), k = $("#albKicker"), t = $("#albTitle"), b = $("#albBadge");
-    if (k) k.textContent = `КАДР 0${best + 1} / 0${cards.length}`;
-    if (t) t.textContent = m.open ? m.ph.caption : "Скрытое воспоминание";
-    if (b){
-      b.className = "alb-badge" + (m.open ? " open" : "");
-      b.textContent = m.open ? (m.count > 1 ? `Открыто · ${m.count} фото` : "Открыто") : `★ ${m.have} / ${m.ph.need}`;
-    }
-    if (metaEl && !reduced()){ metaEl.classList.remove("swap"); void metaEl.offsetWidth; metaEl.classList.add("swap"); }
-  }
-}
-function queueWheel(){ if (!wheelRaf) wheelRaf = requestAnimationFrame(updateWheel); }
-$("#polas")?.addEventListener("scroll", queueWheel, {passive: true});
-$("#polas")?.addEventListener("wheel", e => {
-  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)){ e.preventDefault(); $("#polas").scrollLeft += e.deltaY; }
-}, {passive: false});
-
+let albTab = "photos";
 function setAlbTab(id){
   albTab = id;
   const seg = $("#albSeg"); if (!seg) return;
@@ -125,55 +81,56 @@ function setAlbTab(id){
   btns.forEach(b => b.setAttribute("aria-selected", b === act));
   if (ind && act && act.offsetWidth){ ind.style.width = act.offsetWidth + "px"; ind.style.transform = `translateX(${act.offsetLeft - 4}px)`; }
   document.querySelectorAll("#v-album .alb-pane").forEach(p => p.classList.toggle("on", p.dataset.alb === id));
-  if (id === "photos") requestAnimationFrame(updateWheel);
 }
 $("#albSeg")?.addEventListener("click", e => {
   const b = e.target.closest("button[data-alb]"); if (!b) return;
   snd.tap(); haptic(6); setAlbTab(b.dataset.alb);
 });
-addEventListener("resize", () => { if ($("#v-album").classList.contains("on")){ setAlbTab(albTab); updateWheel(); } });
+addEventListener("resize", () => { if ($("#v-album").classList.contains("on")) setAlbTab(albTab); });
+
+function decorateBentoTile(f, ph, idx, total, open, isNew){
+  f.style.setProperty("--bi", idx);
+  if (idx === 0) f.classList.add("hero");
+  else if (idx === total - 1) f.classList.add("finale");
+  f.classList.add(open && !isNew ? "open" : "locked");
+  const num = document.createElement("span"); num.className = "bento-num num";
+  num.textContent = `№ 0${idx + 1}`;
+  f.appendChild(num);
+  if (open && !isNew){
+    const count = 1 + (ph.more ? ph.more.length : 0);
+    if (count > 1){
+      f.classList.add("mstack");
+      const mc = document.createElement("span"); mc.className = "mcount"; mc.textContent = `1 / ${count}`;
+      f.appendChild(mc);
+    }
+    const cap = document.createElement("span"); cap.className = "bento-cap";
+    cap.textContent = ph.caption || "";
+    f.appendChild(cap);
+  }
+}
 
 function renderAlbum(){
   renderArenaMemory(); renderDiaryCard(); renderSnaps();
   renderPrintShelf($("#albumPrints"));
   setAlbTab(albTab);
-  const box = $("#polas"), strip = $("#albStrip");
-  box.innerHTML = ""; if (strip) strip.innerHTML = "";
-  albMeta = []; albCur = -1;
-  const have = totalStars(), unlockedNow = CONFIG.photos.filter(p => have >= p.need).length, fresh = [];
+  const box = $("#polas"), cnt = $("#albBentoCount");
+  box.innerHTML = "";
+  const have = totalStars(), total = CONFIG.photos.length;
+  const unlockedNow = CONFIG.photos.filter(p => have >= p.need).length, fresh = [];
+  if (cnt) cnt.textContent = `${unlockedNow} / ${total}`;
   CONFIG.photos.forEach((ph, idx) => {
     const open = have >= ph.need, isNew = open && idx >= (S.seenPh || 0);
-    const count = 1 + (ph.more ? ph.more.length : 0);
     const f = polaroid(ph, open ? (isNew ? "dev" : "open") : "dev", have);
-    if (open && !isNew && count > 1) f.classList.add("mstack");
+    decorateBentoTile(f, ph, idx, total, open, isNew);
     if (!open && idx === unlockedNow) darkroom(f, ph, idx, have);
-    if (open && !isNew && count > 1){
-      const mc = document.createElement("span"); mc.className = "mcount"; mc.textContent = "1/" + count;
-      f.querySelector(".ph")?.appendChild(mc);
-    }
     f.tabIndex = 0; f.setAttribute("role","button"); f.setAttribute("aria-label", open ? ph.caption : "Снимок проявляется: " + have + " из " + ph.need + " звёзд");
     const view = () => {
-      if (!f.classList.contains("active")){ f.scrollIntoView({behavior: reduced() ? "auto" : "smooth", inline: "center", block: "nearest"}); snd.tap(); return; }
       if (!open){ shake(f, 5); snd.wrong(); return; }
       openViewer(ph);
     };
     f.onclick = view;
     if (isNew) fresh.push({f, ph, backs: [], idx, view});
-    albMeta.push({ph, open, have, count});
     box.appendChild(f);
-    if (strip){
-      const tb = document.createElement("button"); tb.type = "button";
-      tb.className = "alb-thumb" + (open ? "" : " locked");
-      tb.setAttribute("aria-label", open ? ph.caption : `Кадр ${idx + 1} закрыт`);
-      if (ph.src){ const im = document.createElement("img"); im.src = ph.src; im.alt = ""; im.decoding = "async"; tb.appendChild(im); }
-      tb.onclick = () => { f.scrollIntoView({behavior: reduced() ? "auto" : "smooth", inline: "center", block: "nearest"}); snd.tap(); haptic(5); };
-      strip.appendChild(tb);
-    }
-  });
-  requestAnimationFrame(() => {
-    const target = fresh[0]?.f || box.querySelector(".pola");
-    if (target) box.scrollLeft = Math.max(0, target.offsetLeft + target.offsetWidth/2 - box.clientWidth/2);
-    updateWheel();
   });
   if (fresh.length){
     const {f, ph, backs, idx, view} = fresh[0];
@@ -181,11 +138,10 @@ function renderAlbum(){
     scratchDevelop(f, ph, backs, () => {
       S.seenPh = Math.max(S.seenPh || 0, idx + 1); save();
       if (!f.isConnected) return;
-      const count = 1 + (ph.more ? ph.more.length : 0);
-      const nf = polaroid(ph, "open"); nf.tabIndex = 0; nf.setAttribute("role","button"); nf.setAttribute("aria-label", ph.caption); nf.onclick = view;
-      if (count > 1){ nf.classList.add("mstack"); const mc = document.createElement("span"); mc.className = "mcount"; mc.textContent = "1/" + count; nf.querySelector(".ph")?.appendChild(mc); }
+      const nf = polaroid(ph, "open");
+      decorateBentoTile(nf, ph, idx, total, true, false);
+      nf.tabIndex = 0; nf.setAttribute("role","button"); nf.setAttribute("aria-label", ph.caption); nf.onclick = view;
       f.replaceWith(nf);
-      updateWheel();
       if (fresh.length > 1) setTimeout(renderAlbum, 500);
     });
   }
