@@ -1,4 +1,4 @@
-const CACHE = "alisa-diaries-v1";
+const CACHE = "alisa-diaries-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -28,14 +28,19 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   e.respondWith(
-    fetch(req)
-      .then(res => {
+    caches.match(req, { ignoreSearch: true }).then(cached => {
+      const net = fetch(req).then(res => {
         if (res && res.ok && res.type === "basic") {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(req, copy));
         }
         return res;
-      })
-      .catch(() => caches.match(req, { ignoreSearch: true }))
+      }).catch(() => cached);
+      if (cached) {
+        e.waitUntil(net);
+        return cached;
+      }
+      return net;
+    })
   );
 });
