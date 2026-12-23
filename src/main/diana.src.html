@@ -2260,18 +2260,31 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
               <span class="arena-film-copy"><strong>После последнего боя</strong><small></small></span>
             </button>
           </div>
-          <div class="alb-bento-head" id="albBentoHead">
-            <span class="alb-bento-kicker">АРХИВ ВОСПОМИНАНИЙ</span>
-            <span class="alb-bento-count num" id="albBentoCount">1 / 6</span>
+          <div class="alb-meter lg" id="albBentoHead">
+            <i class="rim" aria-hidden="true"></i>
+            <div class="alb-meter-top">
+              <span class="alb-bento-kicker">Память сада · <b class="num" id="albBentoCount">1 / 6</b></span>
+              <span class="alb-bento-hint num" id="albBentoHint"></span>
+            </div>
+            <div class="alb-meter-bar"><b id="albBentoFill"></b></div>
           </div>
           <div class="alb-bento" id="polas" aria-label="Сетка снимков"></div>
         </div>
         <div class="alb-pane" data-alb="prints">
           <div id="albumPrints" hidden></div>
+          <div class="prints-wrap" id="printsArchive"></div>
         </div>
         <div class="alb-pane" data-alb="memories">
+          <div class="alb-meter lg mem-head" id="memHead">
+            <i class="rim" aria-hidden="true"></i>
+            <div class="alb-meter-top">
+              <span class="alb-bento-kicker">Личный архив</span>
+              <span class="alb-bento-hint num" id="memSummary"></span>
+            </div>
+          </div>
           <div class="group" id="diaryG"></div>
           <div class="snaps" id="snaps" hidden><div class="glabel">снимки из гардероба</div><div class="strip"></div></div>
+          <div id="snapsEmpty" hidden></div>
         </div>
       </section>
 
