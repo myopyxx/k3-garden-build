@@ -270,23 +270,26 @@ body.day .sparkle{display:block}
 
 /* ---------- альбом ---------- */
 .polas{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.pola{background:#fbf3ea;color:#2b1a2e;padding:8px 8px 10px;border-radius:4px;box-shadow:0 16px 34px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.3);transition:transform .8s var(--spring-pop);cursor:pointer;
-  animation:polaIn .9s var(--spring-pop) backwards}
-@keyframes polaIn{from{opacity:0;transform:translateY(26px) rotate(0) scale(.9)}}
-.polas .pola:nth-child(odd){transform:rotate(-2.5deg)}
-.polas .pola:nth-child(even){transform:rotate(2deg)}
-.polas .pola.pressed{transform:scale(.96) rotate(0);transition-duration:80ms}
-.pola .ph{aspect-ratio:1;border-radius:2px;background:linear-gradient(135deg,#c98d93,#6d5a86);overflow:hidden;display:grid;place-items:center;color:#fff;text-align:center;font-size:10.5px;padding:8px}
+.pola{position:relative;background:linear-gradient(160deg,rgba(255,255,255,.15),rgba(255,255,255,.04));color:var(--ink);padding:8px 8px 12px;border-radius:20px;border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 30px rgba(6,3,14,.38);transition:transform .45s var(--spring-pop),border-color .25s;cursor:pointer;margin:0;animation:polaIn .7s var(--spring-pop) backwards}
+@keyframes polaIn{from{opacity:0;transform:translateY(22px) scale(.92)}}
+.pola.pressed{transform:scale(.96);transition-duration:80ms}
+.pola .ph{position:relative;aspect-ratio:1;border-radius:14px;background:linear-gradient(135deg,#c98d93,#6d5a86);overflow:hidden;display:grid;place-items:center;color:#fff;text-align:center;font-size:10.5px;padding:8px}
 .pola .ph.has{padding:0}
 .pola .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .pola .ph.lock{background:#241d2d;color:#b8aab4}
 .pola .ph.lock .e{display:block;font-size:30px;margin-bottom:6px;filter:grayscale(1)}
-.pola .c{font:italic 600 20px/1.05 var(--serif);text-align:center;margin-top:6px}
+.pola .c{font:italic 600 18px/1.12 var(--serif);text-align:center;margin-top:8px;color:var(--ink);text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.pola .mcount{position:absolute;top:7px;right:7px;z-index:2;padding:3px 8px;border-radius:999px;font:600 10px/1.2 var(--ui);color:#fff;background:rgba(16,10,28,.58);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.alb-seg{max-width:340px;margin:0 auto 16px}
+.alb-pane{display:none}
+.alb-pane.on{display:block;animation:vin .35s var(--spring-soft)}
+.alb-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:2px 0 10px}
+@media(min-width:760px){.alb-grid{grid-template-columns:repeat(3,1fr);gap:16px}}
 .viewer{position:absolute;inset:0;z-index:60;display:none;place-items:center;padding:24px;background:rgba(6,4,12,.6);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
 .viewer.on{display:grid;animation:fadeIn .35s ease-out}
 @keyframes fadeIn{from{opacity:0}}
-.viewer .pola{width:100%;max-width:360px;animation:popIn .8s var(--spring-pop);opacity:1}
-.viewer .pola .c{font-size:26px}
+.viewer .pola{width:100%;max-width:360px;animation:popIn .8s var(--spring-pop);opacity:1;background:linear-gradient(160deg,rgba(46,30,62,.92),rgba(24,16,38,.96))}
+.viewer .pola .c{font-size:24px}
 @keyframes popIn{from{transform:scale(.6) rotate(-6deg);opacity:0}}
 
 /* ---------- списки ---------- */
@@ -2287,16 +2290,28 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
       <section class="view" id="v-album" aria-label="Альбом" data-title="Альбом">
         <div class="title">Альбом</div>
         <div class="sub">снимки и воспоминания</div>
-        <div class="group" id="diaryG"></div>
-        <div id="albumPrints" hidden></div>
-        <div id="arenaMemory" hidden>
-          <button type="button" class="arena-film" id="arenaFilm">
-            <span class="arena-film-print" aria-hidden="true"></span>
-            <span class="arena-film-copy"><strong>После последнего боя</strong><small></small></span>
-          </button>
+        <div class="seg lg alb-seg" id="albSeg" role="tablist" aria-label="Разделы альбома">
+          <span class="seg-ind" aria-hidden="true"></span>
+          <button type="button" role="tab" aria-selected="true" data-alb="photos">Снимки</button>
+          <button type="button" role="tab" aria-selected="false" data-alb="prints">Открытки</button>
+          <button type="button" role="tab" aria-selected="false" data-alb="memories">Дневник</button>
         </div>
-        <div class="garland" id="polas"></div>
-        <div class="snaps" id="snaps" hidden><div class="glabel">снимки из гардероба</div><div class="strip"></div></div>
+        <div class="alb-pane on" data-alb="photos">
+          <div id="arenaMemory" hidden>
+            <button type="button" class="arena-film" id="arenaFilm">
+              <span class="arena-film-print" aria-hidden="true"></span>
+              <span class="arena-film-copy"><strong>После последнего боя</strong><small></small></span>
+            </button>
+          </div>
+          <div class="alb-grid" id="polas"></div>
+        </div>
+        <div class="alb-pane" data-alb="prints">
+          <div id="albumPrints" hidden></div>
+        </div>
+        <div class="alb-pane" data-alb="memories">
+          <div class="group" id="diaryG"></div>
+          <div class="snaps" id="snaps" hidden><div class="glabel">снимки из гардероба</div><div class="strip"></div></div>
+        </div>
       </section>
 
       <section class="view" id="v-awards" aria-label="Награды" data-title="Награды">
@@ -4395,7 +4410,7 @@ $("#arenaGate").onclick = () => {
   location.assign(url.href);
 };
 $("#arenaAlbumLink").onclick = () => {
-  snd.tap(); haptic(6); showView("v-album");
+  snd.tap(); haptic(6); setAlbTab("photos"); showView("v-album");
   const film = $("#arenaFilm");
   film.scrollIntoView({block: "center"});
   film.focus({preventScroll: true});
@@ -4576,39 +4591,44 @@ function scratchDevelop(f, ph, backs, onDone){
   f.onclick = () => { if (!done && !reduced()) tag.animate([{transform: "translateX(-50%) scale(1)"}, {transform: "translateX(-50%) scale(1.14)"}, {transform: "translateX(-50%) scale(1)"}], {duration: 360, easing: "ease-out"}); };
   f.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); finish(); } };
 }
+let albTab = "photos";
+function setAlbTab(id){
+  albTab = id;
+  const seg = $("#albSeg"); if (!seg) return;
+  const btns = [...seg.querySelectorAll("button[data-alb]")], ind = seg.querySelector(".seg-ind");
+  const act = btns.find(b => b.dataset.alb === id) || btns[0];
+  btns.forEach(b => b.setAttribute("aria-selected", b === act));
+  if (ind && act && act.offsetWidth){ ind.style.width = act.offsetWidth + "px"; ind.style.transform = `translateX(${act.offsetLeft - 4}px)`; }
+  document.querySelectorAll("#v-album .alb-pane").forEach(p => p.classList.toggle("on", p.dataset.alb === id));
+}
+$("#albSeg")?.addEventListener("click", e => {
+  const b = e.target.closest("button[data-alb]"); if (!b) return;
+  snd.tap(); haptic(6); setAlbTab(b.dataset.alb);
+});
+addEventListener("resize", () => { if ($("#v-album").classList.contains("on")) setAlbTab(albTab); });
 function renderAlbum(){
   renderArenaMemory(); renderDiaryCard(); renderSnaps();
   renderPrintShelf($("#albumPrints"));
+  setAlbTab(albTab);
   const box = $("#polas"); box.innerHTML = ""; const have = totalStars();
-  const W = Math.round((gardenLayout.matches ? (box.clientWidth-18)/2 : box.clientWidth || 358)*1.08), Y0 = 6, SAG = 30;
-  const wireY = t => (1-t)*(1-t)*Y0 + 2*(1-t)*t*(Y0 + SAG*2) + t*t*Y0;
   const unlockedNow = CONFIG.photos.filter(p => have >= p.need).length, fresh = [];
-  for (let r=0; r<CONFIG.photos.length; r+=2){
-    const row = document.createElement("div"); row.className = "gl-row";
-    let bulbs = ""; for (let i=1;i<10;i++){ const t = i/10, x = t*W, y = wireY(t); bulbs += `<circle class="bglow" cx="${x.toFixed(1)}" cy="${(y+4).toFixed(1)}" r="7"/><circle class="bulb" cx="${x.toFixed(1)}" cy="${(y+4).toFixed(1)}" r="2.6" style="animation-delay:${(-i*.7).toFixed(1)}s"/>`; }
-    row.innerHTML = `<svg class="gl-wire" viewBox="0 0 ${W} 60" width="${W}" height="60" aria-hidden="true"><path d="M0 ${Y0} Q${W/2} ${Y0 + SAG*2} ${W} ${Y0}"/>${bulbs}</svg>`;
-    CONFIG.photos.slice(r, r+2).forEach((ph, j) => {
-      const idx = r + j, open = have >= ph.need, isNew = open && idx >= (S.seenPh || 0);
-      const hang = document.createElement("div"); hang.className = "hang";
-      hang.style.setProperty("--r0", (j ? 1.6 : -2.2) + "deg"); hang.style.setProperty("--r1", (j ? -1.4 : 1.2) + "deg");
-      const t = (.04 + (j ? .745 : .255)*1.0)/1.08; hang.style.marginTop = (wireY(t) - 17).toFixed(1) + "px";
-      hang.innerHTML = '<span class="pin"></span>';
-      const f = polaroid(ph, open ? (isNew ? "dev" : "open") : "dev", have);
-      if (!open && idx === unlockedNow) darkroom(f, ph, idx, have);
-      const backs = (ph.more || []).slice(0, 2).map((src, k) => { const b = polaroid({src, caption: "", nocap: true}, open && !isNew ? "open" : "dev", have); b.classList.add("behind", "b" + k); b.setAttribute("aria-hidden", "true"); return b; });
-      f.tabIndex = 0; f.setAttribute("role","button"); f.setAttribute("aria-label", open ? ph.caption : "Снимок проявляется: " + have + " из " + ph.need + " звёзд");
-      const view = () => {
-        if (!open){ shake(f, 5); snd.wrong(); return; }
-        openViewer(ph);
-      };
-      f.onclick = view;
-      if (isNew) fresh.push({f, ph, backs, idx, view});
-      if (backs.length){ const st = document.createElement("div"); st.className = "stack"; st.append(...backs.reverse(), f); hang.appendChild(st); }
-      else hang.appendChild(f);
-      row.appendChild(hang);
-    });
-    box.appendChild(row);
-  }
+  CONFIG.photos.forEach((ph, idx) => {
+    const open = have >= ph.need, isNew = open && idx >= (S.seenPh || 0);
+    const f = polaroid(ph, open ? (isNew ? "dev" : "open") : "dev", have);
+    if (!open && idx === unlockedNow) darkroom(f, ph, idx, have);
+    if (open && !isNew && ph.more && ph.more.length){
+      const mc = document.createElement("span"); mc.className = "mcount"; mc.textContent = "1/" + (1 + ph.more.length);
+      f.querySelector(".ph")?.appendChild(mc);
+    }
+    f.tabIndex = 0; f.setAttribute("role","button"); f.setAttribute("aria-label", open ? ph.caption : "Снимок проявляется: " + have + " из " + ph.need + " звёзд");
+    const view = () => {
+      if (!open){ shake(f, 5); snd.wrong(); return; }
+      openViewer(ph);
+    };
+    f.onclick = view;
+    if (isNew) fresh.push({f, ph, backs: [], idx, view});
+    box.appendChild(f);
+  });
   if (fresh.length){
     /* проявляют по одному, по порядку: следующий новый снимок ждёт своей очереди */
     const {f, ph, backs, idx, view} = fresh[0];
@@ -4616,8 +4636,9 @@ function renderAlbum(){
     scratchDevelop(f, ph, backs, () => {
       S.seenPh = Math.max(S.seenPh || 0, idx + 1); save();
       if (!f.isConnected) return;
-      const nf = polaroid(ph, "open"); nf.tabIndex = 0; nf.setAttribute("role","button"); nf.setAttribute("aria-label", ph.caption); nf.onclick = view; f.replaceWith(nf);
-      (backs || []).forEach(b => { if (!b.isConnected) return; const k = b.classList.contains("b1") ? 1 : 0, nb = polaroid({src: ph.more[k], caption: "", nocap: true}, "open"); nb.classList.add("behind", "b" + k); nb.setAttribute("aria-hidden", "true"); b.replaceWith(nb); });
+      const nf = polaroid(ph, "open"); nf.tabIndex = 0; nf.setAttribute("role","button"); nf.setAttribute("aria-label", ph.caption); nf.onclick = view;
+      if (ph.more && ph.more.length){ const mc = document.createElement("span"); mc.className = "mcount"; mc.textContent = "1/" + (1 + ph.more.length); nf.querySelector(".ph")?.appendChild(mc); }
+      f.replaceWith(nf);
       if (fresh.length > 1) setTimeout(renderAlbum, 500);
     });
   }
