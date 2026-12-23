@@ -81,7 +81,7 @@ function scratchDevelop(f, ph, backs, onDone){
   f.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); finish(); } };
 }
 
-let albTab = "photos", wheelRaf = 0, albMeta = [];
+let albTab = "photos", wheelRaf = 0, albMeta = [], albCur = -1;
 function updateWheel(){
   wheelRaf = 0;
   const box = $("#polas"); if (!box || !box.clientWidth) return;
@@ -91,7 +91,7 @@ function updateWheel(){
   cards.forEach((c, i) => {
     const cc = c.offsetLeft + c.offsetWidth/2, d = (cc - cx)/step, ad = Math.min(1.6, Math.abs(d));
     if (ad < bd){ bd = ad; best = i; }
-    const sc = 1 - Math.min(1, ad)*.16, ry = Math.max(-24, Math.min(24, -d*18)), ty = Math.min(1, ad)*12, op = 1 - Math.min(1, ad)*.38;
+    const sc = 1 - Math.min(1, ad)*.16, ry = Math.max(-22, Math.min(22, -d*16)), ty = Math.min(1, ad)*10, op = 1 - Math.min(1, ad)*.42;
     c.style.transform = `translateY(${ty.toFixed(1)}px) scale(${sc.toFixed(3)}) rotateY(${ry.toFixed(1)}deg)`;
     c.style.opacity = op.toFixed(3);
   });
@@ -99,14 +99,16 @@ function updateWheel(){
   const strip = $("#albStrip"); if (strip) [...strip.children].forEach((b, i) => b.classList.toggle("on", i === best));
   const stage = $("#albStage"); if (stage) stage.style.setProperty("--amb", ALB_AMBIENTS[best % ALB_AMBIENTS.length]);
   const m = albMeta[best];
-  if (m){
-    const k = $("#albKicker"), t = $("#albTitle"), b = $("#albBadge");
+  if (m && best !== albCur){
+    albCur = best;
+    const metaEl = $("#albMeta"), k = $("#albKicker"), t = $("#albTitle"), b = $("#albBadge");
     if (k) k.textContent = `КАДР 0${best + 1} / 0${cards.length}`;
     if (t) t.textContent = m.open ? m.ph.caption : "Скрытое воспоминание";
     if (b){
       b.className = "alb-badge" + (m.open ? " open" : "");
-      b.textContent = m.open ? (m.count > 1 ? `Открыто · ${m.count} фото` : "Открыто") : `★ ${m.have} / ${m.ph.need} звёзд`;
+      b.textContent = m.open ? (m.count > 1 ? `Открыто · ${m.count} фото` : "Открыто") : `★ ${m.have} / ${m.ph.need}`;
     }
+    if (metaEl && !reduced()){ metaEl.classList.remove("swap"); void metaEl.offsetWidth; metaEl.classList.add("swap"); }
   }
 }
 function queueWheel(){ if (!wheelRaf) wheelRaf = requestAnimationFrame(updateWheel); }
@@ -137,7 +139,7 @@ function renderAlbum(){
   setAlbTab(albTab);
   const box = $("#polas"), strip = $("#albStrip");
   box.innerHTML = ""; if (strip) strip.innerHTML = "";
-  albMeta = [];
+  albMeta = []; albCur = -1;
   const have = totalStars(), unlockedNow = CONFIG.photos.filter(p => have >= p.need).length, fresh = [];
   CONFIG.photos.forEach((ph, idx) => {
     const open = have >= ph.need, isNew = open && idx >= (S.seenPh || 0);
