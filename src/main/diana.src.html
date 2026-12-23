@@ -2973,18 +2973,32 @@ const FX = (() => {
       }
       start();
     },
-    petDust(cx, cy, gold = false, n = 3){
+    petDust(cx, cy, gold = false, n = 3, rect = null){
       if (parts.length > 90) return;
       if (reduced()) n = 1;
       else if (parts.length > 40) n = Math.min(n, 2);
-      const [x, y] = local(cx, cy), born = performance.now(), spr = gold ? goldSpr : moteSpr;
+      const [lx, ly] = local(cx, cy), born = performance.now(), spr = gold ? goldSpr : moteSpr;
+      const [ox, oy] = rect ? local(rect.left, rect.top) : [0, 0];
+      const baseA = Math.random()*6.283;
       for (let i = 0; i < n && parts.length < 100; i++){
         const useHeart = i === 0 && n >= 2 && !gold;
-        parts.push({x: x + (Math.random() - .5)*18, y: y + (Math.random() - .5)*12, vx: (Math.random() - .5)*95, vy: -70 - Math.random()*75, grav: -10, drag: .94, rot: useHeart ? (Math.random() - .5)*.35 : 0, vr: useHeart ? (Math.random() - .5)*1.2 : 0, born, life: .75 + Math.random()*.45, size: useHeart ? 14 + Math.random()*4 : 10 + Math.random()*7, sprite: useHeart ? heartSpr : spr, mote: true, swayAmp: 7 + Math.random()*7, swayFreq: 4 + Math.random()*3, phase: Math.random()*6.28});
+        let px, py, vx, vy;
+        if (rect && rect.width > 0){
+          const a = baseA + i*(6.283/Math.max(1, n)) + (Math.random() - .5)*.7;
+          const rx = rect.width*(.28 + Math.random()*.24), ry = rect.height*(.22 + Math.random()*.22);
+          px = ox + rect.width*.5 + Math.cos(a)*rx;
+          py = oy + rect.height*.46 + Math.sin(a)*ry;
+          vx = Math.cos(a)*(16 + Math.random()*24);
+          vy = -45 - Math.random()*48;
+        } else {
+          px = lx + (Math.random() - .5)*18; py = ly + (Math.random() - .5)*12;
+          vx = (Math.random() - .5)*95; vy = -70 - Math.random()*75;
+        }
+        parts.push({x: px, y: py, vx, vy, grav: -10, drag: .94, rot: useHeart ? (Math.random() - .5)*.35 : 0, vr: useHeart ? (Math.random() - .5)*1.2 : 0, born, life: .8 + Math.random()*.45, size: useHeart ? 14 + Math.random()*4 : 10 + Math.random()*7, sprite: useHeart ? heartSpr : spr, mote: true, swayAmp: 7 + Math.random()*7, swayFreq: 4 + Math.random()*3, phase: Math.random()*6.28});
       }
       start();
     },
-    petRipple(cx, cy, gold = false, dustN = 5){
+    petRipple(cx, cy, gold = false, dustN = 5, rect = null){
       const born = performance.now();
       if (!reduced() && parts.length < 85 && born - (this._rp || 0) >= 70){
         this._rp = born;
@@ -2992,7 +3006,7 @@ const FX = (() => {
         parts.push({x, y, ripple: true, r0: 8, r1: 52, lw: 2.5, alpha: .78, born, life: .44, col: gold ? "rgba(245,200,76,.85)" : "rgba(255,226,184,.78)"});
         parts.push({x, y, ripple: true, r0: 4, r1: 32, lw: 1.8, alpha: .55, born, life: .34, col: gold ? "rgba(255,245,200,.8)" : "rgba(255,180,204,.75)"});
       }
-      this.petDust(cx, cy, gold, dustN);
+      this.petDust(cx, cy, gold, dustN, rect);
     },
     purrBloom(cx, cy){
       const [x, y] = local(cx, cy), born = performance.now();
@@ -3634,9 +3648,9 @@ function pet(el, e, soft){
   if (!reduced() && !soft && !stroke) petMotion(cat, [{transform:"scale(1,1)"},{transform:"scale(1.1,.86)",offset:.18},{transform:"scale(.95,1.07)",offset:.45},{transform:"scale(1.02,.98)",offset:.72},{transform:"scale(1,1)"}],{duration:620,easing:"ease-out"});
   const x = e?.clientX ?? (r0.left + r0.width/2), y = e?.clientY ?? (r0.top + r0.height/3);
   const nowFx = performance.now(), rapid = nowFx - (pet._fxAt || 0) < 90; pet._fxAt = nowFx;
-  if (stroke) FX.petDust(x, y, !!ov, rapid ? 1 : 3);
-  else if (!soft) FX.petRipple(x, y, !!ov, rapid ? 2 : 5);
-  else FX.petDust(x, y, !!ov, rapid ? 1 : 2);
+  if (stroke) FX.petDust(x, y, !!ov, rapid ? 1 : 3, r0);
+  else if (!soft) FX.petRipple(x, y, !!ov, rapid ? 2 : 5, r0);
+  else FX.petDust(x, y, !!ov, rapid ? 1 : 2, r0);
   setFx(x, y, stroke);
   sinceLine++;
   if (said){ sinceLine = 0; phraseIn = 5 + Math.floor(Math.random()*5); }
