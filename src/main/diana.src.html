@@ -4409,10 +4409,10 @@ function polaroid(ph, state, have){
   const d = document.createElement("div"); d.className = "ph";
   if (state === "dev"){
     d.classList.add("dev");
-    if (ph.src){ const im = document.createElement("img"); im.src = ph.src; im.alt = ""; d.appendChild(im); }
+    if (ph.src){ const im = document.createElement("img"); im.decoding = "async"; im.loading = "lazy"; im.src = ph.src; im.alt = ""; d.appendChild(im); }
     const milk = document.createElement("span"); milk.className = "milk"; milk.style.setProperty("--milk", (.95 - .4*Math.min(1, have/ph.need)).toFixed(2)); d.appendChild(milk);
     const n = document.createElement("span"); n.className = "need num"; n.textContent = "★ " + have + " / " + ph.need; d.appendChild(n);
-  } else if (ph.src){ d.classList.add("has"); const im = document.createElement("img"); im.src = ph.src; im.alt = ph.caption; im.onerror = () => { d.classList.remove("has"); d.textContent = "фото не нашлось"; }; d.appendChild(im); }
+  } else if (ph.src){ d.classList.add("has"); const im = document.createElement("img"); im.decoding = "async"; im.loading = "lazy"; im.src = ph.src; im.alt = ph.caption; im.onerror = () => { d.classList.remove("has"); d.textContent = "фото не нашлось"; }; d.appendChild(im); }
   else d.textContent = "сюда фото";
   const c = document.createElement("figcaption"); c.className = "c"; c.textContent = ph.nocap ? "" : ph.caption;
   f.append(d, c); return f;
@@ -5119,7 +5119,7 @@ function timeLines(){
 const seen = () => { try { S.lastSeen = Date.now(); save(); } catch(e){} };
 addEventListener("pagehide", seen); document.addEventListener("visibilitychange", () => { if (document.hidden) seen(); else { applyMoon(); applyHouseTime(); applyWeather(); applyGuest(); dayNote(); queueGift(3000);
   if (S.lastSeen && Date.now() - S.lastSeen > 54e5 && Math.random() < .5) setTimeout(() => startBusy(null), 500); } if (document.hidden) rainSound(false); });
-setInterval(() => { applyMoon(); applyHouseTime(); applyWeather(); applyGuest(); }, 300000);
+setInterval(() => { if (document.hidden) return; applyMoon(); applyHouseTime(); applyWeather(); applyGuest(); }, 300000);
 
 /* =================== НАСТОЯЩАЯ ЛУНА =================== */
 const SYNODIC = 29.530588853, NEW0 = Date.UTC(2000, 0, 6, 18, 14);
@@ -6786,9 +6786,11 @@ function drawCatCanvas(g, x, y, c, s=1, sx=1, sy=1){
 }
 function setupCanvas(area){
   const cv = document.createElement("canvas"); cv.className = "c"; area.appendChild(cv);
-  const g = cv.getContext("2d"); const st = {cv, g, W:0, H:0};
+  const g = cv.getContext("2d"); const st = {cv, g, W:0, H:0, rect:null};
+  st.getRect = () => st.rect || (st.rect = cv.getBoundingClientRect());
   st.fit = () => {
     const dpr = Math.min(2,devicePixelRatio||1), W = area.clientWidth, H = area.clientHeight;
+    st.rect = null;
     if (!W || !H || (W===st.W && H===st.H && dpr===st.dpr)) return;
     const old = {W:st.W,H:st.H};
     let frozen;

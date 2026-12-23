@@ -102,7 +102,7 @@ function lvlForks(area, done){
   upd();
   function jump(){ if (!running) return;
     if (!onGround){ if (airJump < 1) return; airJump = 0; vy = JUMP*.82; snd.jump(); haptic(8); sq = -1;
-      const r0 = cv.getBoundingClientRect(); FX.burst(r0.left + CX, r0.top + G + y - 10, {emojis:["✨"], n:5, size:[10,16], grav:240}); return; }
+      const r0 = C.getRect(); FX.burst(r0.left + CX, r0.top + G + y - 10, {emojis:["✨"], n:5, size:[10,16], grav:240}); return; }
     vy = JUMP; onGround = false; airJump = 1; snd.jump(); haptic(8); sq = -1; }
   const pd = e => { if (e.target.closest && e.target.closest(".overlay")) return; jump(); };
   area.addEventListener("pointerdown", pd);
@@ -180,12 +180,12 @@ function lvlForks(area, done){
     logs.forEach(l => l.x -= speed*dt); fish.forEach(f => f.x -= speed*dt);
     const top = G - 38 + y, bottom = G + y, left = CX - 30, right = CX + 36;
     logs = logs.filter(l => {
-      if (inv <= 0 && right > l.x + 8 && left < l.x + l.w - 8 && bottom > G - l.h + 6){ if (bonus.active){ bonus.failed = true; return false; } const r0 = cv.getBoundingClientRect(); lives--; inv = 1.2; snd.bonk(); haptic(40); freeze = .07; shake(area, 10); upd(); FX.burst(r0.left+CX, r0.top+G-30, {emojis:["💫"],n:3}); }
+      if (inv <= 0 && right > l.x + 8 && left < l.x + l.w - 8 && bottom > G - l.h + 6){ if (bonus.active){ bonus.failed = true; return false; } const r0 = C.getRect(); lives--; inv = 1.2; snd.bonk(); haptic(40); freeze = .07; shake(area, 10); upd(); FX.burst(r0.left+CX, r0.top+G-30, {emojis:["💫"],n:3}); }
       return l.x > -80;
     });
     fish = fish.filter(f => {
       if (TIARA && !onGround && Math.abs(f.x - (CX + 8)) < 110) f.y += ((top + bottom)/2 - 14 - f.y)*Math.min(1, dt*5);
-      if (Math.abs(f.x - (CX + 8)) < (TIARA ? 64 : 36)*RK && f.y > top - (TIARA ? 60 : 42)*RK && f.y < bottom + (TIARA ? 10 : 0) + (RK - 1)*30){ if (bonus.failed) return false; const r0 = cv.getBoundingClientRect(); if (bonus.active) bonus.gain(1); const v = f.gold ? 2 : 1; got += v; if (f.gold) snd.collect(true); else snd.combo(); haptic(f.gold ? 12 : 6); upd(); FX.burst(r0.left+f.x, r0.top+f.y, {emojis:f.gold ? ["✨","⭐"] : ["✨"],n:f.gold ? 9 : 4,size:[10,16],grav:200}); popNum("+" + v, r0.left+f.x, r0.top+f.y-20); return false; }
+      if (Math.abs(f.x - (CX + 8)) < (TIARA ? 64 : 36)*RK && f.y > top - (TIARA ? 60 : 42)*RK && f.y < bottom + (TIARA ? 10 : 0) + (RK - 1)*30){ if (bonus.failed) return false; const r0 = C.getRect(); if (bonus.active) bonus.gain(1); const v = f.gold ? 2 : 1; got += v; if (f.gold) snd.collect(true); else snd.combo(); haptic(f.gold ? 12 : 6); upd(); FX.burst(r0.left+f.x, r0.top+f.y, {emojis:f.gold ? ["✨","⭐"] : ["✨"],n:f.gold ? 9 : 4,size:[10,16],grav:200}); popNum("+" + v, r0.left+f.x, r0.top+f.y-20); return false; }
       return f.x > -30;
     });
     draw();

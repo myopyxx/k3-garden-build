@@ -47,7 +47,7 @@ function lvlHunt(area, done, {fromGarden=false} = {}){
     draw();
   };
   const fallScale = () => gardenLayout.matches ? (C.H-20)/620 : 1;
-  const move = e => { const r = cv.getBoundingClientRect(); tx = Math.max(30, Math.min(C.W-30, e.clientX - r.left)); };
+  const move = e => { const r = C.getRect(); tx = Math.max(30, Math.min(C.W-30, e.clientX - r.left)); };
   cv.addEventListener("pointermove", move); cv.addEventListener("pointerdown", move);
   const kd = e => { keys[e.key] = true; }, ku = e => { keys[e.key] = false; };
   addEventListener("keydown", kd); addEventListener("keyup", ku);
@@ -56,6 +56,7 @@ function lvlHunt(area, done, {fromGarden=false} = {}){
   upd();
   area.__hunt = { get items(){ return items; }, get px(){ return px; }, get cy(){ return C.H - 40; }, get W(){ return C.W; }, lap, get route(){return choice.route;}, get shared(){return shared;}, get helped(){return helped;}, get firstCatch(){return firstCatch;}, get e(){ return DUR - time; }, get slow(){ return slow; }, set tx(v){ tx = Math.max(30, Math.min(C.W-30, v)); } };
   const arp = (fs, step = .06, type = "triangle", peak = .06) => { if (!ensureRunning()) return; const t = ctx.currentTime; fs.forEach((f, i) => voice({type, f, t: t + i*step, lp: 4200, send: .18, envOpts: {a:.004, d:.16, peak}})); };
+  let floorGrd = null, floorH = 0;
   function draw(){
     g.clearRect(0,0,C.W,C.H);
     if (!gardenLayout.matches){
@@ -68,8 +69,8 @@ function lvlHunt(area, done, {fromGarden=false} = {}){
       }
       g.restore();
     }
-    const grd = g.createLinearGradient(0,C.H-80,0,C.H); grd.addColorStop(0,"rgba(255,255,255,0)"); grd.addColorStop(1,"rgba(255,255,255,.06)");
-    g.fillStyle = grd; g.fillRect(0, C.H-80, C.W, 80);
+    if (!floorGrd || floorH !== C.H){ floorH = C.H; floorGrd = g.createLinearGradient(0,C.H-80,0,C.H); floorGrd.addColorStop(0,"rgba(255,255,255,0)"); floorGrd.addColorStop(1,"rgba(255,255,255,.06)"); }
+    g.fillStyle = floorGrd; g.fillRect(0, C.H-80, C.W, 80);
     if (slow > 0){ /* золотое замедление */
       const a = Math.min(1, slow / .4) * .22, vg = g.createRadialGradient(C.W/2, C.H/2, Math.min(C.W, C.H)*.3, C.W/2, C.H/2, Math.max(C.W, C.H)*.75);
       vg.addColorStop(0, "rgba(243,210,122,0)"); vg.addColorStop(1, `rgba(243,200,100,${a.toFixed(3)})`); g.fillStyle = vg; g.fillRect(0, 0, C.W, C.H);
@@ -83,7 +84,7 @@ function lvlHunt(area, done, {fromGarden=false} = {}){
         g.fillStyle = "rgba(255,214,110,.26)"; g.beginPath(); g.arc(0, 0, w*.55, 0, 6.283); g.fill();
         g.drawImage(sp, -w/2, -w/2, w, w); g.restore();
         if (Math.random() < .07){
-          const rect = cv.getBoundingClientRect();
+          const rect = C.getRect();
           FX.burst(rect.left + it.x + (Math.random()-.5)*20, rect.top + it.y, {emojis:["✨"], n:1, size:[8,12], grav:60});
         }
       } else drawEmoji(g, it.e, it.x, it.y, it.kind === "mint" ? 30 : 34, Math.sin(it.y/40)*.25);
@@ -202,13 +203,13 @@ function lvlHunt(area, done, {fromGarden=false} = {}){
       if (duoActive() && !echoActive() && !helped && !it.v && !it.kind &&
           it.y > cy-110 && it.y <= cy-50 && Math.abs(it.x-px)<38 && Math.abs(it.x-lap.x)<94){
         helped++; lap.squash=1;
-        const r0=cv.getBoundingClientRect();
+        const r0=C.getRect();
         popNum("Спасла!",r0.left+lap.x,r0.top+cy-64);
         snd.collect(true); haptic(10);
         return false;
       }
       if (it.y > cy - 50 && it.y < cy + 6 && Math.abs(it.x - px) < 38){
-        const r0 = cv.getBoundingClientRect();
+        const r0 = C.getRect();
         if (it.kind === "mint"){
           mint = 5; haptic(12); squash = 1; FX.burst(r0.left+it.x, r0.top+it.y, {emojis:["🌿"], n:6, size:[12,18], grav:120});
           popNum("мята", r0.left+it.x, r0.top+it.y-20); arp([659.25, 783.99, 987.77, 1318.5], .05, "sine", .07);
@@ -230,7 +231,7 @@ function lvlHunt(area, done, {fromGarden=false} = {}){
         upd(); return false;
       }
       if (echoActive() && it.v > 0 && it.y > cy - 46 && it.y < cy + 8 && Math.abs(it.x - lap.x) < 30){
-        const r0 = cv.getBoundingClientRect();
+        const r0 = C.getRect();
         lap.squash = 1;
         const points = it.v * (blood ? 2 : 1);
         score += points; shared += points; upd();
