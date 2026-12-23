@@ -2479,7 +2479,7 @@ function initAudio(){
   musicBus.connect(musicLP).connect(glue);
   return ctx;
 }
-installAudioLifecycle(onlyExisting => onlyExisting ? ctx : initAudio());
+const unlock = installAudioLifecycle(onlyExisting => onlyExisting ? ctx : initAudio());
 function ensureRunning(){
   if (!ctx || !S.sound) return false;
   if (ctx.state === "suspended" || ctx.state === "interrupted") ctx.resume().catch(()=>{});
