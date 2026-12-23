@@ -142,6 +142,8 @@ body.day .stars{opacity:.08}
 .chip{display:flex;align-items:center;gap:6px;height:38px;padding:0 14px 0 10px;border-radius:19px;font:600 15px/1 var(--ui)}
 .chip .e{font-size:20px}
 .chip.bump{animation:bump .6s var(--spring-pop)}
+.offchip{height:30px;padding:0 10px;border-radius:15px;font-size:11px;gap:4px;color:#ffd8b8;white-space:nowrap;flex:none}
+.offchip[hidden]{display:none}
 @keyframes bump{30%{transform:scale(1.25)}}
 .hud .sp{flex:1}
 .ctitle{flex:1;min-width:0;height:38px;display:flex;align-items:center;justify-content:center;transform:translateY(calc((1 - var(--ct,0)) * 6px));
@@ -2318,6 +2320,7 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
         <button type="button" class="hc" id="chipStars" aria-label="Звёзды. Открыть уровни"><span class="he" aria-hidden="true">⭐</span><span class="num" id="hStars">0</span></button>
       </div>
       <div class="ctitle" id="ctitle" aria-hidden="true"></div>
+      <span class="chip offchip" id="offBadge" hidden role="status" aria-live="polite" title="Нет интернета — игра работает автономно">📡 нет сети</span>
       <div class="hgroup lg"><i class="rim" aria-hidden="true"></i>
         <button class="hbtn" id="miniPlayer" aria-label="Песня: Salvatore, Lana Del Rey"><span class="e hn" aria-hidden="true">🎵</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><i class="dot" aria-hidden="true"></i></button>
         <i class="hgsep" aria-hidden="true"></i>
@@ -7122,8 +7125,16 @@ if (location.hash === ARENA_HASH){
   replay.onclick=()=>{replay.remove();meetDuo();};
   $("#splash").append(replay);
 }
-if ("serviceWorker" in navigator && !window.alisaWindows && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")){
-  addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+if (!window.alisaWindows){
+  const offBadge = $("#offBadge");
+  const setOffline = on => { if (offBadge) offBadge.hidden = !on; };
+  setOffline(!navigator.onLine);
+  addEventListener("offline", () => setOffline(true));
+  addEventListener("online", () => setOffline(false));
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")){
+    navigator.serviceWorker.addEventListener("message", e => { if (e.data?.type === "net-status") setOffline(!!e.data.offline); });
+    addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+  }
 }
 /*FRAME_METER*/
 </script>
