@@ -2860,8 +2860,8 @@ const FX = (() => {
   })();
   let bounds, dpr, raf = 0;
   const fit = () => {
-    bounds = app.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1);
-    cv.width = bounds.width*dpr; cv.height = bounds.height*dpr;
+    bounds = app.getBoundingClientRect(); dpr = Math.min(1.5, devicePixelRatio || 1);
+    cv.width = Math.round(bounds.width*dpr); cv.height = Math.round(bounds.height*dpr);
     g.setTransform(dpr,0,0,dpr,0,0);
   };
   fit(); addEventListener("resize", fit);
@@ -3546,9 +3546,9 @@ function petMotion(el, frames, timing){
 function pet(el, e, soft){
   /* три способа: тап, удержание (soft) и свайп по шерсти (stroke). У свайпа свои пружины, поэтому приседание от тапа ему не нужно */
   const stroke = soft === "stroke"; if (stroke) soft = false;
-  const who = el.dataset.cat, cat = el.querySelector(".cat");
+  const who = el.dataset.cat, cat = el._cat || (el._cat = el.querySelector(".cat")), purrEl = $("#purr");
   if (S.event === "quarrel") return soft ? null : sulk(el, who);
-  const r0 = petRect(cat), mr = petRect($("#purr"));
+  const r0 = petRect(cat), mr = petRect(purrEl);
   const ov = over;
   S.pets++; if (!ov) S.purr++; if (who === "alisa") S.petA++; else S.petL++; note(who === "alisa" ? "pa" : "pl");
   if (!S.seenFirstPet) endOnboard();
@@ -3589,17 +3589,20 @@ function pet(el, e, soft){
   if (dailyAction("pet", {who, zone})) said = true;
   if (MILES[S.pets]){ celebrate(S.pets, who); said = true; }
   if (!reduced() && !soft){
-    const sd = who === "alisa" ? 1 : -1, other = document.querySelector(`#duo .pet:not([data-cat="${who}"])`);
+    const sd = who === "alisa" ? 1 : -1, other = el._other || (el._other = document.querySelector(`#duo .pet:not([data-cat="${who}"])`));
     /* шкала прогибается тем краем, над которым гладят */
-    petMotion($("#purr"), [{transform:"none"}, {transform:`translateY(${stroke ? 1.4 : 2.5}px) rotate(${sd*(stroke ? .45 : .7)}deg)`, offset:.2}, {transform:`translateY(-1px) rotate(${-sd*.2}deg)`, offset:.55}, {transform:"none"}], {duration:stroke ? 420 : 640, easing:"ease-out"});
+    petMotion(purrEl, [{transform:"none"}, {transform:`translateY(${stroke ? 1.4 : 2.5}px) rotate(${sd*(stroke ? .45 : .7)}deg)`, offset:.2}, {transform:`translateY(-1px) rotate(${-sd*.2}deg)`, offset:.55}, {transform:"none"}], {duration:stroke ? 420 : 640, easing:"ease-out"});
     if (!stroke) petMotion(el, [{transform:"none"}, {transform:"translateY(2.5px)", offset:.2}, {transform:"translateY(-1px)", offset:.55}, {transform:"none"}], {duration:640, easing:"ease-out"});
     if (other && !stroke) petMotion(other, [{transform:"none"}, {transform:"translateY(1.2px)", offset:.25}, {transform:"none"}], {duration:520, easing:"ease-out", delay:50});
-    if (S.pets % 7 === 0){ const c = el.querySelector(".cat"); restartClass(c, "slowblink"); setTimeout(() => c.classList.remove("slowblink"), 1600); }
+    if (S.pets % 7 === 0){ cat.classList.remove("slowblink"); requestAnimationFrame(() => cat.classList.add("slowblink")); setTimeout(() => cat.classList.remove("slowblink"), 1600); }
   }
-  { const m = $("#purr"), px = e?.clientX ?? (r0.left + r0.width/2);
-    m.style.setProperty("--px", Math.max(0, Math.min(mr.width, px - mr.left)).toFixed(0) + "px"); m.style.setProperty("--py", "0px");
-    m.style.setProperty("--ex", Math.max(0, Math.min(mr.width, px - mr.left)).toFixed(0) + "px"); m.style.setProperty("--ey", "0px");
-    m.classList.add("lit", "edged"); clearTimeout(m._lit); m._lit = setTimeout(() => m.classList.remove("lit", "edged"), 260); }
+  { const nowL = performance.now();
+    if (nowL - (purrEl._litAt || 0) >= 60){
+      purrEl._litAt = nowL;
+      const px = e?.clientX ?? (r0.left + r0.width/2), lx = Math.max(0, Math.min(mr.width, px - mr.left)).toFixed(0) + "px";
+      purrEl.style.setProperty("--px", lx); purrEl.style.setProperty("--ex", lx);
+      purrEl.classList.add("lit", "edged"); clearTimeout(purrEl._lit); purrEl._lit = setTimeout(() => purrEl.classList.remove("lit", "edged"), 260);
+    } }
   if (ov) snd.over(1 - (ov.left - 1)/ov.need); else snd.tick(Math.min(1, S.purr/perDrop() + (zone === 0 ? .14 : 0)));      /* по ушам тон чуть выше */
   haptic(stroke ? 4 : 6);
   if (!purr) purr = startPurr(.22);
