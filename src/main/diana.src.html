@@ -163,14 +163,24 @@ body.day .stars{opacity:.08}
 .title{font:400 54px/1.05 var(--script);text-shadow:0 0 22px rgba(243,227,176,.32);margin:0 4px 2px;transform-origin:0 100%;will-change:transform,opacity}
 .sub{color:var(--muted);font-size:11.5px;margin:0 4px 18px}
 
-/* таб-бар: капсула стекла и линза выбранной вкладки */
-.tabs{position:absolute;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));height:calc(var(--tab-h) - 4px);z-index:9;display:flex;padding:6px;border-radius:34px;touch-action:none;
-  -webkit-backdrop-filter:blur(24px) saturate(2) brightness(1.05);backdrop-filter:blur(24px) saturate(2) brightness(1.05)}
-.tab-ind{position:absolute;top:6px;bottom:6px;left:6px;border-radius:28px;z-index:-1;pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08));
-  box-shadow:inset 0 1px .5px rgba(255,255,255,.55),inset 0 -1px .5px rgba(255,255,255,.1),0 4px 14px rgba(0,0,0,.18);
+/* таб-бар: капсула Liquid Glass с преломлением, спекулярной кромкой и живой линзой */
+.tabs{position:absolute;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));height:calc(var(--tab-h) - 4px);z-index:9;display:flex;padding:6px;border-radius:34px;touch-action:none;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 48%,rgba(255,255,255,.10));
+  -webkit-backdrop-filter:blur(28px) saturate(2.2) brightness(1.06);backdrop-filter:blur(28px) saturate(2.2) brightness(1.06);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.12),0 14px 36px rgba(8,4,18,.42)}
+.tabs::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:.65;
+  background:radial-gradient(48% 120% at var(--lx,50%) 0%,rgba(255,255,255,.22),transparent 70%)}
+.tab-ind{position:absolute;top:6px;bottom:6px;left:6px;border-radius:28px;z-index:-1;pointer-events:none;overflow:hidden;
+  background:radial-gradient(110% 90% at var(--lx,50%) 14%,rgba(255,255,255,.36),rgba(255,255,255,.14) 55%,rgba(255,255,255,.08));
+  -webkit-backdrop-filter:blur(10px) saturate(2.4) brightness(1.16) contrast(1.06);backdrop-filter:blur(10px) saturate(2.4) brightness(1.16) contrast(1.06);
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.78),inset 0 -1.5px 1px rgba(210,235,255,.26),inset 1px 0 2px rgba(255,215,240,.22),inset -1px 0 2px rgba(195,235,255,.22),0 6px 18px rgba(0,0,0,.22);
   transition:transform .7s var(--spring-pop),width .7s var(--spring-pop),scale .5s var(--spring-pop),background .3s}
-.tab-ind.drag{scale:1.14 1.1;background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.1));box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 0 18px rgba(255,255,255,.12),0 10px 24px rgba(0,0,0,.25);transition:transform .18s ease-out,width .3s,scale .45s var(--spring-pop)}
+.tab-ind.drag{scale:var(--sx,1.14) var(--sy,1.1);
+  background:radial-gradient(110% 90% at var(--lx,50%) 10%,rgba(255,255,255,.46),rgba(255,255,255,.18) 55%,rgba(255,255,255,.10));
+  box-shadow:inset 0 2px 1.5px rgba(255,255,255,.9),inset 0 -2px 2px rgba(210,235,255,.34),inset 0 0 20px rgba(255,255,255,.16),0 12px 28px rgba(0,0,0,.3);
+  transition:transform 60ms linear,width .3s,scale .22s ease-out}
+.app.lowfx .tab-ind,.app.sheet-on .tab-ind{-webkit-backdrop-filter:none;backdrop-filter:none}
+@media(prefers-reduced-transparency:reduce){.tab-ind{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.24)}}
 .tab{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:26px;font:600 9.5px/1 var(--ui);color:rgba(255,255,255,.66);transition:color .3s}
 .tab .e{font-size:24px;transition:transform .8s var(--spring-pop),filter .3s;filter:saturate(.55) opacity(.8)}
 .tab[aria-selected="true"]{color:#fff}
@@ -2316,7 +2326,7 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
     <div class="edge-bot"></div>
 
 
-    <nav class="tabs" role="tablist" id="tabs"><span class="tab-ind" id="tabInd" aria-hidden="true"></span>
+    <nav class="tabs" role="tablist" id="tabs"><span class="rim" aria-hidden="true"></span><span class="tab-ind" id="tabInd" aria-hidden="true"></span>
       <button class="tab" role="tab" aria-selected="true" data-v="v-home"><svg class="ico ti" aria-hidden="true"><use href="#i-cat"/></svg>Котики</button>
       <button class="tab" role="tab" aria-selected="false" data-v="v-wardrobe" id="tabWardrobe" hidden><svg class="ico ti" aria-hidden="true"><use href="#i-hanger"/></svg>Гардероб</button>
       <button class="tab" role="tab" aria-selected="false" data-v="v-map"><svg class="ico ti" aria-hidden="true"><use href="#i-map"/></svg>Уровни</button>
@@ -4861,6 +4871,7 @@ function moveInd(){
   if (indX !== null && Math.abs(x - indX) > 2 && !reduced() && ind.animate)
     ind.animate([{scale:"1 1"}, {scale:"1.22 .88", offset:.32}, {scale:".96 1.04", offset:.7}, {scale:"1 1"}], {duration:620, easing:"ease-out"});
   indX = x; ind.style.width = t.offsetWidth + "px"; ind.style.transform = `translateX(${x}px)`;
+  const bar = $("#tabs"); if (bar && bar.offsetWidth) bar.style.setProperty("--lx", (((t.offsetLeft + t.offsetWidth/2)/bar.offsetWidth)*100).toFixed(1) + "%");
 }
 addEventListener("resize", () => { indX = null; moveInd(); });
 function onScroll(v){
@@ -4905,15 +4916,21 @@ document.querySelectorAll(".tab").forEach(t => t.onclick = () => { showView(t.da
   const bar = $("#tabs"), ind = $("#tabInd"); let d = null;
   const tabs = () => [...document.querySelectorAll(".tab")].filter(t => !t.hidden);
   const nearest = cx => { let best = null, bd = 1e9; tabs().forEach(t => { const r = t.getBoundingClientRect(), dd = Math.abs(r.left + r.width/2 - cx); if (dd < bd){ bd = dd; best = t; } }); return best; };
-  bar.addEventListener("pointerdown", e => { if (gardenLayout.matches) return; d = {x:e.clientX, moved:false, over:null}; });
+  bar.addEventListener("pointerdown", e => { if (gardenLayout.matches) return; d = {x:e.clientX, lx:e.clientX, lt:performance.now(), vx:0, moved:false, over:null}; });
   bar.addEventListener("pointermove", e => {
     if (!d) return;
     if (!d.moved){ if (Math.abs(e.clientX - d.x) < 10) return; d.moved = true; ind.classList.add("drag"); try { bar.setPointerCapture(e.pointerId); } catch(_){} unpress(); }
+    const now = performance.now(), dt = Math.max(.008, (now - d.lt)/1000), vx = (e.clientX - d.lx)/dt;
+    d.lx = e.clientX; d.lt = now; d.vx = d.vx*.55 + vx*.45;
     const r = bar.getBoundingClientRect(), w = ind.offsetWidth, x = Math.max(6, Math.min(r.width - 6 - w, e.clientX - r.left - w/2));
+    const stretch = Math.min(.24, Math.abs(d.vx)*.00024);
+    ind.style.setProperty("--sx", (1.1 + stretch).toFixed(3));
+    ind.style.setProperty("--sy", (1.12 - stretch*.42).toFixed(3));
+    bar.style.setProperty("--lx", Math.max(8, Math.min(92, ((e.clientX - r.left)/r.width)*100)).toFixed(1) + "%");
     ind.style.transform = `translateX(${x - 6}px)`;
     const t = nearest(e.clientX); if (t !== d.over){ d.over = t; tabs().forEach(o => o.setAttribute("aria-selected", o === t)); haptic(4); }
   });
-  const end = e => { if (!d) return; const was = d; d = null; if (!was.moved) return; ind.classList.remove("drag"); const t = nearest(e.clientX); indX = null; showView(t.dataset.v); snd.tap(); if (t.dataset.v === "v-home") queueSpecial(); };
+  const end = e => { if (!d) return; const was = d; d = null; if (!was.moved) return; ind.classList.remove("drag"); ind.style.removeProperty("--sx"); ind.style.removeProperty("--sy"); const t = nearest(e.clientX); indX = null; showView(t.dataset.v); snd.tap(); if (t.dataset.v === "v-home") queueSpecial(); };
   bar.addEventListener("pointerup", end); bar.addEventListener("pointercancel", end);
 })();
 
