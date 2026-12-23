@@ -1,4 +1,13 @@
-/* ========== АЛЬБОМ (Editorial Bento + Liquid Glass + Constellations) ========== */
+/* ========== АЛЬБОМ (Editorial Bento + Liquid Glass + Constellations + Flip + Slideshow) ========== */
+const ALB_NOTES = [
+  {who: "Алиса", note: "Осень, тёплый плед и моё любимое плечо. Если перевернёшь кадр — я обязательно замурчу."},
+  {who: "Лапуля", note: "Я не моргнула! Просто солнце в глаза светило. Алиса сама просила меня попозировать."},
+  {who: "Алиса", note: "Самый уютный вечер под лампой. Тут даже я почти перестала ворчать."},
+  {who: "Лапуля", note: "Кисточки, краски и две кошки на столе. Мы старались рисовать ровно — честно."},
+  {who: "Алиса", note: "Секретный знак для тебя одной. Нашла ли ты уже все созвездия на небе?"},
+  {who: "Алиса и Лапуля", note: "Четыре кадра одного вечера. Листай стопку, чтобы сохранить каждый момент."}
+];
+
 function polaroid(ph, state, have){
   const f = document.createElement("figure"); f.className = "pola";
   const d = document.createElement("div"); d.className = "ph";
@@ -88,11 +97,91 @@ $("#albSeg")?.addEventListener("click", e => {
 });
 addEventListener("resize", () => { if ($("#v-album").classList.contains("on")) setAlbTab(albTab); });
 
-function updateBentoHead(unlocked, total, have){
-  const head = $("#albBentoHead"), cnt = $("#albBentoCount"), hint = $("#albBentoHint"), fill = $("#albBentoFill");
+function goToMapLevel(epNum){
+  snd.tap(); haptic(6); showView("v-map");
+  if (!epNum) return;
+  requestAnimationFrame(() => {
+    const node = $(`#map .node[data-n="${epNum}"]`);
+    if (node){ node.scrollIntoView({block: "center", behavior: reduced() ? "auto" : "smooth"}); node.focus({preventScroll: true}); }
+  });
+}
+
+function savePhotoMemory(src, name){
+  if (!src || typeof downloadPhoto !== "function") return;
+  const im = new Image();
+  im.onload = () => {
+    const cv = document.createElement("canvas");
+    cv.width = im.naturalWidth || 720; cv.height = im.naturalHeight || 900;
+    cv.getContext("2d").drawImage(im, 0, 0);
+    cv.toBlob(blob => {
+      if (!blob) return;
+      const file = new File([blob], (name || "alisa-memory") + ".jpg", {type: "image/jpeg"});
+      try { if (navigator.canShare && navigator.canShare({files: [file]})){ navigator.share({files: [file]}).catch(() => {}); return; } } catch(_){}
+      downloadPhoto(file);
+    }, "image/jpeg", .92);
+  };
+  im.src = src;
+}
+
+function startMemoryShow(photos){
+  if (!photos.length) return;
+  const origin = document.activeElement, v = $("#viewer"); v.innerHTML = "";
+  const items = [];
+  photos.forEach((ph, i) => {
+    const meta = ALB_NOTES[CONFIG.photos.indexOf(ph)] || {who: "Дневники Алисы", note: ""};
+    [ph.src].concat(ph.more || []).filter(Boolean).forEach(src => items.push({src, title: ph.caption || meta.who, sub: meta.note}));
+  });
+  if (!items.length) return;
+  let idx = 0, timer = 0;
+  const box = document.createElement("div"); box.className = "show-box";
+  const prog = document.createElement("div"); prog.className = "show-prog";
+  prog.innerHTML = items.map(() => "<i></i>").join("");
+  const frame = document.createElement("div"); frame.className = "show-frame";
+  const img = new Image();
+  const copy = document.createElement("div"); copy.className = "show-copy";
+  copy.innerHTML = "<b></b><small></small>";
+  frame.append(img, copy);
+  const close = document.createElement("button");
+  close.className = "round viewer-close"; close.setAttribute("aria-label", "Закрыть показ"); close.innerHTML = "✕";
+  const bar = document.createElement("div"); bar.className = "viewer-bar";
+  const pill = document.createElement("span"); pill.className = "viewer-pill num";
+  bar.appendChild(pill);
+  box.append(prog, frame); v.append(bar, box, close);
+  const showSlide = i => {
+    clearTimeout(timer); idx = (i + items.length) % items.length;
+    const it = items[idx];
+    pill.textContent = `ВОСПОМИНАНИЯ · ${idx + 1} / ${items.length}`;
+    [...prog.children].forEach((b, j) => { b.className = j < idx ? "done" : j === idx ? "on" : ""; });
+    img.src = it.src; img.alt = it.title;
+    if (!reduced()){ img.style.animation = "none"; void img.offsetWidth; img.style.animation = ""; }
+    copy.querySelector("b").textContent = it.title;
+    copy.querySelector("small").textContent = it.sub;
+    timer = setTimeout(() => showSlide(idx + 1), 3400);
+  };
+  frame.onclick = e => { e.stopPropagation(); snd.tap(); showSlide(idx + 1); };
+  const onKey = e => { if (e.key === "Escape"){ e.preventDefault(); dismiss(); } else if (e.key === "ArrowRight" || e.key === " "){ e.preventDefault(); showSlide(idx + 1); } else if (e.key === "ArrowLeft"){ e.preventDefault(); showSlide(idx - 1); } };
+  const dismiss = () => { clearTimeout(timer); removeEventListener("keydown", onKey); v.classList.remove("on"); snd.sheet(false); origin?.focus({preventScroll: true}); };
+  addEventListener("keydown", onKey);
+  close.onclick = e => { e.stopPropagation(); dismiss(); };
+  v.onclick = dismiss;
+  v.classList.add("on"); snd.sheet(true); focusInside(v);
+  showSlide(0);
+}
+
+function updateBentoHead(unlocked, total, have, openList){
+  const head = $("#albBentoHead"), cnt = $("#albBentoCount"), acts = $("#albBentoActions");
+  const hint = $("#albBentoHint"), fill = $("#albBentoFill"), showBtn = $("#albShowBtn");
   const next = CONFIG.photos.find(p => have < p.need);
   if (cnt) cnt.textContent = `${unlocked} / ${total}`;
-  if (hint) hint.textContent = next ? `ещё ${next.need - have} ★ до кадра` : "все кадры открыты ✦";
+  if (hint){
+    hint.textContent = next ? `ещё ${next.need - have} ★ →` : "все открыты ✦";
+    hint.onclick = next ? () => goToMapLevel() : null;
+  }
+  if (showBtn){
+    showBtn.hidden = !openList.length;
+    showBtn.onclick = () => { snd.tap(); haptic(8); startMemoryShow(openList); };
+  }
+  if (acts) acts.hidden = !openList.length && !next;
   if (fill) fill.style.width = Math.round(unlocked/Math.max(1, total)*100) + "%";
   if (head) head.classList.toggle("done", !next);
 }
@@ -132,8 +221,11 @@ function renderPrintsArchive(){
   const gotCount = PRINTS.filter(k => findPrint(k.id)).length;
   const head = document.createElement("div"); head.className = "alb-meter lg";
   head.innerHTML = `<i class="rim" aria-hidden="true"></i><div class="alb-meter-top"><span class="alb-bento-kicker">Созвездия · <b class="num">${gotCount} / ${PRINTS.length}</b></span><span class="alb-bento-hint num">${gotCount === PRINTS.length ? "небо собрано ✦" : "эпизоды 7, 9 и 10"}</span></div><div class="alb-meter-bar"><b style="width:${Math.round(gotCount/PRINTS.length*100)}%"></b></div>`;
-  const clue = document.createElement("p"); clue.className = "prints-clue";
-  clue.textContent = gotCount ? "Коснись созвездия, чтобы собрать открытку или закрепить её в небе" : "Выбери любое созвездие ниже, чтобы узнать, где его поймать";
+  const clue = document.createElement("div"); clue.className = "prints-clue";
+  const clueText = document.createElement("span");
+  clueText.textContent = gotCount ? "Коснись созвездия, чтобы собрать открытку или закрепить её в небе" : "Выбери любое созвездие ниже, чтобы узнать, где его поймать";
+  const jump = document.createElement("button"); jump.type = "button"; jump.className = "prints-jump"; jump.hidden = true;
+  clue.append(clueText, jump);
   const grid = document.createElement("div"); grid.className = "prints-grid";
   PRINTS.forEach((kind, i) => {
     const got = findPrint(kind.id);
@@ -147,7 +239,10 @@ function renderPrintsArchive(){
       snd.tap(); haptic(5);
       grid.querySelectorAll(".selected").forEach(x => x.classList.remove("selected"));
       tile.classList.add("selected");
-      clue.textContent = `«${kind.title}»: ${kind.clue}`;
+      clueText.textContent = `«${kind.title}»: ${kind.clue}`;
+      jump.hidden = false;
+      jump.textContent = unlocked(kind.level) ? `Открыть эпизод ${kind.level} →` : `К уровням (эп. ${kind.level}) →`;
+      jump.onclick = () => goToMapLevel(kind.level);
       clue.classList.remove("pop"); void clue.offsetWidth; clue.classList.add("pop");
     };
     grid.appendChild(tile);
@@ -184,8 +279,8 @@ function renderAlbum(){
   const box = $("#polas");
   box.innerHTML = "";
   const have = totalStars(), total = CONFIG.photos.length;
-  const unlockedNow = CONFIG.photos.filter(p => have >= p.need).length, fresh = [];
-  updateBentoHead(unlockedNow, total, have);
+  const openList = CONFIG.photos.filter(p => have >= p.need), unlockedNow = openList.length, fresh = [];
+  updateBentoHead(unlockedNow, total, have, openList);
   CONFIG.photos.forEach((ph, idx) => {
     const open = have >= ph.need, isNew = open && idx >= (S.seenPh || 0);
     const f = polaroid(ph, open ? (isNew ? "dev" : "open") : "dev", have);
@@ -195,8 +290,9 @@ function renderAlbum(){
     const view = () => {
       if (!open){
         shake(f, 5); snd.wrong();
-        const need = f.querySelector(".need");
+        const need = f.querySelector(".need"), hint = $("#albBentoHint");
         if (need && !reduced()){ need.classList.remove("bump"); void need.offsetWidth; need.classList.add("bump"); }
+        if (hint && !reduced()){ hint.classList.remove("bump"); void hint.offsetWidth; hint.classList.add("bump"); }
         return;
       }
       if (!reduced()){ const [x, y] = centerOf(f); FX.burst(x, y, {emojis: ["✦", "✨"], n: 4, size: [9, 14], grav: 60}); }
@@ -225,30 +321,71 @@ function openViewer(ph, idx){
   const origin = document.activeElement;
   const v = $("#viewer"); v.innerHTML = "";
   const list = [ph].concat((ph.more || []).map(src => ({src, caption: "", nocap: true})));
-  const numIdx = typeof idx === "number" ? idx + 1 : (CONFIG.photos.indexOf(ph) + 1 || 1);
+  const foundIdx = typeof idx === "number" ? idx : CONFIG.photos.indexOf(ph);
+  const numIdx = foundIdx >= 0 ? foundIdx + 1 : 0;
+  const noteMeta = foundIdx >= 0 ? ALB_NOTES[foundIdx] : {who: "Ночной сад", note: "Память о тихой победе под луной."};
+
   const bar = document.createElement("div"); bar.className = "viewer-bar";
   const pill = document.createElement("span"); pill.className = "viewer-pill num";
-  const setPill = cur => { pill.textContent = list.length > 1 ? `№ 0${numIdx} · ${cur + 1} / ${list.length}` : `КАДР 0${numIdx} / 0${CONFIG.photos.length}`; };
-  setPill(0); bar.appendChild(pill);
+  const setPill = cur => {
+    if (!numIdx) pill.textContent = "ПОСЛЕ БОЯ";
+    else pill.textContent = list.length > 1 ? `№ 0${numIdx} · ${cur + 1}/${list.length}` : `№ 0${numIdx} / 0${CONFIG.photos.length}`;
+  };
+  setPill(0);
+
+  const tools = document.createElement("div"); tools.className = "viewer-tools";
+  const flipBtn = document.createElement("button"); flipBtn.type = "button"; flipBtn.className = "viewer-btn";
+  flipBtn.setAttribute("aria-pressed", "false"); flipBtn.textContent = "↻ Оборот";
+  const saveBtn = document.createElement("button"); saveBtn.type = "button"; saveBtn.className = "viewer-btn";
+  saveBtn.textContent = "📥 Сохранить";
+  tools.append(flipBtn, saveBtn);
+  bar.append(pill, tools);
+
   const deck = document.createElement("div"); deck.className = "deck";
-  const cards = list.map((p, i) => { const c = polaroid(p, "open"); c.classList.add("card", i ? "under" : "top"); c.style.zIndex = list.length - i; deck.appendChild(c);
-    const phEl = c.querySelector(".ph"); if (phEl) phEl.insertAdjacentHTML("beforeend", '<i class="foil-glare" aria-hidden="true"></i>'); return c; });
+  const cards = list.map((p, i) => {
+    const c = polaroid(p, "open"); c.classList.add("card", i ? "under" : "top"); c.style.zIndex = list.length - i;
+    const phEl = c.querySelector(".ph"); if (phEl) phEl.insertAdjacentHTML("beforeend", '<i class="foil-glare" aria-hidden="true"></i>');
+    const back = document.createElement("div"); back.className = "pola-back";
+    back.innerHTML = `<span class="pb-tag">ЗАПИСКА НА ОБОРОТЕ</span><p class="pb-quote"></p><div class="pb-foot"><span>— ${noteMeta.who}</span><span class="num">${ph.need ? "★ " + ph.need + " звёзд" : "с первой встречи"}</span></div>`;
+    back.querySelector(".pb-quote").textContent = "«" + noteMeta.note + "»";
+    c.appendChild(back);
+    deck.appendChild(c); return c;
+  });
   v.append(bar, deck);
+
   if (!reduced()){
-    const tilt = e => { const r = deck.getBoundingClientRect(), nx = Math.max(-1, Math.min(1, ((e.clientX - r.left)/r.width - .5)*2)), ny = Math.max(-1, Math.min(1, ((e.clientY - r.top)/r.height - .5)*2));
+    const tilt = e => { if (deck.classList.contains("flipped")) return;
+      const r = deck.getBoundingClientRect(), nx = Math.max(-1, Math.min(1, ((e.clientX - r.left)/r.width - .5)*2)), ny = Math.max(-1, Math.min(1, ((e.clientY - r.top)/r.height - .5)*2));
       deck.style.setProperty("--vry", (nx*8).toFixed(2) + "deg"); deck.style.setProperty("--vrx", (-ny*8).toFixed(2) + "deg"); deck.style.setProperty("--vsx", (50 + nx*38).toFixed(1) + "%"); deck.style.setProperty("--vsh", "1");
       deck.style.setProperty("--fx", (50 - nx*35).toFixed(1) + "%"); deck.style.setProperty("--fy", (50 - ny*35).toFixed(1) + "%"); deck.style.setProperty("--fbx", (50 + nx*40).toFixed(1) + "%"); deck.style.setProperty("--fby", (50 + ny*40).toFixed(1) + "%"); deck.style.setProperty("--fo", "1"); };
     const flat = () => { deck.style.setProperty("--vry", "0deg"); deck.style.setProperty("--vrx", "0deg"); deck.style.setProperty("--vsh", "0"); deck.style.setProperty("--fo", "0"); };
     v.onpointermove = tilt; v.onpointerdown = tilt; v.onpointerup = flat; v.onpointerleave = flat; v.onpointercancel = flat;
   }
-  let flip = null;
+
+  let cur = 0, flipCard = null;
+  const toggleBack = e => {
+    if (e) e.stopPropagation();
+    const on = deck.classList.toggle("flipped");
+    flipBtn.setAttribute("aria-pressed", String(on));
+    flipBtn.textContent = on ? "↺ Лицо" : "↻ Оборот";
+    snd.page ? snd.page() : snd.tap(); haptic(8);
+  };
+  flipBtn.onclick = toggleBack;
+  saveBtn.onclick = e => {
+    e.stopPropagation(); snd.tap(); haptic(8);
+    const src = cards[cur]?.querySelector("img")?.src || ph.src;
+    savePhotoMemory(src, "alisa-frame-" + (numIdx || "arena"));
+  };
+
   if (list.length > 1){
     const dots = document.createElement("div"); dots.className = "vdots"; dots.innerHTML = list.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("");
     const hint = document.createElement("div"); hint.className = "vhint"; hint.textContent = gardenLayout.matches ? "Щёлкни по снимку или свайпни" : "коснись или свайпни";
     v.append(dots, hint);
-    let cur = 0, busy = false, sx = 0;
-    flip = (dir = 1) => {
-      if (busy) return; busy = true;
+    let busy = false, sx = 0;
+    flipCard = (dir = 1) => {
+      if (busy) return;
+      if (deck.classList.contains("flipped")){ toggleBack(); return; }
+      busy = true;
       const top = cards[cur]; cur = (cur + dir + cards.length) % cards.length; const next = cards[cur];
       hint.classList.add("off"); snd.tap(); haptic(8); setPill(cur);
       top.classList.add("fly");
@@ -260,19 +397,21 @@ function openViewer(ph, idx){
       setTimeout(() => busy = false, reduced() ? 50 : 620);
     };
     deck.addEventListener("pointerdown", e => { sx = e.clientX; });
-    deck.addEventListener("pointerup", e => { const dx = e.clientX - sx; if (Math.abs(dx) > 42){ e.stopPropagation(); flip(dx < 0 ? 1 : -1); } });
-    deck.onclick = e => { e.stopPropagation(); flip(1); };
+    deck.addEventListener("pointerup", e => { const dx = e.clientX - sx; if (Math.abs(dx) > 42){ e.stopPropagation(); flipCard(dx < 0 ? 1 : -1); } });
+    deck.onclick = e => { e.stopPropagation(); flipCard(1); };
+  } else {
+    deck.onclick = toggleBack;
   }
+
   const close = document.createElement("button");
-  close.className = "round viewer-close";
-  close.setAttribute("aria-label","Закрыть фото");
-  close.innerHTML = '✕';
+  close.className = "round viewer-close"; close.setAttribute("aria-label","Закрыть фото"); close.innerHTML = '✕';
   v.append(close);
-  if (list.length > 1){ deck.tabIndex = 0; deck.setAttribute("role","button"); deck.setAttribute("aria-label","Следующий снимок"); }
+  deck.tabIndex = 0; deck.setAttribute("role","button"); deck.setAttribute("aria-label", list.length > 1 ? "Следующий снимок" : "Перевернуть карточку");
   const onKey = e => {
     if (e.key === "Escape"){ e.preventDefault(); dismiss(); }
-    else if (flip && (e.key === "ArrowRight" || e.key === " ")){ e.preventDefault(); flip(1); }
-    else if (flip && e.key === "ArrowLeft"){ e.preventDefault(); flip(-1); }
+    else if (flipCard && (e.key === "ArrowRight" || e.key === " ")){ e.preventDefault(); flipCard(1); }
+    else if (flipCard && e.key === "ArrowLeft"){ e.preventDefault(); flipCard(-1); }
+    else if (e.key === "Enter"){ e.preventDefault(); toggleBack(); }
   };
   const dismiss = () => { removeEventListener("keydown", onKey); v.classList.remove("on"); snd.sheet(false); origin?.focus({preventScroll:true}); };
   addEventListener("keydown", onKey);
