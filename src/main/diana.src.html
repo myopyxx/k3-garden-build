@@ -2239,7 +2239,7 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
           </div>
           <div class="dock ears" id="dock">
             <button class="dk side lg" id="btnWardrobe"><span class="de" aria-hidden="true">🎀</span><span>Гардероб</span><i class="edge" aria-hidden="true"></i><i class="rim" aria-hidden="true"></i></button>
-            <button class="dk play" id="btnPlay"><span class="e play-mark" aria-hidden="true">▶️</span>Играть</button>
+            <button class="dk play" id="btnPlay"><svg class="play-mark" viewBox="0 0 22 24" aria-hidden="true"><path d="M3 5.1Q3 .6 7 2.9L19 10Q22.3 12 19 14L7 21.1Q3 23.4 3 18.9Z"/></svg>Играть</button>
             <button class="dk side lg" id="btnShop"><span class="de" aria-hidden="true">🛍️</span><span>Лавка</span><i class="edge" aria-hidden="true"></i><i class="rim" aria-hidden="true"></i></button>
           </div>
           <button type="button" id="dailyRequest" hidden>
@@ -2276,7 +2276,7 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
               <span class="arena-ember" style="--x:82%;--y:27%;--delay:.28s" aria-hidden="true"></span>
               <span class="arena-ember" style="--x:94%;--y:49%;--delay:.6s" aria-hidden="true"></span>
               <span class="arena-gate-copy"><span class="arena-gate-title">Ночная арена</span><span class="arena-gate-state" id="arenaGateState"></span></span>
-              <span class="arena-gate-mark" aria-hidden="true">▶️</span>
+              <span class="arena-gate-mark" aria-hidden="true">▶&#xFE0E;</span>
             </button>
             <button type="button" class="arena-album-link" id="arenaAlbumLink" hidden><span class="e" aria-hidden="true">📷</span>Новый снимок в альбоме</button>
           </div>
@@ -4343,7 +4343,7 @@ function renderArenaStop(){
   importArenaMemory();
   const gate = $("#arenaGate"), open = arenaUnlocked();
   gate.classList.toggle("locked", !open);
-  gate.querySelector("use").setAttribute("href", open ? "#i-play" : "#i-lock");
+  const m = gate.querySelector(".arena-gate-mark"); if (m) m.textContent = open ? "▶\uFE0E" : "🔒";
   $("#arenaGateState").textContent = open ? "Алиса и Лапуля против охотников" : "Откроется после эпизода «Поляна»";
   $("#arenaAlbumLink").hidden = !S.arenaMemory || !!S.arenaMemorySeen;
 }
@@ -6826,11 +6826,11 @@ function finish(stars, text, recorded, bonus = 0, {onBonus, namedNext = false} =
   if (solo){ rN.textContent = "На главную"; rN.onclick = () => { snd.back(); showView("v-home"); exitLevel(); }; }
   else if (stars === 0){
     rN.textContent = "Ещё раз"; rN.onclick = () => startLevel(current);
-    rA.querySelector("span").textContent = "К уровням"; rA.querySelector("use").setAttribute("href", "#i-map"); rA.onclick = () => exitLevel();
+    rA.querySelector("span:last-child").textContent = "К уровням"; const eA = rA.querySelector(".e"); if (eA) eA.textContent = "🗺️"; rA.onclick = () => exitLevel();
   } else {
     rN.textContent = hasNext ? (namedNext ? "Эпизод " + LEVELS[n].n + ": " + LEVELS[n].t : "Дальше") : "К уровням";
     rN.onclick = () => { if (hasNext) startLevel(LEVELS[n]); else exitLevel(); };
-    rA.querySelector("span").textContent = "Ещё раз"; rA.querySelector("use").setAttribute("href", "#i-replay"); rA.onclick = () => startLevel(current);
+    rA.querySelector("span:last-child").textContent = "Ещё раз"; const eA = rA.querySelector(".e"); if (eA) eA.textContent = "🔄"; rA.onclick = () => startLevel(current);
   }
   const bonusButton = $("#rBonus");
   bonusButton.hidden = !onBonus;
