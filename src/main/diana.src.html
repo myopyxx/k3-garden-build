@@ -3122,8 +3122,8 @@ function catSVG(c, opts={}){
 const catBox = (k, cls="") => `<div class="cat ${k === "l" ? "lap " : ""}${cls}" data-k="${k}"><div class="turn"><div class="breathe">${k === "a" ? catSVG(CONFIG.alisa) : catSVG(CONFIG.lapula, {fangs:false})}</div></div></div>`;
 function duoHTML(){
   const sp = [[12,20],[80,14],[86,58],[8,64],[50,6],[30,88]].map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;animation-delay:${i*.27}s"></i>`).join("");
-  return `<div class="pet" data-cat="lapula" role="button" tabindex="0" aria-label="Погладить Лапулю"><div class="sparkle">${sp}</div>${catBox("l")}<span class="zz" aria-hidden="true">z</span><span class="zz" aria-hidden="true">z</span><div class="nm">${CONFIG.lapula.name}</div></div>
-          <div class="pet" data-cat="alisa" role="button" tabindex="0" aria-label="Погладить Алису">${catBox("a")}<span class="zz" aria-hidden="true">z</span><span class="zz" aria-hidden="true">z</span><div class="nm">${CONFIG.alisa.name}</div></div>`;
+  return `<div class="pet" data-cat="lapula" role="button" tabindex="0" aria-label="Погладить Лапулю"><div class="sparkle">${sp}</div>${catBox("l")}<div class="nm">${CONFIG.lapula.name}</div></div>
+          <div class="pet" data-cat="alisa" role="button" tabindex="0" aria-label="Погладить Алису">${catBox("a")}<div class="nm">${CONFIG.alisa.name}</div></div>`;
 }
 function blinkLoop(cat){ setTimeout(() => { if (!cat.isConnected) return; cat.classList.add("blink"); setTimeout(() => cat.classList.remove("blink"), 130); blinkLoop(cat); }, 1800 + Math.random()*4200); }
 

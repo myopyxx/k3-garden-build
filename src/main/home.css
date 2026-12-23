@@ -46,7 +46,8 @@
 .trinket{position:absolute;left:12px;bottom:8px;z-index:5;width:44px;height:44px;min-width:44px;min-height:44px;
   display:grid;place-items:center;border-radius:50%;padding:0;background:radial-gradient(circle,rgba(243,227,176,.16),transparent 72%);
   font-size:24px;line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));cursor:pointer;touch-action:manipulation;
-  animation:trinketBob 4.2s ease-in-out infinite}
+  transition:opacity .25s,transform .25s;animation:trinketBob 4.2s ease-in-out infinite}
+#duo:has(#gift) .trinket{opacity:0;pointer-events:none;transform:scale(.6)}
 @keyframes trinketBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-3px) rotate(5deg)}}
 
 /* Ночник (мягкий диммер UI после длительного простоя) */
