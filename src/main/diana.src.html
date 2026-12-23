@@ -2844,8 +2844,16 @@ const FX = (() => {
     gr.addColorStop(0, c0); gr.addColorStop(.45, c1); gr.addColorStop(1, "rgba(255,255,255,0)");
     x.fillStyle = gr; x.fillRect(0, 0, 16, 16); return c;
   };
-  const moteSpr = makeGlowSpr("rgba(255,244,220,1)", "rgba(255,208,160,.45)");
-  const goldSpr = makeGlowSpr("rgba(255,246,196,1)", "rgba(245,200,76,.55)");
+  const moteSpr = makeGlowSpr("rgba(255,244,220,1)", "rgba(255,208,160,.65)");
+  const goldSpr = makeGlowSpr("rgba(255,248,196,1)", "rgba(245,200,76,.75)");
+  const heartSpr = (() => {
+    const c = document.createElement("canvas"); c.width = c.height = 24;
+    const x = c.getContext("2d"); x.translate(12, 13);
+    x.fillStyle = "rgba(255,158,184,.92)";
+    x.beginPath(); x.moveTo(0, 6); x.bezierCurveTo(-10, -2, -8, -10, 0, -5); x.bezierCurveTo(8, -10, 10, -2, 0, 6); x.fill();
+    x.fillStyle = "rgba(255,240,245,.65)"; x.beginPath(); x.arc(-3.2, -3.2, 1.5, 0, 6.283); x.fill();
+    return c;
+  })();
   let bounds, dpr, raf = 0;
   const fit = () => {
     bounds = app.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1);
@@ -2867,15 +2875,17 @@ const FX = (() => {
     let live = 0;
     if (trailPts.length){
       let tl = 0;
-      for (const pt of trailPts){ if ((t - pt.born) < 240) trailPts[tl++] = pt; }
+      for (const pt of trailPts){ if ((t - pt.born) < 300) trailPts[tl++] = pt; }
       trailPts.length = tl;
       if (tl > 1){
-        g.setTransform(dpr,0,0,dpr,0,0); g.lineCap = "round"; g.strokeStyle = "#ffe8c8";
+        g.setTransform(dpr,0,0,dpr,0,0); g.lineCap = "round";
         for (let i = 1; i < tl; i++){
-          const a = trailPts[i - 1], b = trailPts[i], k = Math.max(0, 1 - (t - b.born)/240);
-          g.globalAlpha = .42*k; g.lineWidth = .6 + 2.8*k;
+          const a = trailPts[i - 1], b = trailPts[i], k = Math.max(0, 1 - (t - b.born)/300);
+          g.strokeStyle = "rgba(255,220,175,1)"; g.globalAlpha = .2*k; g.lineWidth = 2 + 8*k;
           g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
-          mark(a.x, a.y, 5); mark(b.x, b.y, 5);
+          g.strokeStyle = "#fff1d6"; g.globalAlpha = .72*k; g.lineWidth = 1.2 + 4.4*k;
+          g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+          mark(a.x, a.y, 10); mark(b.x, b.y, 10);
         }
       }
     }
@@ -2889,9 +2899,9 @@ const FX = (() => {
       parts[live++] = p;
       if (p.ripple){
         const u = age/p.life, e = 1 - (1 - u)*(1 - u), rad = p.r0 + (p.r1 - p.r0)*e;
-        g.setTransform(dpr,0,0,dpr,0,0); g.globalAlpha = (1 - u)*.52;
-        g.strokeStyle = p.col; g.lineWidth = 1.5; g.beginPath(); g.arc(p.x, p.y, rad, 0, 6.283); g.stroke();
-        mark(p.x, p.y, p.r1 + 3);
+        g.setTransform(dpr,0,0,dpr,0,0); g.globalAlpha = (1 - u)*(p.alpha ?? .75);
+        g.strokeStyle = p.col; g.lineWidth = p.lw ?? 2.4; g.beginPath(); g.arc(p.x, p.y, rad, 0, 6.283); g.stroke();
+        mark(p.x, p.y, p.r1 + 4);
         continue;
       }
       // Сумма шагов исходной траектории при 60 Гц. После пропущенного кадра частица сразу на своём месте.
@@ -2959,18 +2969,22 @@ const FX = (() => {
       }
       start();
     },
-    petDust(cx, cy, gold = false, n = 2){
+    petDust(cx, cy, gold = false, n = 3){
       if (reduced()) n = 1;
       const [x, y] = local(cx, cy), born = performance.now(), spr = gold ? goldSpr : moteSpr;
       for (let i = 0; i < n && parts.length < 220; i++){
-        parts.push({x: x + (Math.random() - .5)*16, y: y + (Math.random() - .5)*10, vx: (Math.random() - .5)*14, vy: -34 - Math.random()*28, grav: -8, drag: .99, rot: 0, vr: 0, born, life: .75 + Math.random()*.4, size: 6 + Math.random()*4, sprite: spr, mote: true, swayAmp: 5 + Math.random()*6, swayFreq: 4 + Math.random()*3, phase: Math.random()*6.28});
+        const useHeart = i === 0 && n >= 2 && !gold;
+        parts.push({x: x + (Math.random() - .5)*18, y: y + (Math.random() - .5)*12, vx: (Math.random() - .5)*95, vy: -70 - Math.random()*75, grav: -10, drag: .94, rot: useHeart ? (Math.random() - .5)*.35 : 0, vr: useHeart ? (Math.random() - .5)*1.2 : 0, born, life: .75 + Math.random()*.45, size: useHeart ? 14 + Math.random()*4 : 10 + Math.random()*7, sprite: useHeart ? heartSpr : spr, mote: true, swayAmp: 7 + Math.random()*7, swayFreq: 4 + Math.random()*3, phase: Math.random()*6.28});
       }
       start();
     },
     petRipple(cx, cy, gold = false){
       const [x, y] = local(cx, cy), born = performance.now();
-      if (!reduced()) parts.push({x, y, ripple: true, r0: 6, r1: 28, born, life: .36, col: gold ? "rgba(245,200,76,.7)" : "rgba(255,226,184,.58)"});
-      this.petDust(cx, cy, gold, 3);
+      if (!reduced()){
+        parts.push({x, y, ripple: true, r0: 8, r1: 52, lw: 2.5, alpha: .78, born, life: .44, col: gold ? "rgba(245,200,76,.85)" : "rgba(255,226,184,.78)"});
+        parts.push({x, y, ripple: true, r0: 4, r1: 32, lw: 1.8, alpha: .55, born, life: .34, col: gold ? "rgba(255,245,200,.8)" : "rgba(255,180,204,.75)"});
+      }
+      this.petDust(cx, cy, gold, 5);
     },
     trail(cx, cy){
       if (reduced()) return;
@@ -3591,9 +3605,9 @@ function pet(el, e, soft){
   clearTimeout(purrT); purrT = setTimeout(() => { if (purr){ purr.stop(); purr = null; } }, 1500);
   if (!reduced() && !soft && !stroke) petMotion(cat, [{transform:"scale(1,1)"},{transform:"scale(1.1,.86)",offset:.18},{transform:"scale(.95,1.07)",offset:.45},{transform:"scale(1.02,.98)",offset:.72},{transform:"scale(1,1)"}],{duration:620,easing:"ease-out"});
   const x = e?.clientX ?? (r0.left + r0.width/2), y = e?.clientY ?? (r0.top + r0.height/3);
-  if (stroke) FX.petDust(x, y, !!ov, 2);
+  if (stroke) FX.petDust(x, y, !!ov, 3);
   else if (!soft) FX.petRipple(x, y, !!ov);
-  else FX.petDust(x, y, !!ov, 1);
+  else FX.petDust(x, y, !!ov, 2);
   setFx(x, y, stroke);
   sinceLine++;
   if (said){ sinceLine = 0; phraseIn = 5 + Math.floor(Math.random()*5); }
