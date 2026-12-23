@@ -1492,9 +1492,6 @@ html,body{background:#0f0a17}
 .island .ic{width:42px;height:42px;font-size:22px}
 .hud{transition:opacity .3s ease,transform .5s var(--spring-soft)}
 .app.toasting .hud{opacity:0;transform:translateY(-6px);pointer-events:none}
-/* вспышка за каплю */
-.dropflash{position:absolute;inset:0;z-index:88;pointer-events:none;opacity:0;mix-blend-mode:screen;
-  background:radial-gradient(ellipse 80% 60% at 50% 52%,rgba(255,120,140,.75),rgba(225,40,70,.55) 45%,rgba(150,10,40,.7) 100%)}
 /* награды: карточки-медальоны */
 /* награды: созвездия. Фона у карты нет, сквозь неё видно настоящее небо */
 .awseg{max-width:none;margin:0 0 14px;--si:0}
@@ -2983,6 +2980,18 @@ const FX = (() => {
       }
       this.petDust(cx, cy, gold, 5);
     },
+    purrBloom(cx, cy){
+      const [x, y] = local(cx, cy), born = performance.now();
+      if (!reduced()){
+        parts.push({x, y, ripple: true, r0: 18, r1: 112, lw: 2.6, alpha: .75, born, life: .62, col: "rgba(255,130,160,.85)"});
+        parts.push({x, y, ripple: true, r0: 10, r1: 78, lw: 2, alpha: .65, born, life: .5, col: "rgba(245,200,76,.85)"});
+      }
+      for (let i = 0; i < (reduced() ? 2 : 7) && parts.length < 100; i++){
+        const a = -Math.PI/2 + (Math.random() - .5)*2.4, sp = 55 + Math.random()*95;
+        parts.push({x: x + (Math.random() - .5)*80, y: y + (Math.random() - .5)*10, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 20, grav: -6, drag: .95, rot: 0, vr: 0, born, life: .85 + Math.random()*.45, size: 11 + Math.random()*7, sprite: i % 2 ? goldSpr : moteSpr, mote: true, swayAmp: 6 + Math.random()*6, swayFreq: 3.5 + Math.random()*2, phase: Math.random()*6.28});
+      }
+      start();
+    },
     confetti(cx, cy, n=60){
       if (reduced()) return;
       const [x,y] = local(cx, cy), born = performance.now(), cols = ["#f5c84c","#ff7a8c","#9fe0ea","#c9a7ff","#ffffff","#86dcae"];
@@ -3690,12 +3699,11 @@ function overEnd(win, who){
   setTimeout(back, 760);
 }
 
-/* капля за полную мурр-шкалу: мягкая красная вспышка, как ослепление, только тёплое и без белого удара */
+/* капля за полную мурр-шкалу: расходящаяся волна и золотистые искры от самой шкалы без слепящей заливки экрана */
 function dropFlash(){
-  const f = document.createElement("div"); f.className = "dropflash"; f.setAttribute("aria-hidden", "true"); app.appendChild(f);
-  const soft = reduced();
-  f.animate(soft ? [{opacity: 0}, {opacity: .35}, {opacity: 0}] : [{opacity: 0}, {opacity: .78, offset: .07}, {opacity: .5, offset: .3}, {opacity: 0}],
-    {duration: soft ? 500 : 1300, easing: "ease-out"}).onfinish = () => f.remove();
+  const m = $("#purr"); if (!m) return;
+  const [cx, cy] = centerOf(m);
+  FX.purrBloom(cx, cy);
 }
 
 /* ---------- особые реплики Лапули: на экране что-то происходит ---------- */
@@ -3716,7 +3724,7 @@ function queueSpecial(){
 }
 function trySpecial(tries = 0){
   if (!homeLive() || specialBusy || idle.sleeping || idle.lapNap || S.event === "quarrel" || reduced()) return;
-  const busy = document.querySelector(".celebrate, #epi, .dropflash") || app.classList.contains("toasting") || app.classList.contains("lovefx")
+  const busy = document.querySelector(".celebrate, #epi") || app.classList.contains("toasting") || app.classList.contains("lovefx")
     || Date.now() - bubbleAt < 3500 || Date.now() - preyAt < 15000 || (knead && knead.cat);
   if (busy){ if (tries < 4) specialTimer = setTimeout(() => trySpecial(tries + 1), 4500); return; }
   const sp = pickSpecial(); if (sp) runSpecial(sp);
@@ -6175,7 +6183,7 @@ function guestSoon(ms){
 function guestNotice(tries){
   const G = guestToday(), el = $("#guests .gst.on"); if (!G || !el || S.gcyc.said) return;
   const busy = !homeLive() || idle.sleeping || idle.lapNap || S.event === "quarrel" || specialBusy || app.classList.contains("toasting")
-    || document.querySelector(".celebrate, #epi, .dropflash") || Date.now() - bubbleAt < 3500 || Date.now() - preyAt < 8000;
+    || document.querySelector(".celebrate, #epi") || Date.now() - bubbleAt < 3500 || Date.now() - preyAt < 8000;
   if (busy){ if (tries < 6) guestTimer = setTimeout(() => guestNotice(tries + 1), 4500); return; }
   S.gcyc.said = 1; save();
   const [x, y] = centerOf(el); lookAt(x, y);
