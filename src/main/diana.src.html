@@ -1938,7 +1938,7 @@ body.day #duo .cat,body.day .wstage .cat{--rimc:#ffd8a6;--rimo:.42}
 .vg{position:absolute;pointer-events:none;z-index:4}
 .vg-box{left:3%;right:3%;bottom:-1%;height:38%;transform-origin:50% 100%;animation:vgUp .9s var(--spring-soft) both}
 .vg-box svg{width:100%;height:100%;display:block;overflow:visible}
-.vg-box text{font:700 12px/1 var(--ui);letter-spacing:.12em}
+.vg-box text,.cat .cbox text{font:600 9.5px/1 var(--ui);letter-spacing:.1em}
 .vg-drop{left:0;top:0;width:7px;height:11px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:linear-gradient(#e6f1ff,#8fb6ff);opacity:.85;will-change:transform}
 #chipDrops.jar{cursor:pointer;pointer-events:auto}
 .jarcard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:24px 18px 20px;margin:4px 0 12px;border-radius:26px;text-align:center;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.26)}
@@ -2970,7 +2970,7 @@ const FX = (() => {
       }
       start();
     },
-    petRipple(cx, cy, gold = false){
+    petRipple(cx, cy, gold = false, dustN = 5){
       const born = performance.now();
       if (!reduced() && parts.length < 85 && born - (this._rp || 0) >= 70){
         this._rp = born;
@@ -2978,7 +2978,7 @@ const FX = (() => {
         parts.push({x, y, ripple: true, r0: 8, r1: 52, lw: 2.5, alpha: .78, born, life: .44, col: gold ? "rgba(245,200,76,.85)" : "rgba(255,226,184,.78)"});
         parts.push({x, y, ripple: true, r0: 4, r1: 32, lw: 1.8, alpha: .55, born, life: .34, col: gold ? "rgba(255,245,200,.8)" : "rgba(255,180,204,.75)"});
       }
-      this.petDust(cx, cy, gold, 5);
+      this.petDust(cx, cy, gold, dustN);
     },
     purrBloom(cx, cy){
       const [x, y] = local(cx, cy), born = performance.now();
@@ -3563,7 +3563,7 @@ function pet(el, e, soft){
   if (!S.seenFirstPet) endOnboard();
   let said = false, zone = 1;
   const meta = petMeta; petMeta = null;
-  cat.classList.add("happy"); clearTimeout(cat._hp); cat._hp = setTimeout(() => cat.classList.remove("happy"), 2600);
+  if (!cat._hpOn){ cat._hpOn = true; cat.classList.add("happy"); } clearTimeout(cat._hp); cat._hp = setTimeout(() => { cat._hpOn = false; cat.classList.remove("happy"); }, 2600);
   /* три зоны, как у живой кошки: макушка и уши, щёки и подбородок, спина */
   if (e && Number.isFinite(e.clientX) && !soft){
     const rx = (e.clientX - r0.left)/r0.width, ry = (e.clientY - r0.top)/r0.height;
@@ -3619,9 +3619,10 @@ function pet(el, e, soft){
   clearTimeout(purrT); purrT = setTimeout(() => { if (purr){ purr.stop(); purr = null; } }, 1500);
   if (!reduced() && !soft && !stroke) petMotion(cat, [{transform:"scale(1,1)"},{transform:"scale(1.1,.86)",offset:.18},{transform:"scale(.95,1.07)",offset:.45},{transform:"scale(1.02,.98)",offset:.72},{transform:"scale(1,1)"}],{duration:620,easing:"ease-out"});
   const x = e?.clientX ?? (r0.left + r0.width/2), y = e?.clientY ?? (r0.top + r0.height/3);
-  if (stroke) FX.petDust(x, y, !!ov, 3);
-  else if (!soft) FX.petRipple(x, y, !!ov);
-  else FX.petDust(x, y, !!ov, 2);
+  const nowFx = performance.now(), rapid = nowFx - (pet._fxAt || 0) < 90; pet._fxAt = nowFx;
+  if (stroke) FX.petDust(x, y, !!ov, rapid ? 1 : 3);
+  else if (!soft) FX.petRipple(x, y, !!ov, rapid ? 2 : 5);
+  else FX.petDust(x, y, !!ov, rapid ? 1 : 2);
   setFx(x, y, stroke);
   sinceLine++;
   if (said){ sinceLine = 0; phraseIn = 5 + Math.floor(Math.random()*5); }
@@ -3635,7 +3636,7 @@ function pet(el, e, soft){
   }
   if (ov) overStep(who, x, y);
   else if (S.purr >= perDrop()){
-    const D = perDrop(), pay = cyclePay(false); S.purr = 0; earn(pay); const m = $("#purr"), bar = $("#purrBar");
+    const D = perDrop(), pay = cyclePay(false); S.purr = 0; earn(pay); const m = purrEl, bar = $("#purrBar");
     bar.style.width = "100%"; $("#purrN").textContent = D + "/" + D; $("#duo").style.setProperty("--pd", 1.38); m.style.setProperty("--dt", "0%"); m.style.setProperty("--pk", 1); m.style.setProperty("--heat", 1); m.classList.remove("near");
     restartClass(m, "full");
     setTimeout(() => { flyDrops(m.querySelector(".dropl"), pay); setTimeout(() => hud(true), 800); }, 380);
@@ -3644,11 +3645,19 @@ function pet(el, e, soft){
     petFx.endAt = performance.now(); petFx.counted = false; petFx.dew = false; petFx.duet = false;
     overStart(pay, who);
   } else queuePurr();
-  checkAch(!ov && S.purr === 0 ? save : savePetProgress);
+  if (!ov && S.purr === 0) checkAch(save);
+  else {
+    const nowA = performance.now();
+    if (nowA - (pet._achAt || 0) >= 250){ pet._achAt = nowA; checkAch(savePetProgress); }
+    else savePetProgress();
+  }
 }
 let petMeta = null;
 /* ответ на зону: уши, подбородок, спина */
 function petZone(cat, who, zone, rx, ry, stroke){
+  const now = performance.now();
+  if (now - (cat._znAt || 0) < 90) return false;
+  cat._znAt = now;
   const tmp = (k, ms) => { cat.classList.add(k); clearTimeout(cat["_z" + k]); cat["_z" + k] = setTimeout(() => cat.classList.remove(k), ms); };
   if (zone === 0){
     tmp("earflat", 1100);
@@ -5134,22 +5143,33 @@ function egg(id){ S.egg = S.egg || {}; if (!S.egg[id]){ S.egg[id] = 1; note("egg
     if (dist > 90 && dt < 380 && d.y < app.getBoundingClientRect().top + app.clientHeight*.45 && !reduced()) shootStar(d.x, d.y, Math.atan2(ddy, ddx));
   };
   addEventListener("pointerup", up); addEventListener("pointercancel", up);
-  /* объятия: обе котика под пальцами одновременно */
+  /* объятия: обе котика под пальцами одновременно, держатся пока оба пальца не отпущены */
   const touching = new Map();
-  let hugEnd, hugFxAt = 0;
+  let hugEnd = 0, hugIv = 0, hugFxAt = 0;
+  const bothHeld = () => { const v = [...touching.values()]; return v.includes("alisa") && v.includes("lapula"); };
+  const pulseHug = () => {
+    const [a, b] = [...document.querySelectorAll("#duo .pet")].map(petRect);
+    loveGlow();
+    FX.burst((a.left + a.width/2 + b.left + b.width/2)/2, a.top + a.height/2 - 40, {emojis:["💞","🤍","✨"], n:6, size:[15,22], grav:-45, life:[.9,1.3]});
+  };
   $("#duo").addEventListener("pointerdown", e => { const p = e.target.closest(".pet"); if (!p) return; touching.set(e.pointerId, p.dataset.cat);
-    const v = [...touching.values()]; if (v.includes("alisa") && v.includes("lapula") && S.event !== "quarrel"){
+    if (bothHeld() && S.event !== "quarrel"){
+      clearTimeout(hugEnd); hugEnd = 0;
       const now = performance.now();
-      if (now - hugFxAt > 700){
-        hugFxAt = now;
-        const [a, b] = [...document.querySelectorAll("#duo .pet")].map(petRect);
-        loveGlow();
-        FX.burst((a.left + a.width/2 + b.left + b.width/2)/2, a.top + a.height/2 - 40, {emojis:["💞","🤍","✨"], n:8, size:[16,24], grav:-50, life:[.9,1.3]});
+      if (now - hugFxAt > 700){ hugFxAt = now; pulseHug(); }
+      if (!egg("hug") && !hugIv) setBubble("обнимашки засчитаны", "both");
+      app.classList.add("makeup");
+      if (!hugIv) hugIv = setInterval(() => { if (!bothHeld() || S.event === "quarrel" || document.hidden) return; pulseHug(); }, 1150);
+    } });
+  const lift = e => {
+    touching.delete(e.pointerId);
+    if (!bothHeld()){
+      clearInterval(hugIv); hugIv = 0;
+      if (app.classList.contains("makeup") && !hugEnd){
+        hugEnd = setTimeout(() => { app.classList.remove("makeup"); hugEnd = 0; }, 700);
       }
-      if (!hugEnd){ egg("hug"); setBubble("обнимашки засчитаны", "both"); }
-      app.classList.add("makeup"); clearTimeout(hugEnd);
-      hugEnd = setTimeout(() => { app.classList.remove("makeup"); hugEnd = 0; }, 1400); } });
-  const lift = e => touching.delete(e.pointerId);
+    }
+  };
   addEventListener("pointerup", lift); addEventListener("pointercancel", lift);
 })();
 function seasonNow(){ const d = new Date(), m = d.getMonth() + 1, day = d.getDate();
@@ -6217,10 +6237,26 @@ function guestTap(el){
 /* =================== ЧЕМ ОНИ ЗАНЯТЫ =================== */
 /* пришла, а у котиков свои дела. Касание или шесть секунд, и они замечают тебя */
 let busyAct = null;
-const BOX_SVG = '<svg class="cbox" viewBox="0 0 200 104" aria-hidden="true"><path d="M16 26 L-8 8 L8 2 L32 26 Z" fill="#a8774c"/><path d="M184 26 L208 8 L192 2 L168 26 Z" fill="#a8774c"/>'
-  + '<path d="M18 30 L182 30 L177 104 L23 104 Z" fill="#b98a5c"/><path d="M18 30 L182 30 L180 46 L20 46 Z" fill="#000" opacity=".12"/>'
-  + '<path d="M13 23 L187 23 L183 33 L17 33 Z" fill="#d3a575"/><rect x="91" y="33" width="18" height="71" fill="#e1c597" opacity=".5"/>'
-  + '<text x="40" y="74" fill="#6e4a2c" opacity=".55" transform="rotate(-3 40 74)">ХРУПКОЕ</text><text x="146" y="92" fill="#6e4a2c" opacity=".5">↑↑</text></svg>';
+function boxSVG(wide = false){
+  const W = wide ? 320 : 200, cx = W/2, sx = wide ? 26 : 16, rx = W - sx;
+  const flapL = `M${sx} 26 L${sx - 24} 8 L${sx - 8} 2 L${sx + 16} 26 Z`;
+  const flapR = `M${rx} 26 L${rx + 24} 8 L${rx + 8} 2 L${rx - 16} 26 Z`;
+  const body = `M${sx + 2} 30 L${rx - 2} 30 L${rx - 7} 104 L${sx + 7} 104 Z`;
+  const shade = `M${sx + 2} 30 L${rx - 2} 30 L${rx - 4} 45 L${sx + 4} 45 Z`;
+  const rim = `M${sx - 3} 23 L${rx + 3} 23 L${rx - 1} 33 L${sx + 1} 33 Z`;
+  const stX = wide ? 54 : 36, stY = 58;
+  return `<svg class="${wide ? "" : "cbox"}" viewBox="0 0 ${W} 104" preserveAspectRatio="xMidYMax meet" aria-hidden="true">`
+    + `<path d="${flapL}" fill="#a47247"/><path d="${flapR}" fill="#a47247"/>`
+    + `<path d="${body}" fill="#bc8c5e"/><path d="${shade}" fill="#000" opacity=".14"/>`
+    + `<path d="${rim}" fill="#d8aa7a"/>`
+    + `<rect x="${cx - 10}" y="33" width="20" height="71" fill="#e6cca0" opacity=".52"/>`
+    + `<g transform="translate(${stX} ${stY}) rotate(-4)">`
+    + `<rect x="0" y="0" width="84" height="24" rx="4" fill="#d8b082" stroke="#6b4226" stroke-width="1.4" stroke-dasharray="3 2" opacity=".88"/>`
+    + `<text x="42" y="15.5" text-anchor="middle" fill="#59331a" opacity=".85">ХРУПКОЕ</text></g>`
+    + `<g transform="translate(${W - sx - 28} 76)" stroke="#59331a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".55">`
+    + `<path d="M4 16 V4 M1 7 L4 3 L7 7 M13 16 V4 M10 7 L13 3 L16 7"/><line x1="0" y1="19" x2="17" y2="19"/></g></svg>`;
+}
+const BOX_SVG = boxSVG(false);
 const YARN_SVG = '<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="11.5" fill="#b13f66"/><g fill="none" stroke="#e37f9f" stroke-width="1.2" stroke-linecap="round" opacity=".85">'
   + '<path d="M-9.5-4.5Q0-12.5 9.5-4.5M-11 1.5Q0-6.5 11 1.5M-9 7Q0-.5 9 7M-4.5-10.5Q-10 0-3.5 10.5M3.5-10.5Q9 0 4.5 10.5"/></g><circle r="11.5" fill="none" stroke="#7d2445" stroke-width="1"/></svg>';
 const BUSY = {
@@ -6324,7 +6360,7 @@ Object.assign(BUSY, {
     stop(){ vgOut(".vg-drop"); app.classList.remove("vg-lean"); },
     line: () => pick([["я болела за левую каплю", "lapula"], ["они бегут быстрее, чем я думала", "alisa"]]) },
   /* коробка на двоих: дневная сценка, обе спят клубком */
-  boxduet: { start(){ $("#duo").insertAdjacentHTML("beforeend", `<div class="vg vg-box">${BOX_SVG.replace("<svg ", '<svg preserveAspectRatio="none" ').replace('class="cbox"', "")}</div>`); app.classList.add("vg-lean");
+  boxduet: { start(){ $("#duo").insertAdjacentHTML("beforeend", `<div class="vg vg-box">${boxSVG(true)}</div>`); app.classList.add("vg-lean");
       ["alisa", "lapula"].forEach(w => catOf(w).classList.add("content")); busyAct.p = startPurr(.1); snd.thump(); },
     stop(who, b){ vgOut(".vg-box"); app.classList.remove("vg-lean"); ["alisa", "lapula"].forEach(w => catOf(w).classList.remove("content")); if (b && b.p) b.p.stop(); },
     line: () => pick([["коробка общая. временно", "alisa"], ["я не толкалась. коробка тесная", "lapula"]]) }
