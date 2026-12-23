@@ -2837,7 +2837,15 @@ function drawEmoji(g, e, x, y, size, rot=0, alpha=1){
   g.drawImage(sp, -w/2, -w/2, w, w); g.restore();
 }
 const FX = (() => {
-  const cv = $("#fx"), g = cv.getContext("2d"), parts = [];
+  const cv = $("#fx"), g = cv.getContext("2d"), parts = [], trailPts = [];
+  const makeGlowSpr = (c0, c1) => {
+    const c = document.createElement("canvas"); c.width = c.height = 16;
+    const x = c.getContext("2d"), gr = x.createRadialGradient(8, 8, 0, 8, 8, 8);
+    gr.addColorStop(0, c0); gr.addColorStop(.45, c1); gr.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = gr; x.fillRect(0, 0, 16, 16); return c;
+  };
+  const moteSpr = makeGlowSpr("rgba(255,244,220,1)", "rgba(255,208,160,.45)");
+  const goldSpr = makeGlowSpr("rgba(255,246,196,1)", "rgba(245,200,76,.55)");
   let bounds, dpr, raf = 0;
   const fit = () => {
     bounds = app.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1);
@@ -2857,6 +2865,20 @@ const FX = (() => {
     if (x1 >= x0) g.clearRect(Math.floor(x0), Math.floor(y0), Math.ceil(x1) - Math.floor(x0), Math.ceil(y1) - Math.floor(y0));
     x0 = y0 = Infinity; x1 = y1 = -Infinity;
     let live = 0;
+    if (trailPts.length){
+      let tl = 0;
+      for (const pt of trailPts){ if ((t - pt.born) < 240) trailPts[tl++] = pt; }
+      trailPts.length = tl;
+      if (tl > 1){
+        g.setTransform(dpr,0,0,dpr,0,0); g.lineCap = "round"; g.strokeStyle = "#ffe8c8";
+        for (let i = 1; i < tl; i++){
+          const a = trailPts[i - 1], b = trailPts[i], k = Math.max(0, 1 - (t - b.born)/240);
+          g.globalAlpha = .42*k; g.lineWidth = .6 + 2.8*k;
+          g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+          mark(a.x, a.y, 5); mark(b.x, b.y, 5);
+        }
+      }
+    }
     for (const p of parts){
       if (p.fly){
         if (drawFly(p.fly, t)) parts[live++] = p;
@@ -2865,10 +2887,18 @@ const FX = (() => {
       const age = Math.max(0, (t - p.born)/1000);
       if (age >= p.life) continue;
       parts[live++] = p;
+      if (p.ripple){
+        const u = age/p.life, e = 1 - (1 - u)*(1 - u), rad = p.r0 + (p.r1 - p.r0)*e;
+        g.setTransform(dpr,0,0,dpr,0,0); g.globalAlpha = (1 - u)*.52;
+        g.strokeStyle = p.col; g.lineWidth = 1.5; g.beginPath(); g.arc(p.x, p.y, rad, 0, 6.283); g.stroke();
+        mark(p.x, p.y, p.r1 + 3);
+        continue;
+      }
       // Сумма шагов исходной траектории при 60 Гц. После пропущенного кадра частица сразу на своём месте.
       const travel = p.drag === 1 ? age : p.drag*(1 - p.drag**(age*60))/(60*(1 - p.drag));
       const fall = p.drag === 1 ? age*(age + 1/60)/2 : (age - travel)/(60*(1 - p.drag));
-      const x = p.x + p.vx*travel, y = p.y + p.vy*travel + p.grav*fall;
+      const sway = p.swayAmp ? Math.sin(age*p.swayFreq + p.phase)*p.swayAmp : 0;
+      const x = p.x + p.vx*travel + sway, y = p.y + p.vy*travel + p.grav*fall;
       const r = p.size + 2;
       if (x + r < 0 || y + r < 0 || x - r > bounds.width || y - r > bounds.height) continue;
       mark(x, y, r);
@@ -2876,14 +2906,14 @@ const FX = (() => {
       const rot = p.rot + p.vr*age, cos = dpr*Math.cos(rot), sin = dpr*Math.sin(rot);
       g.setTransform(cos, sin, -sin, cos, x*dpr, y*dpr); g.globalAlpha = fade;
       if (p.sprite){
-        const w = p.size*(.6 + .4*fade)*1.35;
+        const w = p.size*(.6 + .4*fade)*(p.mote ? 1 : 1.35);
         g.drawImage(p.sprite, -w/2, -w/2, w, w);
       } else {
         g.fillStyle = p.col; g.fillRect(-p.size/2,-p.size/4,p.size,p.size/2);
       }
     }
     parts.length = live;
-    raf = live ? requestAnimationFrame(loop) : 0;
+    raf = (live || trailPts.length) ? requestAnimationFrame(loop) : 0;
   }
   function start(){ if (!raf) raf = requestAnimationFrame(loop); }
   /* капля летит по квадратичной кривой Безье: вверх и вбок, потом в чип. Рисуется свечением и ядром, за ней короткий хвост */
@@ -2927,6 +2957,27 @@ const FX = (() => {
         const sprite = emojiSprite(emoji, Math.max(12, Math.ceil(width/8)*8));
         parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,grav,drag,rot,vr,born,life:l,size:width,sprite});
       }
+      start();
+    },
+    petDust(cx, cy, gold = false, n = 2){
+      if (reduced()) n = 1;
+      const [x, y] = local(cx, cy), born = performance.now(), spr = gold ? goldSpr : moteSpr;
+      for (let i = 0; i < n && parts.length < 220; i++){
+        parts.push({x: x + (Math.random() - .5)*16, y: y + (Math.random() - .5)*10, vx: (Math.random() - .5)*14, vy: -34 - Math.random()*28, grav: -8, drag: .99, rot: 0, vr: 0, born, life: .75 + Math.random()*.4, size: 6 + Math.random()*4, sprite: spr, mote: true, swayAmp: 5 + Math.random()*6, swayFreq: 4 + Math.random()*3, phase: Math.random()*6.28});
+      }
+      start();
+    },
+    petRipple(cx, cy, gold = false){
+      const [x, y] = local(cx, cy), born = performance.now();
+      if (!reduced()) parts.push({x, y, ripple: true, r0: 6, r1: 28, born, life: .36, col: gold ? "rgba(245,200,76,.7)" : "rgba(255,226,184,.58)"});
+      this.petDust(cx, cy, gold, 3);
+    },
+    trail(cx, cy){
+      if (reduced()) return;
+      const [x, y] = local(cx, cy), now = performance.now(), last = trailPts[trailPts.length - 1];
+      if (last && (now - last.born < 14 || Math.hypot(x - last.x, y - last.y) < 4)) return;
+      trailPts.push({x, y, born: now});
+      if (trailPts.length > 14) trailPts.shift();
       start();
     },
     confetti(cx, cy, n=60){
@@ -3540,7 +3591,9 @@ function pet(el, e, soft){
   clearTimeout(purrT); purrT = setTimeout(() => { if (purr){ purr.stop(); purr = null; } }, 1500);
   if (!reduced() && !soft && !stroke) petMotion(cat, [{transform:"scale(1,1)"},{transform:"scale(1.1,.86)",offset:.18},{transform:"scale(.95,1.07)",offset:.45},{transform:"scale(1.02,.98)",offset:.72},{transform:"scale(1,1)"}],{duration:620,easing:"ease-out"});
   const x = e?.clientX ?? (r0.left + r0.width/2), y = e?.clientY ?? (r0.top + r0.height/3);
-  FX.burst(x, y, {emojis: ov ? ["✨","⭐"] : ["💕","💗","✨"], n: soft || stroke ? 2 : 4, speed:[120,240], spread:1.4, size:[16,24], grav:-60, life:[.8,1.2]});
+  if (stroke) FX.petDust(x, y, !!ov, 2);
+  else if (!soft) FX.petRipple(x, y, !!ov);
+  else FX.petDust(x, y, !!ov, 1);
   setFx(x, y, stroke);
   sinceLine++;
   if (said){ sinceLine = 0; phraseIn = 5 + Math.floor(Math.random()*5); }
@@ -6870,7 +6923,7 @@ function bindDuo(root){
       st.x = e.clientX; st.y = e.clientY; st.moved += step; if (st.moved < 14) return;         /* до 14 px это ещё тап */
       const r = petRect(el.querySelector(".cat"));
       if (e.clientX < r.left - 12 || e.clientX > r.right + 12 || e.clientY < r.top - 8 || e.clientY > r.bottom + 12){ rig.glow(null); return; }   /* палец ушёл с кошки */
-      rig.push(dx, dy); rig.glow(e.clientX, e.clientY);
+      rig.push(dx, dy); rig.glow(e.clientX, e.clientY); FX.trail(e.clientX, e.clientY);
       st.d = Math.min(STROKE_PX*1.5, st.d + step);
       const now = performance.now(), vv = step/Math.max(.008, (now - st.lt)/1000); st.lt = now; st.v = st.v ? st.v*.55 + vv*.45 : vv; st.ax += dx; st.ay += dy;
       /* против шерсти: резкий рывок быстрее 1100 px/с или ведут снизу вверх */
