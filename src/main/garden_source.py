@@ -11,4 +11,8 @@ def read_source():
         if html.count(marker) != 1:
             raise ValueError(f"Expected one {marker}")
         html = html.replace(marker, (here / name).read_text(encoding="utf-8").rstrip())
+    levels = "\n".join(p.read_text(encoding="utf-8").rstrip() for p in sorted((here / "levels").glob("*.js")))
+    if html.count("/*garden:levels*/") != 1:
+        raise ValueError("Expected one /*garden:levels*/")
+    html = html.replace("/*garden:levels*/", levels)
     return html
